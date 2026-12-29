@@ -1,6 +1,8 @@
 import {existsSync,mkdirSync,readFileSync,writeFileSync,renameSync} from 'node:fs'
 import {dirname,join} from 'node:path'
 import assert from 'node:assert/strict'
+import {errorLine} from './errors.mjs'
+import {renderTech} from './tech.mjs'
 import {compare,evaluate,git,loadRegistry,protect,root} from './core.mjs'
 import {renderHTML,renderMarkdown} from './render.mjs'
 
@@ -31,6 +33,7 @@ const write=(path,content)=>{
 }
 function build(tree){
   write(markdown,renderMarkdown(tree))
+  write(join(root,'docs/tech-tree.svg'),renderTech(tree))
   write(html,renderHTML(tree))
   console.log('Updated docs/development-tree.md and ../outputs/motion-studio-v6/development.html')
 }
@@ -101,8 +104,9 @@ function show(tree){
   console.log('算法版本')
   branch(tree.algorithms)
   const display=m=>m.n?m.pass+'/'+m.n:'—'
-  console.table(tree.runs.map(({id,data,algorithm,metrics:m})=>({id,data,algorithm,
+  console.table(tree.runs.filter(r=>!r.metrics.kind).map(({id,data,algorithm,metrics:m})=>({id,data,algorithm,
     '计次':display(m.reps),'计时':display(m.hold),'反例':display(m.negative),'复核':m.review})))
+  for(const r of tree.runs)if(r.metrics.kind)console.log(r.id,r.metrics.title,errorLine(r.metrics).join(' · '))
 }
 function main([cmd='tree',...args]){
   if(['--help','help','-h'].includes(cmd))return console.log(help)
@@ -137,6 +141,7 @@ function main([cmd='tree',...args]){
       historical(args[0]||'HEAD')
       assert(existsSync(markdown)&&readFileSync(markdown,'utf8').replaceAll('\r\n','\n')===renderMarkdown(tree),
         'Outdated tree. Run npm run lab -- build')
+      assert.equal(readFileSync(join(root,'docs/tech-tree.svg'),'utf8').replaceAll('\r\n','\n'),renderTech(tree),'Stale tech tree')
       console.log('Verified',tree.datasets.length,'datasets,',tree.algorithms.length,'algorithms,',tree.runs.length,'runs')
       break
     }

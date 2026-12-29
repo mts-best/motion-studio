@@ -6,6 +6,10 @@
 
 ## 查看当前项目
 
+首页的[科技树](../docs/tech-tree.svg)由 [tech.mjs](tech.mjs) 生成。四条路线描述能力的演进，状态区分已实现、实验验证和待解决。点击 GitHub 首页整图可以查看各节点的资料与提交。本地 HTML 中可直接点节点。变更节点后执行 `npm run lab -- build`，CI 会检查 SVG 与 Markdown 是否同步。
+
+计次与计时使用原协议。上游专项运行允许使用 `pointDiag` 或 `turnTime` 作为列参数，对应画面对角线百分比和绝对秒差。两者读取 `clipA,clipB,sample,baseline,candidate` 格式的逐观测匿名表。缺测留空，分别显示覆盖率，只用双方都有效的观测计算均值、中位数与 P90。专项结果禁止参与计次比较或设为计次默认值。
+
 在完整的 Git 克隆中用 Node.js 24 执行。工具仅依赖 Node 标准库和 Git，不要求 GPU、数据库、原始视频或 Python。只下载 ZIP 或浅克隆缺少历史对象。已有浅克隆可先运行 `git fetch --unshallow origin`。
 
 ```powershell

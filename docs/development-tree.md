@@ -4,6 +4,17 @@
 
 默认数据集 **real61-v1**，默认算法 **mp33-v1**。
 
+![Motion Studio 技术演进图](tech-tree.svg)
+
+图中连线表示能力的延伸。点击下表可查看实现、实测或待修问题。
+
+| 路线 | 起点 | 扩展 | 分支一 | 分支二 |
+| --- | --- | --- | --- | --- |
+| 人体重建 | [骨架重定向](../docs/retarget.md) | [骨长标定](../calibration/README.md) | [男女肌骨模型](../docs/physiques.md) | [支撑与接触](https://github.com/mts-best/motion-studio/issues/3) |
+| 肌肉分析 | [OpenSim 逆解](../biomechanics/README.md) | [深蹲肌电预测](../activity/README.md) | [曲线同步](../docs/verification.md) | [弯举肌电](https://github.com/mts-best/motion-studio/issues/7) |
+| 动作解析 | [20 个动作模板](../docs/paired-video.md) | [31 个动作模板](../docs/movements.md) | [Repchek](../docs/reference-projects.md) | [MotionCoach](../docs/reference-projects.md) |
+| 真人复测 | [43 段实拍](../docs/real-video-validation.md) | [61 段实拍](../docs/dense-results.md) | [RTMW 133 点](../docs/dense-results.md) | [Sports2D](../docs/reference-projects.md) |
+
 ## 数据集版本
 
 - **real43-v1** · 历史 · 43 段 · 7142 帧 · 计次 36 · 计时 4 · 负例 0 · 复核 3 · [`d56a696073`](https://github.com/mts-best/motion-studio/commit/d56a6960732e14743f3d619a828a5de7899c28d6)

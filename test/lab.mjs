@@ -1,17 +1,30 @@
 // Public registry regression tests. All mutations are made on in-memory copies.
 import assert from 'node:assert/strict'
 import {loadRegistry,evaluate,compare,protect} from '../lab/core.mjs'
+import {readErrors,errorStats} from '../lab/errors.mjs'
+import {renderTech,milestones} from '../lab/tech.mjs'
 import {renderHTML,renderMarkdown} from '../lab/render.mjs'
 
 const sha43 = 'd56a6960732e14743f3d619a828a5de7899c28d6'
 const sha61 = 'a1dee433b8f00039538013f3461285d4ce12832e'
 const shaDense = 'cefeb06c071ddfb6c87057de68e5c013b31d5c32'
+const tests='clipA,clipB,sample,baseline,candidate\na,b,0,0.1,0.05\na,b,1,,1.7\na,b,2,0.7,'
+const lookup=[{id:'a'},{id:'b'}]
+const profile=errorStats('turnTime',readErrors(tests,'turnTime',lookup))
+assert.deepEqual([profile.baseValid,profile.trialValid,profile.total,profile.paired],[2,2,3,1])
+assert.deepEqual([profile.baseline.mean,profile.candidate.mean],[.1,.05])
+assert.throws(()=>readErrors(tests+'\na,b,1,0,0','turnTime',lookup))
+assert.throws(()=>readErrors(tests,'pointDiag',lookup))
+assert.throws(()=>readErrors(tests.replace('0.1,','-1,'),'turnTime',lookup))
 const old = 'r43-mp33', base = 'r61-mp33', dense = 'r61-rtmw'
 const registry = loadRegistry()
 const snapshot = structuredClone(registry)
 assert.equal(registry.schema,1)
 const evaluation = evaluate(registry)
 const {tree,results} = evaluation
+assert.equal(milestones(tree).length,4)
+assert.equal((renderTech(tree,true).match(/<a href=/g)||[]).length,17)
+assert(!/<script|href=|<foreignObject/.test(renderTech(tree)))
 assert(results instanceof Map)
 function find(rows,id) {
   const item = rows.find(r=>r.id===id)

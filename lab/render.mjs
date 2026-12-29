@@ -1,4 +1,6 @@
 // Standalone, deterministic views of the same frozen version registry.
+import {errorLine} from './errors.mjs'
+import {renderTech,techLinks} from './tech.mjs'
 const repo = 'https://github.com/mts-best/motion-studio/commit/'
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
@@ -24,7 +26,7 @@ function branches(rows,parent=null) {
 }
 function comparisons(tree) {
   return tree.datasets.map(data=>{
-    const runs=tree.runs.filter(r=>r.data===data.id)
+    const runs=tree.runs.filter(r=>r.data===data.id&&!r.metrics.kind)
     const defaults=runs.filter(r=>r.algorithm===tree.defaults.algorithm)
     return {data,runs,base:defaults.length===1 ? defaults[0] : null}
   }).filter(g=>g.runs.length)
@@ -36,6 +38,7 @@ function delta(run,base,key) {
   const diff=a.pass-b.pass
   return (diff>0?'+':'')+diff+' 段'
 }
+const paired=tree=>tree.runs.filter(r=>r.metrics.kind)
 const interpretation = '每格先列相符段数 / 样本数，再列与同一数据集默认算法相比的相符段数变化。缺少唯一基准或分母不同时不算差值。复核片段不评分。'
 const errors = '开合跳复核组 J10 与 J11 有重叠，单独列出。MAE 是平均绝对误差。计次按次，计时按秒。负例单列。横线表示没有可报告的值。'
 const identifiers = x => '<div class="hash"><span>Git 提交</span><code>'+esc(x.sha)+
@@ -78,7 +81,8 @@ function htmlResults(tree) {
 
 const style = `
 *{box-sizing:border-box}body{margin:0;color:#172e40;background:#f3f6f8;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:1120px;padding:34px 24px 52px;margin:auto}header{border-radius:18px;background:#102f40;padding:28px 32px;color:white}
+.tech{margin-top:20px;overflow-x:auto;border-radius:16px}.tech svg{display:block;width:100%;height:auto;min-width:800px}
+main{max-width:1240px;padding:34px 24px 52px;margin:auto}header{border-radius:18px;background:#102f40;padding:28px 32px;color:white}
 header small{color:#86e4ce;font-weight:700;letter-spacing:2px}h1{font-size:clamp(25px,4vw,36px);margin:4px 0 14px}
 header div,.head,.line,.group{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
 header div{color:#c6d9e2}header a{color:white;margin-right:14px}h2{font-size:21px;margin:26px 0 10px}
@@ -113,6 +117,10 @@ export function renderHTML(tree) {
   return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+
     '<title>Motion Studio · 算法与数据开发树</title><style>'+style+'</style></head><body><main>'+
     '<header><small>MOTION STUDIO</small><h1>算法与数据开发树</h1><div>'+defaults+'</div></header>'+
+    '<div class="tech">'+renderTech(tree,true)+'</div>'+
+    (paired(tree).length?'<h2>定位与对齐 · 共同样本绝对误差</h2><p>基线 → 候选。数值越小越好，覆盖率另列。</p>'+paired(tree).map(r=>
+      '<article class="run"><div class="head"><strong>'+esc(r.metrics.title)+'</strong><a href="#algorithm-'+esc(r.algorithm)+'">'+esc(r.algorithm)+'</a>'+codeLink(r.sha,true)+'</div>'+
+      '<div>'+errorLine(r.metrics).map(esc).join(' · ')+'</div><details><summary>'+esc(r.id)+' · '+esc(r.data)+'</summary>'+identifiers(r)+'</details></article>').join(''):'')+
     '<div class="columns">'+trees+'</div><h2>同一数据集上的算法对比</h2><p>'+interpretation+'</p><p>'+errors+'</p>'+
     htmlResults(tree)+'<footer>统计来自已登记的开发样本。相符段数仅反映本组样本与参照记录的一致性。</footer></main></body></html>\n'
 }
@@ -133,6 +141,15 @@ export function renderMarkdown(tree) {
   const out=['# Motion Studio 算法与数据开发树','',
     '[版本工具与协作命令](../lab/README.md) · [61 段对照](dense-results.md) · [开合跳协作复核](jack-audit.md)','',
       '默认数据集 **'+md(tree.defaults.data)+'**，默认算法 **'+md(tree.defaults.algorithm)+'**。','',
+    '![Motion Studio 技术演进图](tech-tree.svg)','',...techLinks(tree),'',
+    ...(paired(tree).length?['## 定位与对齐误差','',
+      '每行只比较双方共同覆盖的观测。基线在左，候选在右。误差越小越好，未覆盖的观测不当作零误差。','',
+      '| 评测 | 数据版本 | 基线与候选覆盖 | 共同样本 | 均值 | 中位数 | P90 | 运行 |',
+      '| --- | --- | --- | --- | --- | --- | --- | --- |',
+      ...paired(tree).map(r=>{
+        const [a,b,s,...measures]=errorLine(r.metrics)
+        return '| '+md(r.metrics.title)+' · '+md(r.algorithm)+' | '+md(r.data)+' | '+a+'<br>'+b+' | '+s+' | '+measures.join(' | ')+' | ['+md(r.id)+'](../'+r.file+') · '+codeLink(r.sha,false)+' |'
+      }), '']:[]),
     '## 数据集版本','',...mdTree(tree,'data',branches(tree.datasets)),'',
     '## 算法版本','',...mdTree(tree,'algorithm',branches(tree.algorithms)),'',
     '## 同一数据集上的算法对比','',interpretation,errors,'']

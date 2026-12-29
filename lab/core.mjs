@@ -1,5 +1,6 @@
 // Read historical inputs from Git, never from the local media directory.
 // Version IDs are append-only. Output numbers are derived, not registry inputs.
+import {errorKinds,readErrors,errorStats} from './errors.mjs'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
@@ -18,7 +19,7 @@ function exact(x,keys){
   assert.deepEqual(Object.keys(x).sort(),keys.split(' ').sort(),'Unexpected registry fields')
 }
 function safePath(file){
-  assert(typeof file==='string' && /^(src|public\/vendor|test\/real-video|wholebody|docs|lab\/results)\/[a-zA-Z0-9_.\/-]+$/.test(file)
+  assert(typeof file==='string' && /^(src|public\/vendor|test\/real-video|wholebody|docs|lab\/(?:results|sports2d|motioncoach|repchek|bench))\/[a-zA-Z0-9_.\/-]+$/.test(file)
     && !file.split('/').some(s=>!s||s.startsWith('.')),'Use a public, repository-relative path')
 }
 // Resolve all commits and file IDs together. Read just the public manifests and
@@ -184,6 +185,13 @@ export function evaluate(registry,newId=null){
           assert(/^(docs|lab\/results)\/.+\.csv$/.test(item.file))
           inputCSV=read(sha,item.file)
         }
+        if(Object.hasOwn(errorKinds,item.column)){
+          const rows=readErrors(inputCSV,item.column,set.rows)
+          lock(item,{protocol,data:set.item.digest,algorithm:alg.digest,kind:item.column,rows})
+          item.metrics=errorStats(item.column,rows)
+          results.set(id,rows)
+          continue
+        }
         const rows=readResults(inputCSV,item.column,set.rows)
         lock(item,{protocol,data:set.item.digest,algorithm:alg.digest,values:rows.map(r=>[r.id,r.actual])})
         item.metrics=metrics(rows)
@@ -191,13 +199,14 @@ export function evaluate(registry,newId=null){
       }
     }
   }
-  assert(tree.runs.some(r=>r.data===tree.defaults.data&&r.algorithm===tree.defaults.algorithm),'No default baseline')
+  assert(tree.runs.some(r=>!r.metrics.kind&&r.data===tree.defaults.data&&r.algorithm===tree.defaults.algorithm),'No default baseline')
   return {tree,results}
 }
 export function compare({tree,results},left,right){
   const get=id=>tree.runs.find(r=>r.id===id)
   const a=get(left),b=get(right)
   assert(a&&b,'Unknown run')
+  assert(!a.metrics.kind&&!b.metrics.kind,'Paired error tables already contain both arms. Inspect the run with lab tree.')
   assert.equal(a.data,b.data,'Cannot compare different datasets')
   const out={}
   for(const key of ['reps','hold','negative']){

@@ -1,0 +1,129 @@
+// Documentation artwork and the local clickable map share one set of nodes.
+// Edges express which capability is being extended, not Git merge history.
+const repo='https://github.com/mts-best/motion-studio/'
+const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const link=x=>repo+(x.startsWith('#')?'issues/'+x.slice(1):'blob/main/'+x)
+export function milestones(tree){
+  const has=id=>tree.algorithms.some(a=>a.id===id)
+  const candidate=(id,title,text,ref)=>[title,has(id)?text:'已锁定对照方案',has(id)?ref:'docs/reference-projects.md',has(id)?1:2]
+  return [
+    ['#50E2CD','人体重建',
+      ['骨架重定向','真人视频驱动三维人体','docs/retarget.md'],
+      ['骨长标定','关节约束与肌肉形变','calibration/README.md'],
+      ['男女肌骨模型','同帧切换 · 118 个关节','docs/physiques.md'],
+      ['支撑与接触','待修复悬空与倒置','#3',2]],
+    ['#7FB9FF','肌肉分析',
+      ['OpenSim 逆解','杠铃背蹲 · 三档负重','biomechanics/README.md'],
+      ['深蹲肌电预测','按受试者留一验证','activity/README.md'],
+      ['曲线同步','对照肌电预测与估计拉力','docs/verification.md'],
+      ['弯举肌电','已复算 · 待同步视频','#7',1]],
+    ['#BEA3FF','动作解析',
+      ['20 个动作模板','单片分析与双片对齐','docs/paired-video.md'],
+      ['31 个动作模板','增加自重、器械与拉伸','docs/movements.md'],
+      candidate('repchek-v1','Repchek','起算门槛与逐次计数','lab/repchek/README.md'),
+      candidate('motioncoach-v1','MotionCoach','双片转折时刻对齐','lab/motioncoach/README.md')],
+    ['#FFBC74','真人复测',
+      ['43 段实拍','40 段有参照 · 3 段复核','docs/real-video-validation.md'],
+      ['61 段实拍','10,721 帧 · 冻结基线','docs/dense-results.md'],
+      ['RTMW 133 点','共同关节纠偏 · 整段持平','docs/dense-results.md',1],
+      candidate('sports2d-v1','Sports2D','二维关节定位误差','lab/sports2d/README.md')]
+  ]
+}
+export function techLinks(tree){
+  return ['图中连线表示能力的延伸。点击下表可查看实现、实测或待修问题。','',
+    '| 路线 | 起点 | 扩展 | 分支一 | 分支二 |','| --- | --- | --- | --- | --- |',
+    ...milestones(tree).map(([,name,...items])=>'| '+name+' | '+items.map(([title,,ref])=>
+      '['+title+']('+(ref.startsWith('#')?link(ref):'../'+ref)+')').join(' | ')+' |')]
+}
+export function renderTech(tree,live=false){
+  const w=1240,h=914
+  const out=[`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="msTitle msDesc" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title id="msTitle">Motion Studio 技术树</title>
+<desc id="msDesc">从真人视频出发，展示人体重建、肌肉分析、动作解析、真人复测四条开发路线。图例区分已实现、实验和待解决事项。</desc>
+<defs>
+  <linearGradient id="field" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#101F36"/><stop offset="1" stop-color="#080F20"/></linearGradient>
+  <linearGradient id="start" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#17444F"/><stop offset="1" stop-color="#102137"/></linearGradient>
+  <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#759aba" opacity=".18"/></pattern>
+</defs>
+<rect width="1240" height="914" rx="24" fill="url(#field)"/>
+<rect width="1240" height="914" rx="24" fill="url(#dots)"/>`]
+  const paint=s=>out.push(s)
+  const label=(x,y,text,size,colour='#F1F7FF',weight=500,anchor='start',extra='')=>
+    paint(`<text x="${x}" y="${y}" fill="${colour}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" ${extra}>${escape(text)}</text>`)
+  const line=(d,stroke,width=2,more='')=>paint(`<path d="${d}" fill="none" stroke="${stroke}" stroke-linecap="round" stroke-linejoin="round" stroke-width="${width}" ${more}/>`)
+  const rect=(x,y,w,h,r,fill,stroke,opts='')=>paint(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" ${opts}/>`)
+  const dot=(x,y,r,fill,stroke='none')=>paint(`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`)
+  const icon=(x,y,state,c)=>{
+    paint(`<g transform="translate(${x} ${y})">`)
+    if(state===0){dot(0,0,10,c);line('M-4 0l3 3 6-7','#0B1628',2.6)}
+    if(state===1){line('M0 -10L10 0 0 10 -10 0Z',c,2.2);dot(0,0,3,c)}
+    if(state===2){dot(0,0,9,'none','#ACBFD5');line('M0 -4V0L4 2','#ACBFD5',2)}
+    paint('</g>')
+  }
+  const anchor=(target,fn)=>{
+    if(live)paint(`<a href="${link(target)}" target="_blank" rel="noopener noreferrer">`)
+    fn()
+    if(live)paint('</a>')
+  }
+  label(38,42,'MOTION  STUDIO',17,'#6FEAD4',700,'start','letter-spacing="3"')
+  label(36,87,'运动分析技术树',33,'#F2F7FF',700)
+  label(286,86,'从真人视频到动作反馈',18,'#B6CBE3')
+  ;['已实现','实验验证','待解决'].forEach((name,i)=>{
+    icon(860+127*i,66,i,i===1?'#C7A8FF':'#60E3CF')
+    label(880+127*i,72,name,17,'#D7E6F5')
+  })
+  line('M36 112H1204','#263E58',1.3)
+  const rows=milestones(tree)
+  const y0=211,gap=181
+  const cy=y0+gap*1.5
+  for(const [i,[c]] of rows.entries()){
+    const y=y0+i*gap
+    const dir=y<cy?-1:1, bend=222+(i===1||i===2?19:0)
+    const sy=cy+(i-1.5)*33
+    line(`M192 ${sy}H${bend-14}q14 0 14 ${14*dir}V${y-14*dir}q0 ${14*dir} 14 ${14*dir}H271`,c,2.6,'opacity=".78"')
+    line(`M503 ${y}H566M795 ${y}H836`,c,2.6,'opacity=".85"')
+    for(const off of [-44,44]){
+      line(`M836 ${y}q10 0 10 ${off/4}v${off/2}q0 ${off/4} 12 ${off/4}H898`,c,2.6,'opacity=".85"')
+      line(`M886 ${y+off-5}l6 5 -6 5`,c,2.5)
+    }
+    dot(534,y,4,'#0F2133',c);dot(842,y,5,c)
+    if(i<3)line(`M271 ${y+91}H1204`,'#24374F',1,'stroke-dasharray="4 8"')
+  }
+  anchor('docs/detection.md',()=>{
+    rect(28,cy-140,164,280,22,'url(#start)','#50C6BC','stroke-width="1.6"')
+    label(110,cy-107,'INPUT',15,'#72EBD7',700,'middle','letter-spacing="2"')
+    paint(`<g transform="translate(110 ${cy-34})">`)
+    dot(0,0,56,'none','#2B5464')
+    line('M-40 -19L-25 -25 -9 -23 8 -23 25 -12 37 -28M-9 -23L-8 6 7 6 8 -23M-8 6L-24 23 -32 45M7 6L26 16 19 40M-1 -23V5','#84F7E0',3.2)
+    dot(-1,-37,8,'#70E7D4')
+    for(const [x,y] of [[-40,-19],[-25,-25],[-9,-23],[8,-23],[25,-12],[37,-28],[-8,6],[7,6],[-24,23],[-32,45],[26,16],[19,40]])dot(x,y,3.6,'#E6FFFD')
+    paint('</g>')
+    label(110,cy+59,'真人视频',24,'#F6FBFD',700,'middle')
+    label(110,cy+90,'33 点姿态',18,'#B3E5E4',500,'middle')
+    label(110,cy+116,'MediaPipe',15,'#A3BFD0',500,'middle')
+  })
+  for(const [i,[c,name,...nodes]] of rows.entries()){
+    const y=y0+i*gap
+    nodes.forEach(([title,note,target,state=0],k)=>anchor(target,()=>{
+      const x=[271,566,898,898][k], width=[232,229,306,306][k]
+      const side=k>1, top=y+(side?(k===2?-44:44)-38:-58)
+      rect(x,top,width,side?76:116,14,state===2?'#121D30':'#14253C',state===2?'#5B718B':c,
+        'stroke-width="1.5" stroke-opacity=".62"'+(state===2?' stroke-dasharray="6 5"':''))
+      if(!side){
+        label(x+18,top+27,k===0?'0'+(i+1)+'    '+name:['个体化','肌电模型','模板扩展','同片重放'][i],15,c,700)
+        icon(x+width-25,top+22,state,c)
+        label(x+18,top+63,title,23,'#F4F8FD',700)
+        label(x+18,top+95,note,16,'#BDCEE3')
+      }else{
+        icon(x+25,top+24,state,c)
+        label(x+47,top+32,title,21,'#F4F8FD',700)
+        label(x+47,top+59,note,16,'#BDCEE3')
+      }
+    }))
+  }
+  line('M36 855H1204','#263E58',1.3)
+  label(38,889,live?'点击节点查看代码、实验和开放问题':'路线表示功能演进  ·  评分仅针对已有参照的开发样本',16,'#A8C2DF')
+  label(1204,889,tree.datasets.length+' 份数据    /    '+tree.algorithms.length+' 个算法版本    /    '+tree.runs.length+' 次运行',17,'#D5E5FA',600,'end')
+  paint('</svg>')
+  return out.join('\n')+'\n'
+}

@@ -2,6 +2,10 @@
 
 [分工看板](work-board.md) · [验收标准](acceptance.md) · [操作和读数](paired-video.md) · [GitHub CI](https://github.com/mts-best/motion-studio/actions) · [版本历史](https://github.com/mts-best/motion-studio/commits/main/)
 
+## 科技树与专项指标
+
+[开发树](development-tree.md)含四条路线。SVG 在本地渲染预览，GitHub 使用仓库内静态源图，本地交互页共用相同节点。测试核对图文同步、缺测覆盖、事件配对与错误指标隔离。上游结果按模块登记，保留既有计次、计时和拒判规则。
+
 ## 算法和数据开发树
 
 [版本工具](../lab/README.md)从 Git 历史读取 3 份数据、3 个算法和 5 次运行，生成[开发树](development-tree.md)。开发集和协作者复核窗口分列。默认配对为 real61-v1 和 mp33-v1。133 点辅助仍在实验分支。完整 Git 历史可用时，运行以下命令。
