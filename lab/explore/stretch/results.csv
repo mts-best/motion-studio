@@ -1,0 +1,13 @@
+id,profile,scenario,frames,unit,expected,baseline,candidate,baselineError,candidateError,left,right,uncertainSeconds,status
+legSwing__clip,legSwing,full,126,reps,6,5,6,1,0,0,6,1.6667,observed
+legSwing__clip,legSwing,cutHead,117,reps,5,4,5,1,0,0,5,1.5333,observed
+legSwing__clip,legSwing,cutTail,111,reps,5,5,5,0,0,0,5,1.3333,observed
+legSwing__clip,legSwing,cutBoth,102,reps,4,4,4,0,0,0,4,1.2,observed
+quadStretch__clip,quadStretch,full,144,s,9.6,0,,9.6,,0,0,9.5333,unknown
+quadStretch__alternateClip,quadStretch,full,111,s,7.4,1.4,3.8667,6,3.5333,0,3.8667,1.1333,observed
+shoulderStretch__clip,shoulderStretch,full,122,s,8.1,7.7333,7.7333,0.3667,0.3667,7.7333,0,0,observed
+shoulderStretch__alternateClip,shoulderStretch,full,131,s,8.75,7.8667,8.6667,0.8833,0.0833,0,8.6667,0,observed
+childPose__clip,childPose,full,94,s,4.4,5.4667,4.6667,1.0667,0.2667,4.6667,0,1.5333,observed
+hamstringStretch__clip,hamstringStretch,full,209,s,13.9,13.8667,13.8667,0.0333,0.0333,0,13.8667,0,observed
+lyingLegRaise__negative,lyingLegRaise,full,164,reps,0,0,0,0,0,,,,observed
+lyingLegRaise__negative,hamstringStretch,dynamicChallenge,164,s,,3.6,0,,,0,0,0,observed

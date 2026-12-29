@@ -41,6 +41,9 @@ jobs:
           node lab/counting/stress.mjs --summary
           node test/form-review.mjs
           node test/clip-review.mjs
+          node lab/explore/period/test.mjs
+          node lab/explore/feedback/check.mjs
+          node lab/explore/stretch/test.mjs
           node lab/multiview/check.mjs
           node test/lab-flow.mjs
           node test/dense-viewer.mjs

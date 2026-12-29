@@ -1,0 +1,15 @@
+id,exercise,frames,turns,phases,metric,available,naturalFlags,targets,oldTurnFlags,hits,misses,abstentions,otherFlags,smallFlags,newHits,newOther,newSmall
+squat__d,squat,218,0,0,duration,0,0,0,0,0,0,0,0,0,0,0,0
+squat__d,squat,218,0,0,projection,0,0,0,0,0,0,0,0,0,0,0,0
+squat,squat,331,5,10,duration,10,0,10,0,10,0,0,0,0,10,0,0
+squat,squat,331,5,10,projection,10,0,10,0,8,2,0,0,0,8,0,0
+barRow,barRow,228,6,12,duration,12,0,12,0,11,1,0,0,0,11,0,0
+barRow,barRow,228,6,12,projection,12,0,12,0,12,0,0,0,0,12,0,0
+barRow__w2,barRow,169,0,0,duration,0,0,0,0,0,0,0,0,0,0,0,0
+barRow__w2,barRow,169,0,0,projection,0,0,0,0,0,0,0,0,0,0,0,0
+shoulderPress__nv,shoulderPress,88,0,0,duration,0,0,0,0,0,0,0,0,0,0,0,0
+shoulderPress__nv,shoulderPress,88,0,0,projection,0,0,0,0,0,0,0,0,0,0,0,0
+shoulderPress,shoulderPress,166,6,12,duration,8,2,12,0,8,0,4,14,22,6,0,0
+shoulderPress,shoulderPress,166,6,12,projection,10,0,12,0,10,0,2,24,23,10,2,1
+shoulderPress__d,shoulderPress,117,0,0,duration,0,0,0,0,0,0,0,0,0,0,0,0
+shoulderPress__d,shoulderPress,117,0,0,projection,0,0,0,0,0,0,0,0,0,0,0,0
