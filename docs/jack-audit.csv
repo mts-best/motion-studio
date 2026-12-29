@@ -1,0 +1,4 @@
+id,exercise,frames,expected,baseline,enhanced,baselineValid,enhancedValid,corrected
+J10,jumpingJack,168,9,9,9,167,167,168
+J5,jumpingJack,123,0,4,4,123,123,123
+J11,jumpingJack,19,0,0,0,19,19,19

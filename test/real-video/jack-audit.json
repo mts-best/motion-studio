@@ -1,0 +1,44 @@
+[
+  {
+    "id": "J10",
+    "exercise": "jumpingJack",
+    "mode": "reps",
+    "role": "positive",
+    "url": "https://zenodo.org/records/7607736#file-w20_rgb.mp4",
+    "offset": 2972.8,
+    "stop": 2984,
+    "frames": 168,
+    "fps": 15,
+    "expected": 9,
+    "note": "完整正面，片内 4.80 至 16.00 秒。与 J11 重叠。",
+    "reference": "https://github.com/mts-best/motion-studio/issues/13#issuecomment-8177135280"
+  },
+  {
+    "id": "J5",
+    "exercise": "jumpingJack",
+    "mode": "reps",
+    "role": "negative",
+    "url": "https://www.dvidshub.net/video/551830/split-jack-forward",
+    "offset": 8.5,
+    "stop": 16.7,
+    "frames": 123,
+    "fps": 15,
+    "expected": 0,
+    "note": "前后分腿，侧向开合跳应为 0 次。",
+    "reference": "https://github.com/mts-best/motion-studio/issues/13#issuecomment-8177135280"
+  },
+  {
+    "id": "J11",
+    "exercise": "jumpingJack",
+    "mode": "reps",
+    "role": "negative",
+    "url": "https://zenodo.org/records/7607736#file-w20_rgb.mp4",
+    "offset": 2973.43,
+    "stop": 2974.65,
+    "frames": 19,
+    "fps": 15,
+    "expected": 0,
+    "note": "两端残次，片内 5.43 至 6.65 秒。与 J10 重叠。",
+    "reference": "https://github.com/mts-best/motion-studio/issues/13#issuecomment-8177135280"
+  }
+]
