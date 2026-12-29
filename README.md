@@ -2,11 +2,13 @@
 
 在浏览器中导入单人健身视频，对照原片与三维肌骨人体，逐帧查看关节角、动作阶段和参与肌群。内置杠铃背蹲还可以比较不同负重假设下的 OpenSim 肌肉拉力估计。
 
-**[开发树与实验数据](docs/development-tree.md)**　·　[版本工具](lab/README.md)　·　[开源项目实测](docs/upstream-results.md)　·　[协作看板](docs/work-board.md)　·　[提交问题](https://github.com/mts-best/motion-studio/issues/new/choose)
+**[开发树与实验数据](docs/development-tree.md)**　·　[探索分支](https://github.com/mts-best/motion-studio/tree/explore/lab/explore)　·　[版本工具](lab/README.md)　·　[开源项目实测](docs/upstream-results.md)　·　[协作看板](docs/work-board.md)　·　[提交问题](https://github.com/mts-best/motion-studio/issues/new/choose)
 
 [![运动分析技术树，从真人视频到人体重建、肌肉分析、动作解析和真人复测](docs/tech-tree.svg)](docs/development-tree.md)
 
-**录像计次与动作复核**　[打开本地深蹲示例](http://127.0.0.1:8787/?demo=squat&review=1) · [计次实验](lab/counting/README.md) · [动作纠错范围](lab/form/README.md) · [虚拟机位](lab/multiview/README.md)。选择 15 帧/秒导入录像，点击「动作复核」并选择秒数回看。同片复核支持深蹲、过顶推举和杠铃划船。原始记录中的 45 段计次正例有 20 段完全相符，实验方案有 31 段。保留原计次、阶段和导出，实验读数单列。
+**[统一动作目录](http://127.0.0.1:8787/catalog.html)**　[录像计次](http://127.0.0.1:8787/catalog.html?feature=recorded) · [动作纠错](http://127.0.0.1:8787/catalog.html?feature=form) · [静态拉伸](http://127.0.0.1:8787/catalog.html?feature=static) · [动态拉伸](http://127.0.0.1:8787/catalog.html?feature=dynamic) · [双片对比](http://127.0.0.1:8787/catalog.html?feature=paired)。先启动本地服务。网页导入默认使用 MediaPipe Full 33 点，内置深蹲可切换 133 点标记，自选视频的 RTMW 133 点辅助需离线处理。
+
+**[录像计次与动作复核](docs/recorded-review.md)**　[打开本地深蹲示例](http://127.0.0.1:8787/?demo=squat&review=1) · [计次实验](lab/counting/README.md) · [动作纠错范围](lab/form/README.md) · [虚拟机位](lab/multiview/README.md)。选择 15 帧/秒导入录像，点击「动作复核」并选择秒数回看。同片复核支持深蹲、过顶推举和杠铃划船。原始记录中的 45 段计次正例有 20 段完全相符，实验方案有 31 段。保留原计次、阶段和导出，实验读数单列。
 
 **真人视频对照**　[Sports2D、Repchek 与 MotionCoach](docs/upstream-results.md) 已分别验证关节定位、计次与双片对齐。61 段开发样本中，Sports2D 主体轨迹辅助前后均有 20/45 段计次相符。网页保留现有 33 点方案。
 

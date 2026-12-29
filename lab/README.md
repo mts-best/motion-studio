@@ -4,6 +4,20 @@
 
 `main` 存放已合并的产品和实验工具。一项修改在一条短期分支中开发，结果用长期可追溯的版本编号管理。数据与算法可以各自向前迭代，同一个算法可以跑多批数据，同一批数据可以重放多个算法。记录实验不会改变网页默认模型。
 
+## 本轮录像实验
+
+[网页操作与结果](../docs/recorded-review.md) · [录像计次](counting/README.md) · [单片复核](form/README.md) · [Pose2Sim 虚拟机位](multiview/README.md)
+
+`form7-v1` 是 `real61-v1` 中深蹲、过顶推举和杠铃划船的七条记录，和其他子集有重复。登记列 `formEvents` 统计转折匹配、拒判、受控扰动，`virtualRig` 统计不同虚拟机位下的重建结果。它们均不能设为默认计数器。复算命令如下。
+
+```powershell
+node lab/index.mjs compare r61-mp33 r61-recorded
+node lab/inspect.mjs --single public/assets/squat-record.json
+node lab/counting/stress.mjs --summary
+```
+
+持有已获准的本地录像记录时，还可用 `node lab/inspect.mjs --all` 完整核对网页模块与两个逐段表。
+
 ## 查看当前项目
 
 首页的[科技树](../docs/tech-tree.svg)由 [tech.mjs](tech.mjs) 生成。四条路线描述能力的演进，状态区分已实现、实验验证和待解决。点击 GitHub 首页整图可以查看各节点的资料与提交。本地 HTML 中可直接点节点。变更节点后执行 `npm run lab -- build`，CI 会检查 SVG 与 Markdown 是否同步。

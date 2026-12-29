@@ -41,6 +41,15 @@
         "test/real-video/repchek24.json"
       ],
       "digest": "1c4b2c56c9cf212f91b90acf0feb50ac5bff22182c73a852934bdf24663f94c0"
+    },
+    {
+      "id": "form7-v1",
+      "parent": "real61-v1",
+      "sha": "539069b0960a7f963c739942f363e1a29138e0bd",
+      "files": [
+        "test/real-video/form7.json"
+      ],
+      "digest": "d7eeda6726e1177c4ad8bbc8e5f68a8b469e44da424167265d0770d2c4caae36"
     }
   ],
   "algorithms": [
@@ -167,6 +176,65 @@
       "title": "Sports2D · 主体轨迹与逐帧候选",
       "status": "experiment",
       "digest": "e2c7c1f2370bdc2f4cfc439cd8d4da3ddf2df75067928d3d9cf5a2ae4546e889"
+    },
+    {
+      "id": "recorded-v1",
+      "parent": "mp33-v1",
+      "sha": "da967ea8d83ab82fc09d0949a3d6a45bc40662c1",
+      "files": [
+        "src/exercises.js",
+        "src/movements.js",
+        "src/records.js",
+        "test/real-video/batch.py",
+        "test/real-video/analyze.mjs",
+        "test/real-video/requirements.txt",
+        "public/vendor/vision/pose_landmarker_full.task",
+        "src/stretch.js",
+        "src/recorded-count.js",
+        "lab/counting/replay.mjs"
+      ],
+      "title": "录像计次 · 同侧校准与完整回位",
+      "status": "experiment",
+      "digest": "bbc772b4e6136b18aa697eddf5fcd365755c52bac7ef59442348d779cd073f41"
+    },
+    {
+      "id": "form-v1",
+      "parent": "mp33-v1",
+      "sha": "539069b0960a7f963c739942f363e1a29138e0bd",
+      "files": [
+        "src/exercises.js",
+        "src/movements.js",
+        "src/records.js",
+        "test/real-video/batch.py",
+        "test/real-video/analyze.mjs",
+        "test/real-video/requirements.txt",
+        "public/vendor/vision/pose_landmarker_full.task",
+        "src/stretch.js",
+        "src/form-review.js",
+        "lab/form/replay.mjs"
+      ],
+      "title": "同片动作复核 · 阶段与角度偏差",
+      "status": "experiment",
+      "digest": "608febd66ba5aea691b3303baf90184a0b8bac7807bd4fa82c5244fd31184940"
+    },
+    {
+      "id": "virtual-v1",
+      "parent": "mp33-v1",
+      "sha": "da967ea8d83ab82fc09d0949a3d6a45bc40662c1",
+      "files": [
+        "src/exercises.js",
+        "src/movements.js",
+        "src/records.js",
+        "test/real-video/batch.py",
+        "test/real-video/analyze.mjs",
+        "test/real-video/requirements.txt",
+        "public/vendor/vision/pose_landmarker_full.task",
+        "src/stretch.js",
+        "lab/multiview/run.py"
+      ],
+      "title": "Pose2Sim · 虚拟机位几何验证",
+      "status": "experiment",
+      "digest": "9deb5924310b891f428ebfb434cd58e09b5bb28609455286b5364762c6a33801"
     }
   ],
   "runs": [
@@ -295,6 +363,33 @@
       "file": "lab/results/sports-probe.csv",
       "column": "enhanced",
       "digest": "2bf106b145bb1c722770d5b6f3530d5e7c73272be03c5d8d90c5d9fb48da84da"
+    },
+    {
+      "id": "r61-recorded",
+      "data": "real61-v1",
+      "algorithm": "recorded-v1",
+      "sha": "da967ea8d83ab82fc09d0949a3d6a45bc40662c1",
+      "file": "lab/results/recorded-count.csv",
+      "column": "enhanced",
+      "digest": "1fb4bdc01da35c4dc434f8a076a28e49d3d221366df033ff1cd010c8309ff0e5"
+    },
+    {
+      "id": "form-seven",
+      "data": "form7-v1",
+      "algorithm": "form-v1",
+      "sha": "539069b0960a7f963c739942f363e1a29138e0bd",
+      "file": "lab/form/results.csv",
+      "column": "formEvents",
+      "digest": "1e2582ba36427891a76d7ae657d73f6474d706a193ef175ab2a8e6494a7fd230"
+    },
+    {
+      "id": "virtual-seven",
+      "data": "form7-v1",
+      "algorithm": "virtual-v1",
+      "sha": "539069b0960a7f963c739942f363e1a29138e0bd",
+      "file": "lab/multiview/summary.csv",
+      "column": "virtualRig",
+      "digest": "f3df9cb74841ce206b485287f126c05379e921781c7f7135d2cb165013036066"
     }
   ]
 }

@@ -38,6 +38,7 @@ jobs:
           node test/lab.mjs
           node test/upstream.mjs
           node test/recorded-count.mjs
+          node lab/counting/stress.mjs --summary
           node test/form-review.mjs
           node test/clip-review.mjs
           node lab/multiview/check.mjs

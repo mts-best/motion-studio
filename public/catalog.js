@@ -118,7 +118,22 @@ export function indexCatalog(exercises, templates) {
   return indexed.sort((a,b)=>rank(a)-rank(b)||a.entry.name.localeCompare(b.entry.name,'en'))
 }
 
-function accepts(support,feature) {
+// Verified against the browser's implementation in test/catalog.mjs.
+const paired=new Set(['squat','curl','raise','pushup','tyson','bridge','deadlift','barRow','pullup'])
+const reviews=new Set(['squat','shoulderPress','barRow'])
+const tasks=[
+  ['analysis','视频分析','选中模板后导入录像。数字按动作模板计，多个器械变式可能共用一个模板。'],
+  ['recorded','录像计次','用 15 帧/秒导入，点击「动作复核」比较原计次与实验计次。'],
+  ['form','动作纠错','核对同一组的转折与角度差。遮挡或缺少参照时只显示读数或拒判。'],
+  ['static','静态拉伸','查看保持时间与中断。手腕或脚踝被遮挡时，可能漏记。'],
+  ['dynamic','动态拉伸','仅支持扶物单腿前后摆动，按同侧完整往返计次。'],
+  ['paired','双片对比','使用同一动作和相近机位，选取两段录像逐次对照。']
+]
+export function accepts(support,feature) {
+  if(feature==='static'||feature==='dynamic')return support?.category==='stretching'&&support.mode===(feature==='static'?'hold':'reps')
+  if(feature==='recorded')return support?.mode==='reps'&&!['jumpingJack','lyingLegRaise','legSwing'].includes(support.id)
+  if(feature==='form')return reviews.has(support?.id)
+  if(feature==='paired')return paired.has(support?.id)
   if(feature==='stretching')return support?.category==='stretching'
   if(feature==='info')return !support
   if(feature==='analysis')return Boolean(support)
@@ -181,6 +196,7 @@ function buttons(template,aside=false) {
   }
   const extras=el('div','','extras')
   if(template.demo)extras.append(link(aside?'真人示例':'同类示例','./?demo='+id,'demo'))
+  if(aside&&paired.has(template.id))extras.append(link('双片对比','./?compare=1','demo'))
   if(template.emg)extras.append(link('肌电估计','./squat-v2.html#activity','emg'))
   const parts=aside?[action]:[action,type]
   if(extras.childElementCount)parts.push(extras)
@@ -228,6 +244,20 @@ function mount(catalog,templates) {
     $('quick-gear').append(button)
     return {gear,button}
   })
+  const picks=tasks.map(([id,title,help])=>{
+    const b=el('button')
+    b.type='button'
+    b.append(el('span',title),el('b',String(templates.filter(t=>accepts(t,id)).length)))
+    b.onclick=()=>{
+      $('feature').value=$('feature').value===id?'':id
+      apply()
+    }
+    $('tasks').append(b)
+    return {id,b,help}
+  })
+  const url=new URL(location.href)
+  const feature=url.searchParams.get('feature')
+  if(feature&&Array.from($('feature').options).some(o=>o.value===feature))$('feature').value=feature
   const size=24
   let results=[], page=1
   function show(move=false) {
@@ -246,12 +276,18 @@ function mount(catalog,templates) {
   function apply(){
     const filters=Object.fromEntries(['search','muscle','category','equipment','feature'].map(id=>[id,$(id).value]))
     for(const {gear,button} of quick)button.setAttribute('aria-pressed',String(filters.equipment===gear))
+    for(const {id,b} of picks)b.setAttribute('aria-pressed',String(filters.feature===id))
+    $('taskHelp').textContent=picks.find(x=>x.id===filters.feature)?.help??'按训练任务筛选可用模板。点击已选任务可取消筛选。'
+    if(filters.feature)url.searchParams.set('feature',filters.feature)
+    else url.searchParams.delete('feature')
+    if(url.href!==location.href)history.replaceState(null,'',url)
     results=selectRows(index,filters)
     const more=standalone(templates,filters)
     const matched=new Set(more)
     for(const row of results)if(row.support)matched.add(row.support)
     for(const {template,li} of shortcuts)li.hidden=!matched.has(template)
     $('preset-count').textContent=matched.size===templates.length?templates.length:matched.size+' / '+templates.length
+    if(filters.feature&&matched.size>0&&matched.size<=9)$('tools').open=true
     $('no-template').hidden=matched.size>0
     $('standalone').hidden=!more.length
     $('standalone').replaceChildren(el('span','独立模板 · 未计入资料数'),...more.flatMap(t=>buttons(t,true)))

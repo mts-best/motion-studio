@@ -32,3 +32,26 @@ const digest=createHash('sha256').update(JSON.stringify(rows)).digest('hex')
 assert.equal(digest,'738985618a52b6c10cef3260af8a07807669d6acdbf7dd973bc5b41aa12b2a9a',
   'Catalog changed. Review the upstream metadata, license and projection before refreshing this fixture.')
 console.log('Free Exercise DB verified offline: 897 unique IDs, 7 categories, 12 equipment labels, 17 muscle groups.')
+
+// Keep feature shortcuts synchronized with the signed-off modules.
+const {accepts,selectRows,indexCatalog,standalone}=await import('../public/catalog.js')
+const {recordedExercises}=await import('../src/recorded-count.js')
+const {supportedExercises}=await import('../src/alignment.js')
+const {reviewForm}=await import('../src/form-review.js')
+const templates=JSON.parse(readFileSync(new URL('../public/assets/movement-support.json',import.meta.url),'utf8'))
+const index=indexCatalog(rows,templates)
+const ids=ts=>ts.map(t=>t.id).sort()
+for(const [feature,expected] of Object.entries({
+  analysis:ids(templates),recorded:[...recordedExercises].sort(),paired:[...supportedExercises].sort(),
+  form:ids(templates.filter(t=>reviewForm({exercise:t.id}))),
+  static:['childPose','hamstringStretch','quadStretch','shoulderStretch'],dynamic:['legSwing']
+})){
+  const enabled=new Set(standalone(templates,{feature}))
+  for(const row of selectRows(index,{feature})){
+    assert(row.support)
+    enabled.add(row.support)
+  }
+  assert.deepEqual(ids([...enabled]),expected)
+  assert.deepEqual(ids(templates.filter(t=>accepts(t,feature))),expected)
+}
+console.log('Catalog shortcuts agree with 31 templates and their review, stretch and comparison capabilities.')

@@ -9,11 +9,11 @@ const md = s => esc(s).replace(/[\r\n]+/g,' ').replace(/[\\`*_{}[\]()#+.!|~]/g,'
 const short = x => String(x).slice(0,10)
 const sectionName = {data:'数据集',algorithm:'算法'}
 const modes = [['reps','计次','次'],['hold','计时','秒'],['negative','负例','次']]
-const runTitle=r=>({'r24-full':'Repchek · 完整起算','r24-direct':'Repchek · 计数器直连','r24-mp33':'现行 33 点','r61-sports':'Sports2D · 主体轨迹辅助','r61-sports-probe':'Sports2D · 前置候选辅助'}[r.id]||r.algorithm)
+const runTitle=r=>({'r61-recorded':'录像计次 · 自适应','r24-full':'Repchek · 完整起算','r24-direct':'Repchek · 计数器直连','r24-mp33':'现行 33 点','r61-sports':'Sports2D · 主体轨迹辅助','r61-sports-probe':'Sports2D · 前置候选辅助'}[r.id]||r.algorithm)
 const fmt = n => Number.isFinite(n) ? n.toFixed(3) : '—'
 const count = m => m?.n ? m.pass+' / '+m.n+(m.refused?'（拒判 '+m.refused+'）':'') : '—'
 const status = (tree,type,item) => tree.defaults[type]===item.id ? '默认' :
-  type==='algorithm' && item.status==='experiment' ? '实验' : type==='data' && item.id.startsWith('jack-audit-') ? '复核' : type==='data' && item.id.startsWith('rep24-') ? '子集' : '历史'
+  type==='algorithm' && item.status==='experiment' ? '实验' : type==='data' && item.id.startsWith('jack-audit-') ? '复核' : type==='data' && /^(rep24|form7)-/.test(item.id) ? '子集' : '历史'
 const label = (type,item) => type==='algorithm' ? item.title :
   item.clips+' 段 · '+item.frames+' 帧'
 const split = d => '计次 '+d.reps+' · 计时 '+d.hold+' · 负例 '+d.negative+' · 复核 '+d.review
@@ -39,7 +39,8 @@ function delta(run,base,key) {
   const diff=a.pass-b.pass
   return (diff>0?'+':'')+diff+' 段'
 }
-const paired=tree=>tree.runs.filter(r=>r.metrics.kind)
+const paired=tree=>tree.runs.filter(r=>r.metrics.kind&&!r.metrics.notes)
+const studies=tree=>tree.runs.filter(r=>r.metrics.notes)
 const interpretation = '每格先列相符段数 / 样本数，再列与同一数据集默认算法相比的相符段数变化。缺少唯一基准或分母不同时不算差值。复核片段不评分。'
 const errors = '开合跳复核组 J10 与 J11 有重叠，单独列出。MAE 是平均绝对误差。计次按次，计时按秒。各自的 MAE 只计有效输出，拒判在相符率中计为未通过。输出覆盖不同时，请查看共同样本误差。负例单列。横线表示没有可报告的值。'
 const identifiers = x => '<div class="hash"><span>Git 提交</span><code>'+esc(x.sha)+
@@ -119,6 +120,9 @@ export function renderHTML(tree) {
     '<title>Motion Studio · 算法与数据开发树</title><style>'+style+'</style></head><body><main>'+
     '<header><small>MOTION STUDIO</small><h1>算法与数据开发树</h1><div>'+defaults+'</div></header>'+
     '<div class="tech">'+renderTech(tree,true)+'</div>'+
+    (studies(tree).length?'<h2>动作复核与虚拟机位</h2>'+studies(tree).map(r=>
+      '<article class="run"><div class="head"><strong>'+esc(r.metrics.title)+'</strong><a href="#algorithm-'+esc(r.algorithm)+'">'+esc(r.algorithm)+'</a>'+codeLink(r.sha,true)+'</div>'+
+      '<div>'+r.metrics.notes.map(esc).join(' · ')+'</div><details><summary>'+esc(r.id)+' · '+esc(r.data)+'</summary>'+identifiers(r)+'</details></article>').join(''):'')+
     (paired(tree).length?'<h2>定位与对齐 · 共同样本绝对误差</h2><p>基线 → 候选。数值越小越好。同轨变速按片段等权，另见<a href="https://github.com/mts-best/motion-studio/blob/main/lab/retime/README.md">按帧统计</a>。</p>'+paired(tree).map(r=>
       '<article class="run"><div class="head"><strong>'+esc(r.metrics.title)+'</strong><a href="#algorithm-'+esc(r.algorithm)+'">'+esc(r.algorithm)+'</a>'+codeLink(r.sha,true)+'</div>'+
       '<div>'+errorLine(r.metrics).map(esc).join(' · ')+'</div><details><summary>'+esc(r.id)+' · '+esc(r.data)+'</summary>'+identifiers(r)+'</details></article>').join(''):'')+
@@ -140,9 +144,11 @@ function mdTree(tree,type,nodes,depth=0) {
 
 export function renderMarkdown(tree) {
   const out=['# Motion Studio 算法与数据开发树','',
-    '[三项上游实测与取舍](upstream-results.md) · [版本工具与协作命令](../lab/README.md) · [61 段对照](dense-results.md) · [开合跳协作复核](jack-audit.md)','',
+    '[计次与纠错复核](recorded-review.md) · [论文与新方法探索分支](https://github.com/mts-best/motion-studio/tree/explore/lab/explore) · [三项上游实测与取舍](upstream-results.md) · [版本工具与协作命令](../lab/README.md) · [61 段对照](dense-results.md) · [开合跳协作复核](jack-audit.md)','',
       '默认数据集 **'+md(tree.defaults.data)+'**，默认算法 **'+md(tree.defaults.algorithm)+'**。','',
     '![Motion Studio 技术演进图](tech-tree.svg)','',...techLinks(tree),'',
+    ...(studies(tree).length?['## 动作复核与虚拟机位','',
+      ...studies(tree).map(r=>'- **'+md(r.metrics.title)+'**　'+r.metrics.notes.join(' · ')+'　['+md(r.id)+'](../'+r.file+') · '+codeLink(r.sha,false)),'']:[]),
     ...(paired(tree).length?['## 定位与对齐误差','',
       '基线在左，候选在右，误差越小越好。只比较双方共同覆盖的观测。同轨变速按有共同帧的片段等权，每段先取共同帧平均绝对误差，详见[按帧统计](../lab/retime/README.md)。','',
       '| 评测 | 数据版本 | 基线与候选覆盖 | 共同样本 | 均值 | 中位数 | P90 | 运行 |',

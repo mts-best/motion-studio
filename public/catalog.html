@@ -25,6 +25,16 @@
       </div>
       <p id="coverage" aria-live="polite">正在读取本地目录…</p>
     </div>
+    <section class="analysisHub" aria-label="选择视频分析功能">
+      <div id="tasks" role="group" aria-label="按视频能力筛选"></div>
+      <div class="taskNote"><span id="taskHelp" aria-live="polite"></span>
+        <a href="./?demo=squat&amp;review=1">看深蹲复核 ↗</a>
+      </div>
+      <details class="poseInfo"><summary>导入使用 33 点　·　如何查看 133 点？</summary>
+        <p>上传的单人视频在本机用 MediaPipe Full 33 点提取姿态。请手动选择模板。内置杠铃深蹲可在原片上切换 133 点标记，任意视频的 RTMW 133 点辅助分析需单独离线运行。两种方式都不能直接读出肌力。</p>
+        <a href="./?demo=squat">打开杠铃深蹲 ↗</a>　<a href="https://github.com/mts-best/motion-studio/blob/main/docs/dense-results.md" rel="noopener noreferrer" target="_blank">同一批视频的骨架对照 ↗</a>
+      </details>
+    </section>
     <noscript>请启用 JavaScript 后重新打开目录。</noscript>
     <div id="layout" hidden>
       <aside>
@@ -53,6 +63,11 @@
               <option value="reps">动作计次</option>
               <option value="hold">保持计时</option>
               <option value="stretching">拉伸与动态活动</option>
+              <option value="recorded">录像计次对照</option>
+              <option value="form">动作纠错复核</option>
+              <option value="static">静态拉伸</option>
+              <option value="dynamic">动态拉伸</option>
+              <option value="paired">双视频对比</option>
               <option value="demo">有真人教学示例</option>
               <option value="emg">支持肌电估计</option>
               <option value="info">仅资料</option>

@@ -106,7 +106,7 @@ function show(tree){
   const display=m=>m.n?m.pass+'/'+m.n:'—'
   console.table(tree.runs.filter(r=>!r.metrics.kind).map(({id,data,algorithm,metrics:m})=>({id,data,algorithm,
     '计次':display(m.reps),'计时':display(m.hold),'反例':display(m.negative),'复核':m.review})))
-  for(const r of tree.runs)if(r.metrics.kind)console.log(r.id,r.metrics.title,errorLine(r.metrics).join(' · '))
+  for(const r of tree.runs)if(r.metrics.kind)console.log(r.id,r.metrics.title,(r.metrics.notes??errorLine(r.metrics)).join(' · '))
 }
 function main([cmd='tree',...args]){
   if(['--help','help','-h'].includes(cmd))return console.log(help)

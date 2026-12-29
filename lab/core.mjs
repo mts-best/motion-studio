@@ -1,5 +1,6 @@
 // Read historical inputs from Git, never from the local media directory.
 // Version IDs are append-only. Output numbers are derived, not registry inputs.
+import {study,isStudy} from './studies.mjs'
 import {errorKinds,readErrors,errorStats} from './errors.mjs'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
@@ -19,7 +20,7 @@ function exact(x,keys){
   assert.deepEqual(Object.keys(x).sort(),keys.split(' ').sort(),'Unexpected registry fields')
 }
 function safePath(file){
-  assert(typeof file==='string' && /^(src|public\/vendor|test\/real-video|wholebody|docs|lab\/(?:results|sports2d|motioncoach|repchek|bench|retime))\/[a-zA-Z0-9_.\/-]+$/.test(file)
+  assert(typeof file==='string' && /^(src|public\/vendor|test\/real-video|wholebody|docs|lab\/(?:results|sports2d|motioncoach|repchek|bench|retime|counting|form|multiview))\/[a-zA-Z0-9_.\/-]+$/.test(file)
     && !file.split('/').some(s=>!s||s.startsWith('.')),'Use a public, repository-relative path')
 }
 // Resolve all commits and file IDs together. Read just the public manifests and
@@ -182,8 +183,15 @@ export function evaluate(registry,newId=null){
           const old=JSON.parse(read(sha,item.file))
           inputCSV=['id,frames,actual',...old.map(x=>[x.id,x.frames,x.actual].join(','))].join('\n')
         }else{
-          assert(/^(docs|lab\/results)\/.+\.csv$/.test(item.file))
+          assert(/^(docs|lab\/(?:results|form|multiview))\/.+\.csv$/.test(item.file))
           inputCSV=read(sha,item.file)
+        }
+        if(isStudy(item.column)){
+          const {rows,metrics:details}=study(inputCSV,item.column,set.rows)
+          lock(item,{protocol,data:set.item.digest,algorithm:alg.digest,kind:item.column,rows})
+          item.metrics=details
+          results.set(id,rows)
+          continue
         }
         if(Object.hasOwn(errorKinds,item.column)){
           const rows=readErrors(inputCSV,item.column,set.rows)

@@ -131,3 +131,16 @@ footer{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
   .ref{padding-top:2px}
 }
 @media(max-width:500px){#templates{grid-template-columns:1fr}}
+.analysisHub{margin-bottom:var(--gap)}
+#tasks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#tasks button{display:flex;justify-content:space-between;align-items:center;gap:7px;font-weight:600;border:1px solid #304258;border-radius:12px;min-height:54px;padding:11px 15px;background:linear-gradient(128deg,#162538,#111d2b);color:#deecfa}
+#tasks b{color:#8bc9fa;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+#tasks button:hover,#tasks button[aria-pressed=true]{border-color:#5ad7bf;background:#133337;color:var(--accent)}
+#tasks button[aria-pressed=true] b{color:var(--accent)}
+.taskNote{margin:11px 2px 7px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#c1d3e6;font-size:13px}
+.poseInfo{padding:6px 2px;color:var(--muted);font-size:13px}
+.poseInfo summary{color:#aed1f0;font-size:13px;font-weight:500}
+.poseInfo p{margin:8px 0;max-width:900px}
+#templates .extras{flex-wrap:wrap}
+@media(max-width:940px){#tasks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){#tasks{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#tasks button{min-height:42px;padding:7px 11px;font-size:13px}#tasks b{font-size:16px}}
