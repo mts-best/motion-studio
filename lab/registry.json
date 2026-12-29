@@ -323,6 +323,62 @@
       "title": "自动推荐 · 31 类几何规则与画面重排",
       "status": "experiment",
       "digest": "668151b73f0e7d00276839b833707590662dfe29df4ce9c12b2ad63f6353c4f5"
+    },
+    {
+      "id": "opensim-v7",
+      "parent": "rtmw-v1",
+      "sha": "d419f15665320e8098873f55c8da207f1212822a",
+      "files": [
+        "src/exercises.js",
+        "src/movements.js",
+        "src/records.js",
+        "test/real-video/batch.py",
+        "test/real-video/analyze.mjs",
+        "test/real-video/requirements.txt",
+        "public/vendor/vision/pose_landmarker_full.task",
+        "src/stretch.js",
+        "wholebody/compare.mjs",
+        "wholebody/fusion.mjs",
+        "wholebody/batch133.py",
+        "wholebody/run.py",
+        "v7/model.py",
+        "v7/targets.py",
+        "v7/fit.py",
+        "v7/solve.py",
+        "v7/check.py",
+        "v7/arm_ablation.py",
+        "v7/baseline.mjs",
+        "v7/audit.mjs",
+        "v7/viewer/build.mjs",
+        "v7/viewer/index.html",
+        "v7/viewer/style.css",
+        "v7/viewer/pair.js",
+        "v7/viewer/stage.js",
+        "v7/viewer/viewer.js",
+        "v7/render/pairs.mjs",
+        "v7/render/raster.mjs",
+        "v7/render/selected.json",
+        "v7/render/movie.mjs",
+        "v7/render/compare.mjs",
+        "src/v7-rig.js",
+        "src/retarget.js",
+        "src/physique.js",
+        "src/body.js",
+        "src/arm-quality.js",
+        "src/pose-review.js",
+        "src/upper-guide.js",
+        "src/prone-guide.js",
+        "src/bench-guide.js",
+        "src/seat-guide.js",
+        "src/wall-guide.js",
+        "wholebody/viewer/guide.js",
+        "test/v7-audit.mjs",
+        "test/v7-rig.mjs",
+        "test/v7-viewer.mjs"
+      ],
+      "title": "V7 · OpenSim 离线三维重建",
+      "status": "experiment",
+      "digest": "90724e076964e7fbbb5d4f9bafcbc7bbcae36c60fe20527238bc6e8de417cd1f"
     }
   ],
   "runs": [
@@ -496,6 +552,15 @@
       "file": "lab/recognition/results.json",
       "column": "recognition",
       "digest": "56dbb8c30fccfab012241f52ab4e3357aec045724e5479344978b71d8d0f3e80"
+    },
+    {
+      "id": "replay-v7",
+      "data": "real61-v1",
+      "algorithm": "opensim-v7",
+      "sha": "d419f15665320e8098873f55c8da207f1212822a",
+      "file": "v7/metrics.json",
+      "column": "opensimReplay",
+      "digest": "8b7326c04e5ac6f2a895bf8ac172bc6649e7856bccb01b0b972d660f62f323d2"
     }
   ]
 }
