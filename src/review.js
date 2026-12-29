@@ -100,8 +100,13 @@ export function createReview({pause,entries,demos,openImport,inspect,currentClip
   function peakIndex(){
     return current.rows.reduce((best,r,i,a)=>Math.abs(r.userFrame-current.userPeak)<Math.abs(a[best].userFrame-current.userPeak)?i:best,0)
   }
-  function cycle(i){
+  function announce(notice){
+    const note=picked[0]===picked[1]?'同片演示 · 两侧使用同一段记录，可切换次数，或导入你的视频。':'参考未经教练核验，以下为动作差异。'
+    text('pairNote',[notice,note,...report.warnings].filter(Boolean).join(' '))
+  }
+  function cycle(i,notice=''){
     stop()
+    announce(notice)
     const c=current=report.comparisons[i]
     slider.max=c.rows.length-1
     el('userCycle').value=i
@@ -123,7 +128,7 @@ export function createReview({pause,entries,demos,openImport,inspect,currentClip
     text('pairQuality','我的用时 '+c.userDuration.toFixed(2)+' s，参考 '+c.refDuration.toFixed(2)+' s。两侧较低有效帧占比 '+Math.round(c.coverage*100)+'%。空白或横线表示缺测。')
     show(peakIndex())
   }
-  async function compare(ref=1){
+  async function compare(ref=1,keepRep=null){
     stop()
     const run=++sequence
     el('pairResults').hidden=true
@@ -133,18 +138,33 @@ export function createReview({pause,entries,demos,openImport,inspect,currentClip
     try{
       const pair=await Promise.all(picked.map(recording))
       if(run!==sequence||!box.open)return
-      const result=alignReps(pair[0],pair[1],ref)
+      let result
+      try{
+        result=alignReps(pair[0],pair[1],ref)
+      }catch(error){
+        if(keepRep==null)throw error
+        // Both selectors live inside pairResults. Restore the last valid
+        // selection so a blocked reference does not hide the way back.
+        const old=report.referenceReps[report.referenceRep-1]
+        el('refCycle').value=report.referenceRep
+        el('pairResults').hidden=false
+        announce('参考第 '+report.referenceReps[ref-1]+' 次没有可配对的本人次数。'+error.message+' 已保留参考第 '+old+' 次与我的第 '+keepRep+' 次。')
+        return
+      }
       report=result
       el('refCycle').replaceChildren(...result.referenceReps.map((n,i)=>option('参考 · 第 '+n+' 次',i+1)))
       el('refCycle').value=ref
       el('userCycle').replaceChildren(...result.comparisons.map((c,i)=>option('我的 · 第 '+c.rep+' 次',i)))
-      const same=a===b
-      const initial=same?result.comparisons.findIndex(c=>c.rep!==result.referenceReps[ref-1]):0
-      const note=same?'同片演示 · 两侧使用同一段记录，可切换次数，或导入你的视频。':'参考未经教练核验，以下为动作差异。'
-      text('pairNote',[note,...result.warnings].join(' '))
+      // Re-aligning A may filter B. Preserve its original rep, not the menu index.
+      const reps=result.comparisons.map(c=>c.rep)
+      const refRep=result.referenceReps[ref-1]
+      const initial=keepRep!=null?reps.indexOf(keepRep):a===b?reps.findIndex(n=>n!==refRep):0
+      const notice=keepRep!=null&&initial<0
+        ? '参考第 '+refRep+' 次与我的第 '+keepRep+' 次无法配对。我的可用次数为第 '+reps.join('、')+' 次，已切换到第 '+reps[0]+' 次。'
+        : ''
       el('pairResults').hidden=false
       render=pair.map((clip,i)=>view(who[i],clip))
-      cycle(Math.max(0,initial))
+      cycle(Math.max(0,initial),notice)
     }catch(error){if(sequence===run)text('pairNote',error.message||'当前片段不能对比。')}
   }
   function open(){
@@ -190,7 +210,7 @@ export function createReview({pause,entries,demos,openImport,inspect,currentClip
   el('addUser').onclick=()=>add(1)
   el('pairClose').onclick=()=>box.close()
   box.onclose=()=>{if(!box.open)close()}
-  el('refCycle').onchange=e=>compare(+e.target.value)
+  el('refCycle').onchange=e=>compare(+e.target.value,current?.rep)
   el('userCycle').onchange=e=>cycle(+e.target.value)
   slider.oninput=()=>{stop();show(+slider.value)}
   el('pairPeak').onclick=()=>{stop();show(peakIndex())}

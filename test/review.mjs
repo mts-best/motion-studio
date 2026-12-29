@@ -111,8 +111,9 @@ for(const [i,demo] of demos.entries()){
     })
   }
   await dom.refCycle.change(2)
-  assert.equal(+dom.userCycle.value,0)
-  const reverse=alignReps(record,record,2).comparisons[0]
+  // The last B cycle was selected above, even if it is now the same cycle as A.
+  assert.equal(+dom.userCycle.value,result.userCount-1,'changing A must retain the selected B cycle')
+  const reverse=alignReps(record,record,2).comparisons.at(-1)
   checkPair(reverse.rows.find(r=>r.userFrame===reverse.userPeak))
 }
 
@@ -150,13 +151,16 @@ checkPair(c.rows.at(-1))
 dom.pairPeak.click()
 const peak=c.rows.find(r=>r.userFrame===c.userPeak)
 checkPair(peak)
-const timer=globalThis.setTimeout
-globalThis.setTimeout=()=>0
-try {dom.pairCsv.click()} finally {globalThis.setTimeout=timer}
-assert.equal(downloaded.download,'compare-curl-1.csv')
-const blob=(await import('node:buffer')).resolveObjectURL(downloaded.href)
-assert.equal(Buffer.from(await blob.arrayBuffer()).toString(),comparisonCsv(report,c))
-URL.revokeObjectURL(downloaded.href)
+async function checkExport(result,comparison){
+  const timer=globalThis.setTimeout
+  globalThis.setTimeout=()=>0
+  try {dom.pairCsv.click()} finally {globalThis.setTimeout=timer}
+  assert.equal(downloaded.download,'compare-'+result.exercise+'-'+comparison.rep+'.csv')
+  const blob=(await import('node:buffer')).resolveObjectURL(downloaded.href)
+  assert.equal(Buffer.from(await blob.arrayBuffer()).toString(),comparisonCsv(result,comparison))
+  URL.revokeObjectURL(downloaded.href)
+}
+await checkExport(report,c)
 await dom.ref3d.click()
 assert.deepEqual(inspected.at(-1),[a,peak.refFrame])
 assert(!dom.review.open)
@@ -170,4 +174,76 @@ await review.open()
 assert(!dom.userClip.children.some(o=>o.text.includes(b.name)))
 dom.pairClose.click()
 assert(!dom.review.open)
-console.log('Paired replay controller: 3 recordings, 10 cycles, event links, CSV, imports and 3D frame handoff passed')
+// PR #9: the two curl excerpts use disjoint intervals of the same source.
+const cut=(start,end)=>({...records[1],frames:records[1].frames.filter(f=>f.t>=start&&f.t<end)})
+const early=cut(1.2,5.9),late=cut(5.9,10.2)
+const clipIndex=x=>demos.length+uploads.indexOf(x)
+uploads.push(early,late)
+await review.open()
+await dom.refClip.change(clipIndex(early))
+await dom.userClip.change(clipIndex(late))
+await dom.userCycle.change(1)
+const originalTime=dom.userStamp.textContent
+await dom.refCycle.change(2)
+assert.equal(+dom.userCycle.value,1)
+assert.equal(dom.userStamp.textContent,originalTime)
+const curlPair=alignReps(early,late,2).comparisons[1]
+checkPair(curlPair.rows.find(r=>r.userFrame===curlPair.userPeak))
+
+// Mask selected elbows on the actual bilateral raise recording. A2 only
+// shares a visible side with B2 and B4, so their menu indices change.
+const raises=records.find(r=>r.exercise==='raise')
+const ranges=alignReps(raises,raises).comparisons
+function maskElbow(name,elbow,reps){
+  const clip=structuredClone(raises)
+  clip.name=name
+  for(const rep of reps){
+    const c=ranges.find(c=>c.rep===rep)
+    for(const f of clip.frames.slice(c.userStart-2,c.userEnd+3))f.p[elbow].visibility=0
+  }
+  return clip
+}
+const ref=maskElbow('ref.json',14,[2])
+const user=maskElbow('user.json',13,[1,3])
+const blocked=maskElbow('blocked.json',13,[1,2,3,4])
+uploads.push(ref,user,blocked)
+await review.open()
+await dom.refClip.change(clipIndex(ref))
+await dom.userClip.change(clipIndex(user))
+await dom.userCycle.change(3)
+await dom.refCycle.change(2)
+const filtered=alignReps(ref,user,2)
+assert.deepEqual(filtered.comparisons.map(c=>c.rep),[2,4])
+assert.equal(+dom.userCycle.value,1)
+assert.equal(dom.userCycle.children[1].text,'我的 · 第 4 次')
+const fourth=filtered.comparisons[1]
+checkPair(fourth.rows.find(r=>r.userFrame===fourth.userPeak))
+await checkExport(filtered,fourth)
+await dom.refCycle.change(1)
+assert.equal(+dom.userCycle.value,3)
+
+// A2 cannot pair with B3. Explain the fallback using original numbers.
+await dom.userCycle.change(2)
+await dom.refCycle.change(2)
+assert.match(dom.pairNote.textContent,/第 3 次.*无法配对.*第 2、4 次.*已切换到第 2 次/)
+assert.equal(+dom.userCycle.value,0)
+const second=filtered.comparisons[0]
+checkPair(second.rows.find(r=>r.userFrame===second.userPeak))
+await dom.userCycle.change(1)
+assert.doesNotMatch(dom.pairNote.textContent,/已切换到/)
+
+// If no B cycle works, keep the previous pair and A selector usable.
+await dom.userClip.change(clipIndex(blocked))
+await dom.userCycle.change(2)
+const previous=alignReps(ref,blocked,1).comparisons[2]
+await dom.refCycle.change(2)
+assert.match(dom.pairNote.textContent,/参考第 2 次.*没有可配对.*保留参考第 1 次.*我的第 3 次/)
+assert.equal(+dom.refCycle.value,1)
+assert.equal(+dom.userCycle.value,2)
+checkPair(previous.rows.find(r=>r.userFrame===previous.userPeak))
+await dom.refCycle.change(3)
+assert.equal(+dom.refCycle.value,3)
+assert.equal(+dom.userCycle.value,2)
+assert.doesNotMatch(dom.pairNote.textContent,/没有可配对/)
+dom.pairClose.click()
+console.log('Paired replay controller: 3 recordings, 10 cycles, B rep retention and fallback, event links, CSV, imports and 3D handoff passed')

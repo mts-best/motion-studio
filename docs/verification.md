@@ -2,7 +2,20 @@
 
 [分工看板](work-board.md) · [验收标准](acceptance.md) · [操作和读数](paired-video.md) · [GitHub CI](https://github.com/mts-best/motion-studio/actions) · [版本历史](https://github.com/mts-best/motion-studio/commits/main/)
 
-## 这轮验证了什么
+## 双片选择修复与未通过项
+
+[#11](https://github.com/mts-best/motion-studio/issues/11) 第一项已在本地验证。用 PR [#9](https://github.com/mts-best/motion-studio/pull/9) 的同一弯举原片取两段，参考片为 [1.2, 5.9) 秒，本人片为 [5.9, 10.2) 秒。先选本人第 2 次，再把参考从第 1 次切到第 2 次。
+
+| 观测 | 修复前 | 修复后 |
+| --- | --- | --- |
+| 参考转折时间 | 2.20 → 4.47 秒 | 2.20 → 4.47 秒 |
+| 本人选中次数与转折时间 | 第 2 次 8.80 秒 → 第 1 次 6.73 秒 | 第 2 次 8.80 秒 → 第 2 次 8.80 秒 |
+
+- [模拟界面回归](../test/review.mjs)还检查可选次数从 1、2、3、4 缩为 2、4 时仍保留第 4 次及其 CSV。若第 3 次不可配对，提示改选。若全部不可配对，恢复旧选择。待协作者在浏览器独立复验。
+- 本地构建、工作流的 18 条 Node 命令、5 个 Python 单测及语法编译通过。回读 43 条本地记录与旧版结果一致，含 40 个试测片段和 3 个排除项。计次算法未改动。
+- 用 PR [#9](https://github.com/mts-best/motion-studio/pull/9) 的 `75e93fe` 测试文件在隔离目录重跑[两项严格诊断](pose-pipeline.md)，均退出 1。静止换侧仍虚记 1 次、误配 3 对，反向弯举仍有 15 行跨阶段。[#6](https://github.com/mts-best/motion-studio/issues/6) 保持未通过。工作流通过不能替代独立复测。
+
+## 前轮验证范围
 
 | 范围 | 实际结果 | 仍需验证 |
 | --- | --- | --- |

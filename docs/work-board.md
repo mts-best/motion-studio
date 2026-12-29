@@ -16,11 +16,25 @@
 
 主代理核对派工建议后下发任务，把需求与架构结论交给开发与测试，再按验收条件复核交付。未通过项带复现步骤退回原任务。子代理随任务调用，不在后台持续监听消息。**外部协作者** `lh912` 通过 GitHub 接单、复测或提交 PR，由主代理对接。
 
-## 最新交付与问题
+## 本轮交付与顺序
 
-- [单片试测](real-video-validation.md)已跑通 20 个模板、40 段计次与计时对照。19 段相符。保留 3 段换镜、变式或准备动作作为复查。当前证据为 AI 抽帧目测。下一轮先复核登山跑、卷腹、卧推、高位下拉和腿弯举。
-- 协作者在 [#8](https://github.com/mts-best/motion-studio/issues/8) 接手 8 项，交付 [PR #10](https://github.com/mts-best/motion-studio/pull/10)。已回查其中两个重叠来源，登记不同推理环境的读数。
-- 双片复测 [#6](https://github.com/mts-best/motion-studio/issues/6) 已交付 [PR #9](https://github.com/mts-best/motion-studio/pull/9)，P0 未通过。下一步修正左右侧切换、反向跨阶段和参考次数切换后本人次数重置，再跑严格诊断。原始样例保留。
+第一轮要让用户切换参考次数，看到自己同一次动作的分段差异，并能回到两路原片复核。用深蹲、弯举、侧平举做演示，同时展示一次可信对比、一次遮挡拒判和一例仍存在的误差。对照结果标明原片时间、侧别、漏计与无法判断的原因。
+
+### [M1 · 可靠计次与双视频对照](https://github.com/mts-best/motion-studio/milestone/1)
+
+| 顺序 | 主线负责人及交付 | 独立复核与门槛 |
+| --- | --- | --- |
+| 1 · 可先复验 | 主线开发 [#11](https://github.com/mts-best/motion-studio/issues/11)。切换参考次数保持本人原编号。若无法配对则说明改选或保留原因。[弯举回归](../test/review.mjs)的本人第 2 次保持在 8.80 秒。 | lh912 通过 [#6](https://github.com/mts-best/motion-studio/issues/6) / PR [#9](https://github.com/mts-best/motion-studio/pull/9) 复核浏览器选择、CSV、原片和三维定位。本地模拟页面已通过，浏览器待复核。 |
+| 2 · 阻塞验收 | 主线开发 [#11](https://github.com/mts-best/motion-studio/issues/11)。先按共同可见侧算角差，再处理静止换侧误计、弯举中途反向。 | 现有严格诊断仍有 1 次虚记、3 对误配、15 行跨阶段。要求三项归零，同源遮肘无虚假角差，异侧拒判，正常片段保留。 |
+| 3 · 并行定位 | 主线开发 [#12](https://github.com/mts-best/motion-studio/issues/12)。[40 段试测](real-video-validation.md)中 19 段与抽帧目测相符。先定位登山跑、卷腹、支撑起落和侧平举并次，再看卧推、高位下拉、腿弯举。 | lh912 已在 [#8](https://github.com/mts-best/motion-studio/issues/8) / PR [#10](https://github.com/mts-best/motion-studio/pull/10) 留下独立证据。按片和时间复查差异。交付 40 行前后表，计次须相符，计时容差 0.20 秒。单步晋级要求原相符项无新增失配且至少修复一段，拒判仍计入分母。 |
+
+**验收状态**　M1 未通过。主代理确认候选提交、两项严格诊断、逐片变化和协作者复测，再决定哪些动作可用于对照。40 段是开发集，目测仅作定位依据。跨人结果按[独立真人验收](acceptance.md)另报。
+
+### [M2 · 全身关键点与个体化骨架](https://github.com/mts-best/motion-studio/milestone/2)
+
+- **并行准备**　需求与架构已整理[分组复测协议](pose-pipeline.md)。主线先在 [#1](https://github.com/mts-best/motion-studio/issues/1) 标注内置深蹲，[#13](https://github.com/mts-best/motion-studio/issues/13) 复用原片解码时间。当前 40 段均为 33 点，133 点二维观察只跑过内置深蹲。
+- **M1 算法固定后**　在 40 段同一批帧分别比较时序与侧别修正、133 点辅助的增量。主线 [#3](https://github.com/mts-best/motion-studio/issues/3) 检查足底、握杠和关节角。缺独立校准时保留未验证标记。交付同帧叠图、误差表、耗时和降级数，再决定网页默认模型。
+- **肌肉显示单独验收**　[#5](https://github.com/mts-best/motion-studio/issues/5) / PR [#7](https://github.com/mts-best/motion-studio/pull/7) 已完成离线复算，视频肘角仍待同步验证。弯举保留教学着色。负重与地面反力敏感性 [#2](https://github.com/mts-best/motion-studio/issues/2)、俯卧撑完整示例 [#4](https://github.com/mts-best/motion-studio/issues/4) 均列候选，暂不占用首轮复核。
 
 ## 前一轮派工与结果
 
