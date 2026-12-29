@@ -1,4 +1,5 @@
-import {extraRules,extraExercises,activeArm,isIncludedAngle,holdObservation,timeHold} from './movements.js'
+import {analyzeStretch,stretchRules} from './stretch.js'
+import {extraRules,extraExercises,activeArm,isIncludedAngle,holdObservation,timeHold,postureChecks,singleSideTrack,jackObservation} from './movements.js'
 // The body atlas uses adjacent texture cells for the right and left sides.
 // These are anatomical teaching labels, never EMG or predictions of force.
 function muscle(name, rightCells, role, note) {
@@ -131,11 +132,40 @@ function despike(raw, t, i) {
  * Null angle means no reliable estimate. Quality is landmark observability.
  */
 export function analyze(frames, name = 'free', fittedAngle = null) {
+    if (Object.hasOwn(stretchRules, name)) return analyzeStretch(frames, name)
     if (!Object.hasOwn(rules, name)) name = 'free'
     const { ids, phases } = rules[name]
     const t = frames.map(f => f?.t)
     const included = isIncludedAngle(name)
     const tracks = () => [0,1].map(offset=>frames.map(f=>side(f,ids,offset,included)))
+    if (name==='jumpingJack') {
+        const [left,right]=tracks()
+        const obs=frames.map((f,i)=>jackObservation(f,left[i],right[i])||empty)
+        return segment(obs,t,rules[name],null,i=>obs[i].closed,i=>obs[i].open)
+    }
+    if (name==='lyingLegRaise') {
+        // A sliding heel can produce the same hip angle as a leg raise.
+        // Require a visible ankle on the tracked side. A visible opposite
+        // thigh can still rule out a unilateral lift if its ankle is hidden.
+        const hips=tracks()
+        const legs=hips.map((series,j)=>series.map((hip,i)=>{
+            if(!hip)return null
+            const f=frames[i],knee=side(f,[23,25,27],j,true)
+            if(!knee)return null
+            const [h,k,a]=[23,25,27].map(id=>f.w[id+j])
+            const length=Math.hypot(...minus(k,h))+Math.hypot(...minus(a,k))
+            return {angle:hip.angle,quality:Math.min(hip.quality,knee.quality),
+                raised:knee.angle>=140 && h.y-a.y>=.30*length}
+        }))
+        const obs=singleSideTrack(frames,legs,name).map(s=>s||empty)
+        const low=i=>hips.every(s=>!s[i]||s[i].angle<=40)
+        const high=i=>hips.every(s=>!s[i]||s[i].angle>=45) && legs.every(s=>!s[i]||s[i].raised)
+        return segment(obs,t,rules[name],null,low,high)
+    }
+    if (Object.hasOwn(postureChecks,name)) {
+        const obs=singleSideTrack(frames,tracks(),name).map(s=>s||empty)
+        return segment(obs,t,rules[name])
+    }
     if (name==='climber') {
         // Independent per-leg cycles allow one knee to advance before the other
         // leg has fully returned. A missing side never becomes a zero-degree knee.

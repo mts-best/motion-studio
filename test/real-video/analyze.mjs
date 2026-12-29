@@ -17,7 +17,7 @@ const ratio=n=>+(n/frames.length).toFixed(5)
 const events=[]
 for(const [i,f] of frames.entries()){
   const phase=stats.phase[i]
-  if(!i || phase!==stats.phase[i-1] || stats.reps[i]!==stats.reps[i-1])
+  if(!i || phase!==stats.phase[i-1] || stats.reps?.[i]!==stats.reps?.[i-1] || stats.holdSide?.[i]!==stats.holdSide?.[i-1])
     events.push({frame:i,t:f.t,phase:stats.phases[phase],reps:stats.seconds?null:stats.reps[i]})
 }
 const summary={

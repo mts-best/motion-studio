@@ -24,11 +24,15 @@
 
 | 顺序 | 主线负责人及交付 | 独立复核与门槛 |
 | --- | --- | --- |
-| 1 · 可先复验 | 主线开发 [#11](https://github.com/mts-best/motion-studio/issues/11)。切换参考次数保持本人原编号。若无法配对则说明改选或保留原因。[弯举回归](../test/review.mjs)的本人第 2 次保持在 8.80 秒。 | lh912 通过 [#6](https://github.com/mts-best/motion-studio/issues/6) / PR [#9](https://github.com/mts-best/motion-studio/pull/9) 复核浏览器选择、CSV、原片和三维定位。本地模拟页面已通过，浏览器待复核。 |
+| 1 · 已复验 | 主线开发 [#11](https://github.com/mts-best/motion-studio/issues/11)。切换参考次数保持本人原编号。若无法配对则说明改选或保留原因。[弯举回归](../test/review.mjs)的本人第 2 次保持在 8.80 秒。 | lh912 通过 [#6](https://github.com/mts-best/motion-studio/issues/6) / PR [#9](https://github.com/mts-best/motion-studio/pull/9) 复核浏览器选择、CSV、原片和三维定位。[浏览器已复核](https://github.com/mts-best/motion-studio/pull/9#issuecomment-8176008803)，重新推理的本人第 2 次保持在 8.8333 秒。 |
 | 2 · 阻塞验收 | 主线开发 [#11](https://github.com/mts-best/motion-studio/issues/11)。先按共同可见侧算角差，再处理静止换侧误计、弯举中途反向。 | 现有严格诊断仍有 1 次虚记、3 对误配、15 行跨阶段。要求三项归零，同源遮肘无虚假角差，异侧拒判，正常片段保留。 |
 | 3 · 并行定位 | 主线开发 [#12](https://github.com/mts-best/motion-studio/issues/12)。[40 段试测](real-video-validation.md)中 19 段与抽帧目测相符。先定位登山跑、卷腹、支撑起落和侧平举并次，再看卧推、高位下拉、腿弯举。 | lh912 已在 [#8](https://github.com/mts-best/motion-studio/issues/8) / PR [#10](https://github.com/mts-best/motion-studio/pull/10) 留下独立证据。按片和时间复查差异。交付 40 行前后表，计次须相符，计时容差 0.20 秒。单步晋级要求原相符项无新增失配且至少修复一段，拒判仍计入分母。 |
 
 **验收状态**　M1 未通过。主代理确认候选提交、两项严格诊断、逐片变化和协作者复测，再决定哪些动作可用于对照。40 段是开发集，目测仅作定位依据。跨人结果按[独立真人验收](acceptance.md)另报。
+
+### 新增单片模板与协作
+
+[11 项扩展报告](fitness-validation.md)记录 6 个健身动作、4 个静态保持与 1 个动态摆腿。18 段实拍独立于原 40 段。15 段正例中 5 段与抽帧目测相符，1 段单腿负例正确排除，2 段另列。已派 [#14](https://github.com/mts-best/motion-studio/issues/14) 给 lh912 做独立换侧、遮挡与开合跳反例复测。主线先复查卧位或站姿遮挡、肩臂横跨与绳索下压角度，不扩大双片支持范围。
 
 ### [M2 · 全身关键点与个体化骨架](https://github.com/mts-best/motion-studio/milestone/2)
 

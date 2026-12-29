@@ -81,12 +81,12 @@ aside{height:auto;position:static;min-height:0}.filters{display:grid;grid-templa
 <body>
 <header><div class="wrap">
 <div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="#113c3c"/><path d="M5 22h5l5-13 6 18 4-11 3 6h3" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Motion Studio<h1>真人动作复测</h1></div>
-<div class="kpis"><div class="kpi">动作<strong id="moves">—</strong></div><div class="kpi">正式片段<strong id="total">—</strong></div><div class="kpi">有差异<strong id="differences">—</strong></div><span class="local">本地回放 · 无上传</span></div>
+<div class="kpis"><div class="kpi">动作<strong id="moves">—</strong></div><div class="kpi">试测片段<strong id="total">—</strong></div><div class="kpi">有差异<strong id="differences">—</strong></div><span class="local">本地回放 · 无上传</span></div>
 </div></header>
 <main class="wrap">
 <aside aria-label="选择实拍片段">
 <div class="filters">
-<div class="group"><button id="formal" aria-pressed="true">正式样本</button><button id="extra" aria-pressed="false">单列复查</button></div>
+<div class="group"><button id="formal" aria-pressed="true">试测片段</button><button id="extra" aria-pressed="false">单列复查</button></div>
 <select id="exercise" aria-label="按动作筛选"></select>
 <div id="filters"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="diff" aria-pressed="false">有差异</button><button data-filter="dave" aria-pressed="false">戴夫</button></div>
 </div>
@@ -95,7 +95,7 @@ aside{height:auto;position:static;min-height:0}.filters{display:grid;grid-templa
 <section>
 <div id="missing" class="panel" hidden></div>
 <div id="detail">
-<div id="extraInfo" hidden>剪辑或动作变式等单列样本，仅供复查，不计入正式统计。</div>
+<div id="extraInfo" hidden>剪辑或动作变式等单列样本，仅供复查，不计入试测统计。</div>
 <div class="heading line">
 <div class="source"><h2 id="title"></h2><span id="source" class="muted"></span><a id="origin" target="_blank" rel="noopener noreferrer"></a><a id="motionFile" download title="在 Motion Studio 左侧「动作记录」中打开此 JSON，可旋转查看三维人体。">保存三维记录 ↓</a></div>
 <div id="peers" class="group" aria-label="同动作其他实拍"></div>
@@ -119,6 +119,7 @@ aside{height:auto;position:static;min-height:0}.filters{display:grid;grid-templa
 <div class="live">
 <div class="line"><small id="liveTitle">当前累计</small><span id="phase"></span></div>
 <div><strong id="current">—</strong> <small id="unit"></small></div>
+<div class="line muted" id="sides" hidden></div>
 <div class="line"><span id="joint"></span><b id="angle"></b></div>
 </div>
 <div class="numbers">
@@ -127,7 +128,7 @@ aside{height:auto;position:static;min-height:0}.filters{display:grid;grid-templa
 <div><small>偏差</small><b id="delta"></b></div>
 </div>
 <div><div class="line muted"><span>有效角度覆盖率</span><b id="coverage"></b></div><progress id="bar" max="1" aria-label="有效角度覆盖率"></progress></div>
-<div class="notes"><small>复核记录</small><p id="note"></p></div>
+<div class="notes"><small>复核记录</small><p id="note"></p><a class="muted" id="credit" target="_blank" rel="noopener noreferrer" hidden></a></div>
 </div>
 </div>
 <div class="panel trace">
@@ -262,7 +263,13 @@ function show(t=video.currentTime,force=false){
     const angle=active.angle[i], ok=Number.isFinite(angle)
     text('current',fmt(active.value[i],active.mode==='hold'))
     text('angle',ok?angle.toFixed(1)+'°':'—')
-    text('phase',ok?active.phase[i]||'—':'缺测')
+    const side=active.exercise!=='childPose'&&active.activeSides?.[i]
+    text('phase',ok?(side?side+' · ':'')+(active.phase[i]||'—'):'缺测')
+    $('sides').hidden=!active.sideSeconds
+    if(active.sideSeconds){
+      const {left,right}=active.sideSeconds
+      text('sides','左 '+left[i].toFixed(2)+' s　右 '+right[i].toFixed(2)+' s')
+    }
     skeleton()
   }
   chart(time)
@@ -372,6 +379,10 @@ function openTrial(x){
   text('coverage',Number.isFinite(x.coverage)?(100*x.coverage).toFixed(1)+'%':'—')
   $('bar').value=x.coverage||0
   text('note',x.note||'请结合原片核对起止姿势、遮挡和完整次数。')
+  $('credit').hidden=!x.credit
+  $('credit').removeAttribute('href')
+  text('credit',x.credit||'')
+  if(/^https:\/\//i.test(x.licenseUrl))$('credit').href=x.licenseUrl
   $('origin').removeAttribute('href')
   if(/^https?:\/\//i.test(x.url))$('origin').href=x.url
   const peers=pool().filter(p=>p.exercise===x.exercise)
@@ -411,9 +422,10 @@ $('formal').onclick=()=>group(false)
 $('extra').onclick=()=>group(true)
 $('exercise').onchange=()=>filter()
 filters.forEach(b=>b.onclick=()=>{mode=b.dataset.filter;filter()})
+for(const b of filters)if(b.dataset.filter==='dave'&&![...trials,...extras].some(dave))b.hidden=true
 text('moves',new Set(trials.map(x=>x.exercise)).size)
 text('total',trials.length);text('differences',trials.filter(bad).length)
-text('formal','正式样本 '+trials.length);text('extra','单列复查 '+extras.length)
+text('formal','试测片段 '+trials.length);text('extra','单列复查 '+extras.length)
 group(false)
 </script>
 </body>

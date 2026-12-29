@@ -13,6 +13,7 @@ const equipment = {
 }
 const quickGear=['','body only','dumbbell','barbell','cable','machine']
 const standaloneGear={tyson:'body only',wallSit:'body only'}
+const standaloneMuscles={quadStretch:['quadriceps'],wallSit:['quadriceps','glutes'],tyson:['chest','triceps','shoulders']}
 const categories = {
   strength:'力量训练', stretching:'拉伸', cardio:'有氧运动', powerlifting:'力量举',
   'olympic weightlifting':'奥林匹克举重', plyometrics:'增强式训练', strongman:'大力士项目'
@@ -94,13 +95,13 @@ export function indexCatalog(exercises, templates) {
     const support=supported.get(entry.id)
     const {name, category, equipment:gear, level, primaryMuscles, secondaryMuscles}=entry
     const allMuscles=[...new Set([...primaryMuscles,...secondaryMuscles])]
-    const chinese=cnNames[entry.id] || ''
+    const chinese=cnNames[entry.id] || (support?.catalogIds.length===1?support.name:'')
     const original=clean(name)
     const tags=keywords.filter(([pattern])=>pattern.test(original)).map(([,words])=>words)
     const words=[entry.id,name,chinese,category,categories[category],gear,equipment[gear],level,levels[level],
       ...tags,...allMuscles,...allMuscles.map(m=>groups[m]),...[gear,...allMuscles].map(k=>synonyms[k])]
     if(support){
-      words.push(support.name,modeLabel(support))
+      words.push(support.name,modeLabel(support),categories[support.category]||'')
       if(support.emg)words.push('肌电 EMG sEMG')
       if(support.catalogIds.length===1)words.push(...support.aliases)
       if(support.id==='curl')words.push('biceps curl')
@@ -118,6 +119,7 @@ export function indexCatalog(exercises, templates) {
 }
 
 function accepts(support,feature) {
+  if(feature==='stretching')return support?.category==='stretching'
   if(feature==='info')return !support
   if(feature==='analysis')return Boolean(support)
   if(feature==='demo'||feature==='emg')return Boolean(support?.[feature])
@@ -138,19 +140,20 @@ export function selectRows(index,{search='',muscle,category,equipment,feature}) 
 
 // A template without a database ID must not be attached to a similar variant.
 export function standalone(templates,{search='',muscle,category,equipment:gearFilter,feature}) {
-  if(muscle||category)return []
   const terms=queryTerms(search)
   return templates.filter(t=>{
     if(t.catalogIds.length||!accepts(t,feature))return false
-    const gear=standaloneGear[t.id]
+    if(category&&category!==t.category)return false
+    if(muscle&&!standaloneMuscles[t.id]?.includes(muscle))return false
+    const gear=t.equipment||standaloneGear[t.id]
     if(gearFilter&&gearFilter!==gear)return false
-    const text=clean([t.name,modeLabel(t),...t.aliases,gear,equipment[gear],synonyms[gear]].join(' '))
+    const text=clean([t.name,modeLabel(t),...t.aliases,...(standaloneMuscles[t.id]||[]).map(id=>groups[id]),categories[t.category],gear,equipment[gear],synonyms[gear]].join(' '))
     return terms.every(term=>text.includes(term)||text.replaceAll(' ','').includes(term))
   })
 }
 
 function modeLabel(template){
-  return (template.mode==='hold'?'计时':'计次')+(template.demo?'':' · 实验')
+  return (template.category==='stretching'?'拉伸':'')+(template.mode==='hold'?'计时':'计次')+(template.demo?'':' · 实验')
 }
 
 const $ = id=>document.getElementById(id)

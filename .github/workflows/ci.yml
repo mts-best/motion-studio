@@ -32,9 +32,11 @@ jobs:
         run: |
           node test/catalog.mjs
           node test/movements.mjs
+          node test/stretch.mjs
           node test/alignment.mjs
           node test/review.mjs
           node test/real-video/check.mjs
+          node test/real-video/fitness.mjs
           node test/real-video/replay.test.mjs
       - name: Check skeleton retargeting
         run: node test/retarget/check.cjs

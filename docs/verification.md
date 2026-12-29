@@ -2,6 +2,12 @@
 
 [分工看板](work-board.md) · [验收标准](acceptance.md) · [操作和读数](paired-video.md) · [GitHub CI](https://github.com/mts-best/motion-studio/actions) · [版本历史](https://github.com/mts-best/motion-studio/commits/main/)
 
+## 健身、自重与拉伸扩展
+
+- [31 个模板](movements.md)映射 897 个检索条目中的 46 个，另有 3 个独立模板。新增 11 个仅支持单片。已构建浏览器包，本地运行 CI 的 20 条 Node 命令、5 个 Python 单测与语法编译均通过。
+- [18 段真人试测](fitness-validation.md)覆盖 3,579 帧。对每段重新读取记录，比对采样时间、侧别、计数和关节曲线。首批 43 条记录（含 3 条排除项）回读结果未变。新增页面只测了控制器和数据，未在浏览器人工核验三维着色或双路解码。
+- 开合跳只动手或只分腿、仰卧单腿抬起和脚跟滑动等回归见[计次测试](../test/movements.mjs)。[拉伸测试](../test/stretch.mjs)覆盖遮挡、左右换侧、双侧时间重叠、不同采样率、摆腿高过水平线及 JSON/CSV 往返。误选弯举为双杠臂屈伸或绳索下压仍可能得到次数，不能据此判断动作类别。
+
 ## 双片选择修复与未通过项
 
 [#11](https://github.com/mts-best/motion-studio/issues/11) 第一项已在本地验证。用 PR [#9](https://github.com/mts-best/motion-studio/pull/9) 的同一弯举原片取两段，参考片为 [1.2, 5.9) 秒，本人片为 [5.9, 10.2) 秒。先选本人第 2 次，再把参考从第 1 次切到第 2 次。
@@ -11,7 +17,7 @@
 | 参考转折时间 | 2.20 → 4.47 秒 | 2.20 → 4.47 秒 |
 | 本人选中次数与转折时间 | 第 2 次 8.80 秒 → 第 1 次 6.73 秒 | 第 2 次 8.80 秒 → 第 2 次 8.80 秒 |
 
-- [模拟界面回归](../test/review.mjs)还检查可选次数从 1、2、3、4 缩为 2、4 时仍保留第 4 次及其 CSV。若第 3 次不可配对，提示改选。若全部不可配对，恢复旧选择。待协作者在浏览器独立复验。
+- [模拟界面回归](../test/review.mjs)还检查可选次数从 1、2、3、4 缩为 2、4 时仍保留第 4 次及其 CSV。若第 3 次不可配对，提示改选。若全部不可配对，恢复旧选择。[协作者对 a25c0fb 的 Chrome 复验](https://github.com/mts-best/motion-studio/pull/9#issuecomment-8176008803)中，参考 2.4667 → 4.4000 秒，本人固定 8.8333 秒，双路定位、24 行 CSV 与三维回看一致。浏览器重新推理和本地已存轨迹的时间分列。遮挡交叉对照仍出现 ±3.9° 偏差。[登山跑复测](https://github.com/mts-best/motion-studio/pull/10#issuecomment-8176018851)的浏览器与离线差异仍待定位。
 - 本地构建、工作流的 18 条 Node 命令、5 个 Python 单测及语法编译通过。回读 43 条本地记录与旧版结果一致，含 40 个试测片段和 3 个排除项。计次算法未改动。
 - 用 PR [#9](https://github.com/mts-best/motion-studio/pull/9) 的 `75e93fe` 测试文件在隔离目录重跑[两项严格诊断](pose-pipeline.md)，均退出 1。静止换侧仍虚记 1 次、误配 3 对，反向弯举仍有 15 行跨阶段。[#6](https://github.com/mts-best/motion-studio/issues/6) 保持未通过。工作流通过不能替代独立复测。
 

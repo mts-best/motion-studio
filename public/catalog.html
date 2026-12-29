@@ -30,7 +30,7 @@
       <aside>
         <details id="tools" open>
           <summary>视频分析模板 <span id="preset-count"></span></summary>
-          <p class="muted">选择动作导入视频，或打开真人示例查看教学分区。实验模板仅用合成轨迹测试。</p>
+          <p class="muted">选择动作导入视频，或打开真人示例查看教学分区。拉伸模板支持保持计时或动态摆腿计次。</p>
           <ul id="templates"></ul>
           <p class="muted" id="no-template" hidden>当前筛选下没有可分析的模板。</p>
           <p class="boundary">相对肌电估计仅适用于深蹲。内置杠铃深蹲另有 OpenSim 拉力估计。</p>
@@ -52,6 +52,7 @@
               <option value="analysis">可导入分析</option>
               <option value="reps">动作计次</option>
               <option value="hold">保持计时</option>
+              <option value="stretching">拉伸与动态活动</option>
               <option value="demo">有真人教学示例</option>
               <option value="emg">支持肌电估计</option>
               <option value="info">仅资料</option>
@@ -63,7 +64,7 @@
           <p id="results" role="status"></p>
           <button id="reset" type="button">清除筛选</button>
         </div>
-        <p class="explain">肌群筛选包含主要和辅助肌群。同一模板可用于多个器械变式。实验模板仅用合成轨迹测试。</p>
+        <p class="explain">肌群筛选包含主要和辅助肌群。同一模板可用于多个器械变式。实验模板尚未通过跨人验证。</p>
         <div class="table" id="table">
           <div class="row headings" aria-hidden="true">
             <span>动作与器械</span><span>主要肌群</span><span>辅助肌群</span><span>可用功能</span>

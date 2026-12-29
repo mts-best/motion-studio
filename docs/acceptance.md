@@ -4,7 +4,7 @@
 
 ## 能力边界
 
-[897 条目录](../catalog/README.md)可检索。[20 个动作模板](../public/assets/movement-support.json)含 18 个计次、2 个计时，依用户选择分析。[3 段真人示例](../public/assets/examples.json)为深蹲、弯举和侧平举。仅[深蹲](../activity/README.md)有两路相对肌电预测，内置杠铃片段另有[条件肌力估计](../biomechanics/README.md)。四个数字分别统计，新增目录条目不会扩大验证范围。
+[897 条目录](../catalog/README.md)可检索。[31 个动作模板](../public/assets/movement-support.json)含 25 个计次、6 个计时，依用户选择分析。[3 段真人示例](../public/assets/examples.json)为深蹲、弯举和侧平举。仅[深蹲](../activity/README.md)有两路相对肌电预测，内置杠铃片段另有[条件肌力估计](../biomechanics/README.md)。四个数字分别统计，新增目录条目不会扩大验证范围。
 
 [首版双视频对照](paired-video.md)开放 9 种双侧动态动作。暂不自动识别混合训练动作、器械重量、拍摄方位或镜像，不给合格分。计时、单侧与交替动作可独立分析。尚缺两段独立实拍视频的端到端验收、教练核验与跨人精度评估。
 

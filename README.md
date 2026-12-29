@@ -4,9 +4,11 @@
 
 在浏览器中导入单人健身视频，对照原片与三维肌骨人体，逐帧查看关节角、动作阶段和参与肌群。内置杠铃背蹲还可以比较不同负重假设下的 OpenSim 肌肉拉力估计。
 
-**真人实测**　[20 个动作逐项结果和原片时间](docs/real-video-validation.md) · [中英名称与动作说明](docs/movement-glossary.md) · [戴夫健身选段](docs/dave-candidates.md) · [本地复测与回放](test/real-video/README.md)。40 个片段中，19 段的程序计次或计时与 AI 抽帧目测相符。尚无独立教练标注，跨人准确率待验证。
+**健身与拉伸**　[新增 11 个动作及 18 段实拍结果](docs/fitness-validation.md) · [31 个模板与拍摄条件](docs/movements.md)。导入时选「拉伸与动态活动」，静态按保持区间计时，摆腿按同侧往返计次。教学颜色显示目标区域，无法推算拉力。
 
-**双视频试用**　启动本地服务后打开 [动作目录](http://127.0.0.1:8787/catalog.html) 或 [双视频对比](http://127.0.0.1:8787/?compare=1)。897 项可检索，20 个手选模板支持单片分析，其中 9 种可做逐次对照。内置 3 段真人记录。跨人精度和两段独立视频的浏览器同步仍待验证。
+**首批真人试测**　[20 个动作逐项结果和原片时间](docs/real-video-validation.md) · [中英名称与动作说明](docs/movement-glossary.md) · [戴夫健身选段](docs/dave-candidates.md) · [本地复测与回放](test/real-video/README.md)。40 个片段中，19 段的程序计次或计时与 AI 抽帧目测相符。尚无独立教练标注，跨人准确率待验证。
+
+**双视频试用**　启动本地服务后打开 [动作目录](http://127.0.0.1:8787/catalog.html) 或 [双视频对比](http://127.0.0.1:8787/?compare=1)。897 项可检索，31 个手选模板支持单片分析，其中 9 种可做逐次对照。内置 3 段真人记录。跨人精度和两段独立视频的浏览器同步仍待验证。
 
 - [动作清单和拍摄条件](docs/movements.md) · [双视频操作](docs/paired-video.md) · [候选视频](docs/video-sources.md) · [参考项目评估](docs/reference-projects.md)
 - [项目协作看板](docs/work-board.md) · [需求和架构](docs/requirements.md) · [验收标准](docs/acceptance.md) · [验证记录](docs/verification.md) · [AI 分工与远程协作](docs/ai-collaboration.md)

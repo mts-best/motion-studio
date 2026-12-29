@@ -1,5 +1,6 @@
 // The import selector, catalogue and record validator share the same identifiers.
 import support from '../public/assets/movement-support.json' with {type:'json'}
+import {stretchRules,stretchExercises} from './stretch.js'
 export {support}
 
 // Anatomical teaching regions, not modeled forces. Atlas cells are right/left pairs.
@@ -13,6 +14,8 @@ const regions={
     oblique:['腹斜肌',[130,132,368,378],'参与躯干的旋转与稳定。'],
     flex:['髂腰肌',[252,254],'观察大腿靠近躯干的阶段。'],
     glutes:['臀大肌',[240,350],'参与髋关节伸展。'],
+    medius:['臀中肌',[242,346],'参与髋外展和骨盆控制。'],
+    adductors:['大收肌',[270],'参与髋内收。'],
     ham:['腘绳肌群',[276,280,282],'参与伸髋和屈膝。'],
     kneeFlexors:['腘绳肌群',[276,278,280,282],'参与屈膝。'],
     rectus:['股直肌',[258,340],'参与膝关节伸展。'],
@@ -51,10 +54,16 @@ const configs={
     cableRow:[elbow,35,70,['前伸','后拉','近端','伸回'],'肘关节屈曲',row],
     legExtension:[knee,115,150,['屈膝','伸膝','高点','回落'],'髋膝踝夹角',labels(['quad','rectus'],[],[])],
     legCurl:[knee,32,65,['伸腿','屈膝','屈膝峰值','伸回'],'膝关节屈曲',labels(['kneeFlexors'],[],[])],
+    dip:[elbow,34,68,['支撑','下沉','低点','撑起'],'肘关节屈曲',labels(['tri','chest'],['front'],['serratus'])],
+    jumpingJack:[[23,11,13],38,108,['并脚','打开','打开高点','合拢'],'双侧上臂抬起角均值',labels(['lateral','medius'],['adductors','quad'],['abs'])],
+    lyingLegRaise:[hip,30,58,['低位','抬腿','高点','下放'],'髋关节屈曲',labels(['flex'],['rectus'],['abs','oblique'])],
+    legPress:[knee,36,72,['伸腿','屈膝','低点','蹬回'],'膝关节屈曲',labels(['quad','glutes'],['rectus','ham'],[])],
+    hipThrust:[hip,136,156,['低位','抬髋','高点','下放'],'肩髋膝夹角',labels(['glutes'],['ham'],['abs','medius'])],
+    pushdown:[elbow,119,150,['屈肘','下压','伸臂','回位'],'肩肘腕夹角',labels(['tri'],[],['abs'])],
     plank:[[11,23,27],null,null,hold,'肩髋踝夹角',labels([],['serratus'],['abs','oblique','glutes'])],
     wallSit:[knee,null,null,hold,'膝关节屈曲',labels(['quad'],['glutes'],['abs'])]
 }
-export const extraRules={},extraExercises={}
+export const extraRules={...stretchRules},extraExercises={...stretchExercises}
 for(const [id,[ids,rest,target,phases,joint,muscles]] of Object.entries(configs)){
     const {name,hint,mode}=support.find(m=>m.id===id)
     extraRules[id]={ids,rest,target,phases,mode}
@@ -65,7 +74,7 @@ for(const [id,[ids,rest,target,phases,joint,muscles]] of Object.entries(configs)
 // Use the interior angle for extension and straight-line measures.
 // Elsewhere, 180° minus this angle increases with flexion.
 export function isIncludedAngle(name){
-    return ['raise','bridge','plank','shoulderPress','legExtension'].includes(name)
+    return ['raise','bridge','plank','shoulderPress','legExtension','jumpingJack','hipThrust','pushdown'].includes(name)
 }
 
 export function activeArm(tracks){
@@ -82,6 +91,51 @@ function slope(frame,a,b,offset){
     if(!u||!v||[a,b].some(j=>Math.min(frame.w[j+offset]?.visibility??0,frame.p?.[j+offset]?.visibility??1)<.45))return null
     const run=Math.hypot(u.x-v.x,u.z-v.z),rise=Math.abs(u.y-v.y)
     return Math.hypot(run,rise)>.025?Math.atan2(rise,run)*180/Math.PI:null
+}
+
+// Choose one observed side for the entire set. Stitching a bent left limb
+// to a straight right limb across visibility changes can manufacture a rep.
+export const postureChecks={
+    dip:(f,j)=>slope(f,11,23,j)>=35 && f.w[15+j].y>f.w[11+j].y,
+    pushdown:(f,j)=>f.w[13+j].y>f.w[11+j].y,
+    lyingLegRaise:(f,j)=>{
+        const tilt=slope(f,11,23,j)
+        return tilt!=null && tilt<=30
+    },
+    hipThrust:(f,j)=>{
+        const tilt=slope(f,11,23,j)
+        return tilt!=null && tilt<=65
+    },
+    legPress:(f,j)=>{
+        const [hip,knee,ankle]=[23,25,27].map(id=>f.w[id+j])
+        const length=(u,v)=>Math.hypot(u.x-v.x,u.y-v.y,u.z-v.z)
+        return ankle.y-hip.y<=.35*(length(hip,knee)+length(knee,ankle))
+    }
+}
+
+export function singleSideTrack(frames,tracks,name){
+    const sides=tracks.map((series,j)=>series.map((obs,i)=>
+        obs && postureChecks[name](frames[i],j) ? obs : null))
+    const score=series=>series.reduce((sum,o)=>sum+(o?.quality||0),0)
+    return score(sides[0])>=score(sides[1])?sides[0]:sides[1]
+}
+
+// Front-view ankle separation relative to shoulder span. Both arms and
+// both ankles must be visible together at the open and closed endpoints.
+export function jackObservation(f,left,right){
+    if(!left||!right)return null
+    const [l,r]=[f.w[27],f.w[28]]
+    if(!l||!r)return null
+    const quality=Math.min(left.quality,right.quality,l.visibility,r.visibility,
+        f.p?.[27]?.visibility??1,f.p?.[28]?.visibility??1)
+    const width=Math.abs(f.w[11].x-f.w[12].x)
+    const spread=Math.abs(l.x-r.x)/width
+    if(!(quality>=.45 && width>.10 && Number.isFinite(spread)) ||
+        l.y<=f.w[23].y || r.y<=f.w[24].y)return null
+    const {rest,target}=extraRules.jumpingJack
+    return {angle:(left.angle+right.angle)/2,quality,
+        closed:spread<=1.05 && Math.max(left.angle,right.angle)<=rest,
+        open:spread>=1.35 && Math.min(left.angle,right.angle)>=target}
 }
 
 // Do not count an upright subject as a plank or a horizontal thigh alone as a

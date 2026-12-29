@@ -88,6 +88,8 @@ export function csv(d) {
     const columns = ['序号', '原片时间_s', '关节角度_deg', '动作阶段', '已完成次数', '关键点可见度']
     if (stats?.seconds) columns[4]='累计保持_s'
     if (stats?.continuous) columns.push('本段持续_s')
+    if (stats?.sideSeconds) columns.push('左侧累计保持_s','右侧累计保持_s')
+    if (stats?.visibleSide) columns.push('可观测侧',stats?.holdSide?'保持侧':'摆动侧')
     if (stats?.legs) columns.push('左腿已完成次数','右腿已完成次数')
     if (stats?.activeSide) columns.push('活动臂')
     if (d.ik) columns.push('假设负重_kg','髋屈曲_deg','踝关节_deg','躯干前倾_deg','最大力矩残差_Nm','最大容量占比','通过残差筛选')
@@ -114,6 +116,8 @@ export function csv(d) {
             number(stats?.seconds?.[i]??stats?.reps?.[i]), number(stats?.quality?.[i]),
         ]
         if (stats?.continuous) row.push(number(stats.continuous[i]))
+        if (stats?.sideSeconds) row.push(number(stats.sideSeconds.left[i]),number(stats.sideSeconds.right[i]))
+        if (stats?.visibleSide) row.push(textField(stats.visibleSide[i]),textField((stats.holdSide??stats.swingSide)?.[i]))
         if (stats?.legs) row.push(...stats.legs.map(leg=>number(leg[i])))
         if (stats?.activeSide) row.push(textField(stats.activeSide))
         const ok = !d.ik || validForce(sim,i)

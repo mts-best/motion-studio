@@ -24,7 +24,7 @@ function toast(msg){
   clearTimeout(toastTimer);put('toast',msg);$('toast').hidden=false
   toastTimer=setTimeout(()=>$('toast').hidden=true,3800)
 }
-const roleColors={'主力':'#ff7562','协同':'#ffca56','稳定':'#48ddc9'}
+const roleColors={'主力':'#ff7562','协同':'#ffca56','稳定':'#48ddc9','目标':'#58dfc6'}
 const semgScale=[[0,'#364864'],[.5,'#21c6bc'],[1,'#b7f678']]
 const semgMuscles=activityChannels.map(({key,name,cells})=>({id:key,name:name+' · '+key.toUpperCase(),cells}))
 let samples=[],loadingDemo=false
@@ -89,7 +89,15 @@ function paint(){
     }
     r.dot.style.backgroundColor=r.color
   }
-  body.color(hasIK&&solo<0?visibleRegions(rows):rows,solo,bones)
+  // Atlas cells are [right, left] pairs. A highlight marks a visible
+  // observation window only. No force or tissue strain is inferred.
+  if(d.ex.category==='stretching'&&frame>=0){
+    const side=d.stats.holdSide?.[frame]||d.stats.swingSide?.[frame]
+    const full=d.exercise==='childPose'||side==='双侧'
+    const groups=rows.map(row=>({...row,cells:!side?[]:full?row.cells:
+      row.cells.filter(id=>id%2===(side==='左'?1:0))}))
+    body.color(groups,side?solo:-1,bones)
+  }else body.color(hasIK&&solo<0?visibleRegions(rows):rows,solo,bones)
 }
 function describe(){
   for(const [i,r] of rows.entries())r.btn.classList.toggle('on',i===solo)
@@ -109,7 +117,9 @@ function describe(){
   else msg=(d.record?d.support?(d.exercise==='squat'?'双腿按对称支撑重建，遮挡时可用对侧手臂补全。肌肉仅为教学标注。':'下肢采用站立姿势补全，遮挡时可能镜像手臂。肌肉仅为教学标注。'):'肌肉按所选动作标注，无法从视频测得个人肌力。':'颜色表示肌肉在动作中的典型作用。')+'点击肌肉可单独查看。'
   if(!showActivity&&!force&&d.bar&&d.support&&!bones&&solo<0)msg='双腿按对称支撑重建。背杠握姿由模型补全，重量未知。颜色仅表示典型肌肉作用。'
   if(!prediction&&d.record&&d.exercise==='squat'&&!force&&!bones&&solo<0)msg+='\n膝角轨迹不足以估计肌电，请选取双腿清晰、动作完整的片段。'
-  if(d.ex.experimental&&!bones&&solo<0)msg='实验模板 · 仅用合成轨迹测试。三维姿态未约束器械或地面接触，肌肉按教学角色着色。'
+  if(d.ex.experimental&&!bones&&solo<0)msg=d.ex.category==='stretching'
+    ?'拉伸观察 · 识别到保持或摆动时标亮目标区域。左右以本人为准。颜色无法反映肌肉张力或拉伸强度。'
+    :'实验模板 · 计数可能受机位或遮挡影响。三维姿态未约束器械或地面接触，肌肉按教学角色着色。'
   put('explain',msg)
 }
 function isolate(i){
@@ -137,6 +147,7 @@ function mode(type){
     gradient.title=showActivity?'相对表面肌电包络，灰色区域未估计':scale.map(p=>p[0]).join(' · ')+' N'
   }else if(d.ex.muscles.length){
     for(const [role,c] of Object.entries(roleColors)){
+      if(!d.ex.muscles.some(m=>m.role===role))continue
       const key=elt('i');key.style.background=c;legend.append(key,role)
     }
   }
@@ -203,16 +214,19 @@ function skeleton(){
 function drawFrame(i){
   if(i===frame)return
   frame=i;body.pose(i)
-  if(force||showActivity)paint()
+  if(force||showActivity||d.ex.category==='stretching')paint()
   const {angle,phases,phase,quality,reps}=d.stats,missing=angle[i]==null
   put('metricVal',missing?'—':angle[i].toFixed(1)+'°')
-  const {seconds,continuous,legs}=d.stats
+  const {seconds,continuous,legs,sideSeconds,holdSide,swingSide}=d.stats
   put('count',d.exercise==='free'?'':seconds?'已累计 '+seconds[i].toFixed(1)+' s':
     legs?'左 '+legs[0][i]+' · 右 '+legs[1][i]+' · 共 '+reps[i]+' 次':'完成 '+reps[i]+' / '+reps.at(-1)+' 次')
-  put('confidence',!d.record?'':missing?'关键点不足':'可见度 '+Math.round(quality[i]*100)+'%')
+  put('confidence',!d.record?'':missing?'关键点不足':sideSeconds?
+    '左 '+sideSeconds.left[i].toFixed(1)+' s · 右 '+sideSeconds.right[i].toFixed(1)+' s':'可见度 '+Math.round(quality[i]*100)+'%')
   const duration=continuous&&phase[i]?' '+continuous[i].toFixed(1)+' s':''
-  put('phase',missing?'估计姿态':phases[phase[i]]+duration)
-  put('tip',missing?'当前帧的关节估计不可靠。曲线保留缺口，三维回放可能使用相邻姿态补全。':d.ex.tips[phase[i]])
+  const side=holdSide?.[i]||swingSide?.[i]
+  put('phase',missing?'关键点不足':(side&&d.exercise!=='childPose'?side+' · ':'')+phases[phase[i]]+duration)
+  const noHold=seconds&&d.ex.category==='stretching'&&!seconds.at(-1)
+  put('tip',noHold?'未确认连续保持。请复核动作类型、可见侧和遮挡。0 秒仅表示没有满足计时条件的区间。':missing?'当前帧的关节估计不可靠。曲线保留缺口，三维回放可能使用相邻姿态补全。':d.ex.tips[phase[i]])
   for(const [j,b] of Array.from($('phases').children).entries())b.classList.toggle('on',!missing&&j===phase[i])
   $('cursor').style.left=100*i/last()+'%';$('scrub').value=i
   put('clock',(d.frames[i].t-d.frames[0].t).toFixed(2)+' / '+d.duration.toFixed(2)+' s')
@@ -516,11 +530,11 @@ function pointOptions(){
 }
 function controls(){
   const selector=$('activity')
-  for(const mode of ['reps','hold']){
+  for(const mode of ['reps','hold','stretching']){
     const group=document.createElement('optgroup')
-    group.label=mode==='hold'?'实验 · 保持计时':'实验 · 动作计次'
-    for(const item of support.filter(m=>!m.demo&&m.mode===mode)){
-      const option=elt('option',item.name)
+    group.label=mode==='stretching'?'拉伸与动态活动':mode==='hold'?'实验 · 保持计时':'实验 · 动作计次'
+    for(const item of support.filter(m=>!m.demo&&(m.category==='stretching'?'stretching':m.mode)===mode)){
+      const option=elt('option',item.name+(mode==='stretching'?(item.mode==='hold'?' · 计时':' · 计次'):''))
       option.value=item.id
       group.append(option)
     }

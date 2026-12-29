@@ -8,6 +8,24 @@
 
 **如何换片**　优先找同一个人、固定机位、连续完成数次的片段。参考 A 和用户 B 尽量同变式、同视角。右栏可查动作说明或真人演示。排除栏列出容易混淆、应另分组的片段。这里的筛选规则服务于视频分析，不给训练动作打合格分。
 
+## 新增的健身与拉伸动作
+
+[分组结果、原片和拍摄要求](fitness-validation.md)中列出了这 11 项的实拍窗口。手选模板时先核对变式。
+
+| 动作 | 英文检索词 | 观察条件 |
+| --- | --- | --- |
+| 双杠臂屈伸 | parallel bar dip / dips | 从侧面拍清肩、肘、腕和髋。双手撑杠，伸臂支撑后屈肘下沉，再回到支撑位。不能确认手部受力。 |
+| 开合跳 | jumping jack / jumping jacks | 正面拍到双肘和双踝。并脚垂臂开始，分腿时双臂同步抬高，再并脚落臂。只看开合，不判断腾空。 |
+| 仰卧举腿 | lying leg raise / flat bench lying leg raise | 侧面平拍，躯干平躺，肩、髋、膝、踝持续入镜。双腿从低位同时抬起，再回到低位。站姿和悬垂不适用。 |
+| 腿举机 | leg press / narrow stance leg press | 侧面拍清髋、膝、踝。坐姿或斜躺蹬板，从双腿接近伸展开始，屈膝后再蹬回。不估计器械负重。 |
+| 杠铃臀推 | hip thrust / barbell hip thrust | 侧面拍清肩、髋、膝。上背靠凳，从髋低位抬至躯干和大腿接近一线，再下放。不验证杠铃接触点。 |
+| 绳索下压 | triceps pushdown / triceps pushdown rope attachment / reverse grip triceps pushdown | 侧面拍清肩、肘、腕，双臂同步。上臂靠近躯干，从屈肘位下压至伸臂再回位。不区分绳头和直杆。 |
+| 站姿股四头肌拉伸 | standing quad stretch / standing quadriceps stretch | 侧面或斜侧面拍到肩、髋、膝、踝和同侧手腕。按直立屈膝、同侧手靠近踝部计时，排除侧卧与脚搭凳变式。 |
+| 仰卧单腿抬高保持 | leg-up hamstring stretch / supine hamstring stretch | 侧面拍到肩、髋及双腿。按仰卧一腿伸膝向上、另一脚低位的姿势计时。排除重复抬腿、坐姿前屈及双腿抬高。 |
+| 横跨胸前肩后侧拉伸 | cross-body shoulder stretch / cross-arm stretch | 正面拍清双肩和横过胸前一侧的肘、腕。按手臂跨向对侧肩的姿势计时，排除胸前抱臂与普通前平举。 |
+| 婴儿式保持 | child's pose / child pose / balasana | 侧面拍全肩、髋、膝、踝和前伸的手腕。按跪坐后移、躯干前俯和手臂前伸计时，排除四点跪姿与双臂后放变式。 |
+| 扶物单腿前后摆动 | front leg swings / front leg raises / forward and backward leg swing | 斜侧面拍到双髋、双膝、双踝和躯干。单腿从近直立或后摆位前摆再摆至身后记一次。排除侧摆、原地抬膝和前踢，画面不能确认手是否扶稳。 |
+
 ## 下肢与髋部
 
 | 动作与模板 ID | 搜索别称或变式 | 机位与计次依据 | 另分组的相似动作 | 说明与示范 |
@@ -62,6 +80,6 @@
 
 ## 链接与使用范围
 
-- 20 项各有一条动作说明。泰森俯卧撑、靠墙静蹲来自 Calistree，其余 18 项来自 StrengthLog。说明用于核对动作和检索用词。计次与计时口径来自[导入模板](../public/assets/movement-support.json)、[分段代码](../src/exercises.js)和[动作规则](../src/movements.js)。
+- 首批 20 项各有一条动作说明。泰森俯卧撑、靠墙静蹲来自 Calistree，其余 18 项来自 StrengthLog。说明用于核对动作和检索用词。计次与计时口径来自[导入模板](../public/assets/movement-support.json)、[分段代码](../src/exercises.js)和[动作规则](../src/movements.js)。
 - 12 条 wger 链接指向原站 MP4，署名 **Goulart**，编号为视频 ID。可对照[视频元数据示例](https://wger.de/api/v2/video/145/)与[许可记录](https://wger.de/api/v2/license/2/)。这 12 条记录标注 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en)。其他网站的素材各自遵循原站许可。
 - DVIDS 两条演示署名 Matthew Holfinger，U.S. Marine Corps Training and Education Command。腿屈伸另附美国 CDC 教学原片页面。索引只提供出处和选片提示，未收录外站视频文件。公开可播放的片段仍须单独核实训练、剪辑和再发布权限。

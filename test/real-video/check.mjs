@@ -21,7 +21,10 @@ assert.equal(core.filter(r=>r.match).length,19)
 const dave=core.filter(r=>r.source==='戴夫健身')
 assert.equal(dave.length,18)
 assert.equal(new Set(dave.map(r=>r.exercise)).size,16)
-for (const m of support) assert.equal(core.filter(r=>r.exercise===m.id).length,2,m.id)
+// Freeze this cohort even as the product catalogue gains new templates.
+const baseline='squat curl raise pushup tyson climber bridge crunch deadlift barRow oneRow pullup benchPress shoulderPress latPulldown cableRow legExtension legCurl plank wallSit'.split(' ')
+assert.deepEqual(new Set(core.map(r=>r.exercise)),new Set(baseline))
+for (const id of baseline) assert.equal(core.filter(r=>r.exercise===id).length,2,id)
 for (const r of rows) {
   const m=support.find(m=>m.id===r.exercise)
   assert(m && m.mode===r.mode && m.name===r.title && r.id.split('__')[0]===r.exercise)

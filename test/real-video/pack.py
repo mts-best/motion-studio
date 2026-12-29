@@ -54,10 +54,18 @@ def assemble(src, out, manifest):
                     expected=exp, actual=act, note=row["note"], joint=s["joint"], coverage=s["angleCoverage"],
                     t=a["t"], angle=a["angle"], phase=[a["phases"][p] for p in a["phase"]],
                     value=val, points=[frame_points(f) for f in frames])
+        if a.get("sideSeconds"):
+            item["sideSeconds"] = a["sideSeconds"]
+        if "holdSide" in a or "swingSide" in a:
+            item["activeSides"] = a.get("holdSide", a.get("swingSide"))
         item["pass"] = ok
-        (extras if exp is None else trials).append(item)
+        separate = exp is None or row.get("role") == "negative"
+        if row.get("license") and row.get("author"):
+            item["credit"] = row["author"] + " · " + row["license"]
+            item["licenseUrl"] = row["licenseUrl"]
+        (extras if separate else trials).append(item)
         table.append([key,s["title"],row["source"],row["offset"],row["stop"],"秒" if hold else "次",exp,act,
-                      delta,"单列" if ok is None else "相符" if ok else "有差异",size,s["validAngles"],
+                      delta,"单列" if separate else "相符" if ok else "有差异",size,s["validAngles"],
                       row["note"],row["url"]])
     def packed(data):
         return json.dumps(data,ensure_ascii=False,separators=(",", ":"),allow_nan=False)
