@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>杠铃背蹲 · 模型对照 | 动作研究室</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#0a1019;--edge:#2a3644;--ink:#f4f6fa;--muted:#a3b4c8;--mint:#b7f678;--sky:#65ddcf}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.58 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1580px;width:96vw;margin:auto;padding:0 8px 16px}
+nav,header,.group,.label,#playbar,.meta,.metric,.description,.section{display:flex;align-items:center;gap:8px}
+nav,header,.label,.meta,.description,.section{justify-content:space-between}
+nav{border-bottom:1px solid var(--edge);height:54px}
+.logo{font-weight:700;letter-spacing:.03em;font-size:17px}
+.tag{font-size:11px;color:var(--muted);letter-spacing:.14em}
+h1{margin:0;font-size:clamp(20px,1.84vw,30px)}
+header{margin:14px 0}small,.small,footer{color:var(--muted);font-size:12px}
+b{font-weight:600}em{color:var(--mint);font-style:normal}
+button,select{font:inherit;cursor:pointer;background:#172230;padding:6px 12px;border:1px solid var(--edge);border-radius:8px;color:#cedae9;white-space:nowrap}
+button:hover,select:hover{border-color:#7694ae;background:#263646}
+button.active{color:var(--mint);background:#223527;border-color:#4e7045}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+#why,#play,.action{background:var(--mint);color:#122310;border-color:transparent;font-weight:700}
+#why:hover,#play:hover,.action:hover{background:#cbff96}
+#layout{display:grid;grid-template-columns:28% 1fr;gap:12px;height:clamp(345px,55vh,770px)}
+#source,#duo{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--edge)}
+#source{background:#0f1924}
+#duo{background:radial-gradient(ellipse at 25% 45%,#2c4459 0%,transparent 45%),radial-gradient(ellipse at 75% 45%,#2c4459 0%,transparent 45%),#101b29}
+#source video,#source canvas,#duo canvas{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;display:block}
+#duo canvas{touch-action:none;cursor:grab}
+#duo canvas:active{cursor:grabbing}
+#duo:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:#405166;pointer-events:none}
+.label{position:absolute;top:11px;left:12px;right:12px;pointer-events:none}
+.label span,.label button,.idtag{font-size:13px;font-weight:600;padding:4px 9px;background:#0c1521df;border-radius:6px}
+.label button{pointer-events:auto;font-size:12px}
+#newlabel{color:var(--mint)}
+.col{position:absolute;top:0;bottom:0;width:50%;pointer-events:none}
+.a{left:0}.b{right:0}
+.idtag{position:absolute;bottom:11px;left:50%;transform:translateX(-50%);font-weight:400;font-size:12px;color:#dbe7f4;white-space:nowrap}
+#busy{position:absolute;inset:47% 0;text-align:center;background:#111c2a;height:42px;line-height:42px;z-index:4}
+.meta{min-height:47px;gap:8px;flex-wrap:wrap}
+.meta button{font-size:12px;padding:3px 10px}
+#key{color:#bccbdb;font-size:13px}
+#key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+#playbar{padding:11px 0;border-block:1px solid var(--edge)}
+#playbar button{padding:6px 10px}#play{min-width:75px}
+#time{font:14px Consolas,monospace;white-space:nowrap}input{min-width:80px;flex:1;accent-color:var(--mint);cursor:pointer}
+#cards{padding:15px 0;display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:13px}
+#cards article{padding-left:18px;border-left:1px solid var(--edge)}
+#cards article:first-child{padding-left:0;border:0}
+.metric{font-size:22px;font-weight:600;line-height:1.6}.metric small{font-weight:400}
+footer{padding-top:8px;color:#97aac0}
+h2{font-size:22px;margin:5px 0}h3{font-size:15px;margin:16px 0 8px}
+dialog{background:#14202e;border:1px solid #3e5165;border-radius:16px;width:min(680px,94vw);max-height:91vh;color:var(--ink);padding:22px 26px}
+dialog::backdrop{background:#030b15b8}
+dialog p{color:#c4d4e6;margin:9px 0}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 5px;border-bottom:1px solid #334357;text-align:right}th{color:var(--muted);font-weight:400}td:first-child,th:first-child{text-align:left}
+.math{padding:12px 14px;border-radius:8px;background:#0c1724;font:600 19px/1.6 "Segoe UI",sans-serif;color:var(--mint)}
+a{color:#b2d7ed}pre{white-space:pre-wrap}details{margin-top:6px}summary{cursor:pointer}
+@media(max-width:1010px){main{width:99%;padding-inline:12px}#layout{height:41vw;min-height:310px}#cards{grid-template-columns:1.3fr 1fr 1fr 1fr}.tag,.desktop{display:none}#cards article{padding-left:9px}.metric{font-size:18px}.label{top:6px;left:7px;right:7px}.label span,.idtag{font-size:11px}button{font-size:13px;padding:6px 9px}}
+@media(max-width:750px){nav{height:48px}.logo{font-size:14px}.logo svg{width:24px}header{align-items:start;flex-direction:column;margin:9px 0}.group{gap:5px;flex-wrap:wrap}#layout{display:flex;flex-direction:column;height:auto;gap:8px}#duo{order:1;height:62vw;min-height:250px}#source{order:2;height:35vw;min-height:150px}#source video,#source canvas{object-position:50% 50%}#cards{grid-template-columns:1fr 1fr}#cards article{border:0;padding-left:0}#playbar{flex-wrap:wrap}input{flex-basis:100%;order:5}.label span{padding:3px 6px}#key{font-size:11px}.meta{padding:8px 0}.idtag{bottom:4px;font-size:10px}.label button{font-size:10px;padding:3px 5px}.metric{font-size:16px}#cards small{font-size:11px}dialog{padding:16px}.math{font-size:16px}}
+</style></head>
+<body><main>
+<nav><div class="group logo"><svg width="35" height="25" viewBox="0 0 40 28" fill="none" stroke="#b7f678" stroke-width="4" stroke-linejoin="round"><path d="M2 24 13 4 25 24H13L25 4 37 24"/></svg>动作研究室　<span class="tag">MOTION STUDIO / 02</span></div>
+<div class="group"><button id="info">标定数据</button><button id="why">肌力怎么算？</button></div></nav>
+<header><h1>杠铃背蹲 <small class="desktop">　同步回放　/　拖动旋转 · 滚轮缩放</small></h1>
+<div class="group" id="modes"><button data-mode="pair" class="active">新旧对照</button><button data-mode="bones">骨骼</button><button data-mode="shape">只看形变</button><button data-mode="delta">位移热图</button><button data-mode="force">拉力估计</button></div></header>
+<div id="layout">
+<div id="source"><video id="movie" playsinline muted preload="auto"></video><canvas id="marks" width="600" height="720"></canvas><div class="label"><span>真人原片</span><button id="dots">关键点</button></div></div>
+<div id="duo"><canvas id="render"></canvas><div class="col a"><div class="label"><span id="oldlabel">V1　通用骨架</span></div><div class="idtag" id="oldstat"></div></div><div class="col b"><div class="label"><span id="newlabel">V2　个体化骨架</span></div><div class="idtag" id="newstat"></div></div><div id="busy">加载骨架、蒙皮和标定数据…</div></div>
+</div>
+<div class="meta"><div id="key"></div>
+<div class="group"><button data-view="source" class="active">原视角</button><button data-view="side">侧面</button><button data-view="front">正面</button><button data-view="hand">肩腕特写</button><button data-view="leg">臀腿特写</button></div></div>
+<div id="playbar"><button id="play">▶ 播放</button><button id="prev" aria-label="上一帧">‹</button><button id="next" aria-label="下一帧">›</button><span id="time"></span><input id="scrub" type="range" min="0" max="145" step="1" value="32" aria-label="动作帧"><button id="bottom">蹲底</button><select id="rate" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option></select></div>
+<div id="cards">
+<article><small>对照要点</small><div class="metric" id="caption"></div><small id="comment"></small></article>
+<article><small>屈膝角　/　屈髋角</small><div class="metric" id="angles"></div><small>同一条 OpenSim IK 曲线</small></article>
+<article><small>股外侧肌　/　股中间肌</small><div class="metric" id="forceN"></div><small>单侧拉力估计 · 假设负重 20 kg</small></article>
+<article><small>肢段投影长度平均误差</small><div class="metric">9.06 → <em>8.16</em><small>px</small></div><small>第一蹲标定 · 第二蹲对照</small></article>
+</div>
+<footer>单个机位无法确认个人肌肉招募。七项比例用于显示骨架。肌肉形变是几何近似，拉力沿用同一通用模型，双脚支撑对称。
+<details><summary>模型、材料与数据来源</summary>真人节选和标注来自 Goulart / <a href="https://wger.de/api/v2/video/145/">wger 145</a>，按 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> 分享。human-muscle-rig © 2026 Robin Neubauer，改编自 BodyParts3D © The Database Center for Life Science，均为 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。增加体型重标定、姿态、着色与肌腹形变。<a href="https://github.com/mts-best/motion-studio/blob/main/biomechanics/README.md">力学方法</a><pre id="license"></pre></details></footer>
+<dialog id="details"><div class="section"><h2>七项相对比例标定</h2><button data-close>关闭</button></div>
+<p>同一人的第一蹲用于拟合，第二蹲用于检查。表中是相对原解剖模型的修正量。单目画面缺少绝对尺度，不能据此测出本人的真实骨长。</p>
+<table><thead><tr><th>骨段</th><th>标定前模型</th><th>标定后模型</th><th>调整</th></tr></thead><tbody id="table"></tbody></table>
+<p>第二蹲有 543 / 704 个肢段观测通过置信度筛选，二维投影段长加权平均绝对误差从 9.06 降至 8.16 像素。两次动作同机位，部分 IK 输入经过全片平滑，评估不能代表新人的精度。</p>
+<p>V2 对骨盆、脊柱、肩带、手腕及腿部联动施加几何约束。指尖、肩胛和视线缺少直接测量。肌腹按肌束长度和拉力进行近似形变，未进行组织有限元求解。</p></dialog>
+<dialog id="explain"><div class="section"><h2>一帧里，哪块肌肉在出力？</h2><button data-close>关闭</button></div>
+<p id="moment"></p><h3>1　按肌肉路径计算力臂</h3><div class="math" id="formula"></div>
+<p>正号代表伸膝方向。各肌肉有自己的力臂，方向相反的肌肉会抵消一部分力矩。</p>
+<div id="balance"></div><h3>2　同一动作可以有多种肌力分配</h3>
+<table><thead><tr><th>模型右腿</th><th>静态优化</th><th>另一种可行分配</th></tr></thead><tbody id="alternative"></tbody></table>
+<p id="altNote"></p>
+<button class="action" id="example">看 2.13 秒的分配实验</button>
+<h3>3　怎样理解这个结果</h3>
+<p>先用视频估计角度，再用逆动力学求关节力矩。模型有 92 个肌肉单元，只拟合 15 个坐标。优化器倾向于降低各肌肉相对用力比例的平方和，同时控制足底支撑调整与残差。改变假设，分配可以改变。</p>
+<p>肌电可帮助核验招募时序，测力台可约束外力。两者均未在这段视频中采集。手臂握杠只做了姿态约束。详见 <a href="https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim33/pages/53674161/How%2BStatic%2BOptimization%2BWorks">OpenSim 静态优化原理</a>。</p></dialog>
+</main><script type="module" src="./compare.js"></script></body></html>

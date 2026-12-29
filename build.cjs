@@ -9,4 +9,5 @@ const analysis={ik:read('biomechanics/ik.json'),atlas:read('biomechanics/atlas.j
 const timeline=read('public/assets/squat-record.json').frames
 if(!timeline.every((f,i)=>[analysis.ik.time[i],analysis.dense[i]?.t,analysis.bar[i]?.t].every(x=>Math.abs(x-f.t)<1e-5)))throw Error('Mismatched pose timestamps')
 fs.writeFileSync('public/assets/analysis.json',JSON.stringify(analysis))
+require('./comparison/build.cjs')
 console.log('Built Motion Studio')

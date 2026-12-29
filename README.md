@@ -8,6 +8,8 @@
 
 上图为原片 7.27 秒的背蹲，按 **20 kg 假设负重** 着色。关节接近模型限位，部分肌束已达到设定上限。[基础姿态对照](docs/squat.png) · [全部任务](https://github.com/mts-best/motion-studio/issues)。原片来自 Goulart / [wger](https://wger.de/api/v2/video/145/)，画面经节选、裁切和标注，按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 分享。
 
+**新旧骨架对照**　启动后打开 [杠铃背蹲模型对照](http://127.0.0.1:8787/squat-v2.html)。可以分别查看个体化骨架、握杆约束、单独的肌腹形变及两种产生相同关节力矩的肌肉分配。[方法、适用范围与复现](comparison/README.md)
+
 ## 在本机运行
 
 安装 Node.js 24，使用支持 WebGL 2 和 WebAssembly 的浏览器。下载并解压仓库后，Windows 用户可双击 [Start.cmd](Start.cmd)。也可以在终端运行以下命令。

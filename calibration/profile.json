@@ -1,0 +1,527 @@
+{
+  "version": 1,
+  "scales": {
+    "shoulderWidth": 0.98488036,
+    "hipWidth": 1.03513466,
+    "torso": 0.9954024,
+    "upperArm": 1.01150595,
+    "forearm": 1.0418838,
+    "femur": 1.00208667,
+    "tibia": 1.00359019
+  },
+  "referenceM": {
+    "shoulderWidth": 0.32213265,
+    "hipWidth": 0.1745325,
+    "torso": 0.50361856,
+    "upperArm": 0.27083466,
+    "forearm": 0.24758164,
+    "femur": 0.4223315,
+    "tibia": 0.39946958
+  },
+  "confidence": {
+    "shoulderWidth": 0.72291793,
+    "hipWidth": 0.66400931,
+    "torso": 0.64480811,
+    "upperArm": 0.63184902,
+    "forearm": 0.53825071,
+    "femur": 0.53549802,
+    "tibia": 0.69397728
+  },
+  "effectiveM": {
+    "shoulderWidth": 0.31726212,
+    "hipWidth": 0.18066464,
+    "torso": 0.50130313,
+    "upperArm": 0.27395087,
+    "forearm": 0.25795131,
+    "femur": 0.42321276,
+    "tibia": 0.40090375
+  },
+  "coverage": {
+    "shoulderWidth": 1.0,
+    "hipWidth": 1.0,
+    "torso": 1.0,
+    "upperArm": 0.74675325,
+    "forearm": 0.5,
+    "femur": 0.87662338,
+    "tibia": 0.88311688
+  },
+  "logMAD": {
+    "shoulderWidth": 0.03631735,
+    "hipWidth": 0.04672667,
+    "torso": 0.02782765,
+    "upperArm": 0.04270095,
+    "forearm": 0.05809455,
+    "femur": 0.0439606,
+    "tibia": 0.0305218
+  },
+  "apparentRatios": {
+    "shoulderWidth": 0.92927235,
+    "hipWidth": 1.31628054,
+    "torso": 0.98731263,
+    "upperArm": 1.03756486,
+    "forearm": 1.23850633,
+    "femur": 1.0069867,
+    "tibia": 1.00929702
+  },
+  "pxPerModelM": 295.27019892,
+  "ikWeight": 0.2,
+  "source": "public/assets/squat.mp4",
+  "reference": "public/assets/body.glb: inverse bind matrices",
+  "fitFrames": [
+    0,
+    76
+  ],
+  "evaluationFrames": [
+    77,
+    140
+  ],
+  "constraints": {
+    "maxFraction": {
+      "shoulderWidth": 0.04,
+      "hipWidth": 0.04,
+      "torso": 0.05,
+      "upperArm": 0.06,
+      "forearm": 0.06,
+      "femur": 0.05,
+      "tibia": 0.05
+    },
+    "gain": {
+      "shoulderWidth": 0.3,
+      "hipWidth": 0.3,
+      "torso": 0.56,
+      "upperArm": 0.5,
+      "forearm": 0.45,
+      "femur": 0.56,
+      "tibia": 0.56
+    },
+    "fixedSumM": 1.32541964
+  },
+  "fitError": {
+    "overall": {
+      "valid": 694,
+      "total": 847,
+      "before": {
+        "maePx": 7.8588,
+        "rmsePx": 10.07389
+      },
+      "after": {
+        "maePx": 7.12118,
+        "rmsePx": 9.30278
+      }
+    },
+    "unfiltered": {
+      "valid": 847,
+      "total": 847,
+      "before": {
+        "maePx": 9.72465,
+        "rmsePx": 12.61401
+      },
+      "after": {
+        "maePx": 9.11931,
+        "rmsePx": 12.08524
+      }
+    },
+    "bySegment": {
+      "shoulderWidth": {
+        "valid": 77,
+        "total": 77,
+        "before": {
+          "maePx": 5.60171,
+          "rmsePx": 6.47312
+        },
+        "after": {
+          "maePx": 4.69405,
+          "rmsePx": 5.61814
+        }
+      },
+      "hipWidth": {
+        "valid": 77,
+        "total": 77,
+        "before": {
+          "maePx": 11.42012,
+          "rmsePx": 11.72846
+        },
+        "after": {
+          "maePx": 10.16522,
+          "rmsePx": 10.51961
+        }
+      },
+      "torso": {
+        "valid": 77,
+        "total": 77,
+        "before": {
+          "maePx": 5.0116,
+          "rmsePx": 6.58326
+        },
+        "after": {
+          "maePx": 4.76956,
+          "rmsePx": 6.23651
+        }
+      },
+      "upperArm": {
+        "valid": 115,
+        "total": 154,
+        "before": {
+          "maePx": 4.16103,
+          "rmsePx": 5.53953
+        },
+        "after": {
+          "maePx": 3.86937,
+          "rmsePx": 5.11955
+        }
+      },
+      "forearm": {
+        "valid": 77,
+        "total": 154,
+        "before": {
+          "maePx": 15.10454,
+          "rmsePx": 15.66871
+        },
+        "after": {
+          "maePx": 12.44901,
+          "rmsePx": 13.18511
+        }
+      },
+      "femur": {
+        "valid": 135,
+        "total": 154,
+        "before": {
+          "maePx": 7.16233,
+          "rmsePx": 10.01227
+        },
+        "after": {
+          "maePx": 7.13171,
+          "rmsePx": 10.02323
+        }
+      },
+      "tibia": {
+        "valid": 136,
+        "total": 154,
+        "before": {
+          "maePx": 7.54504,
+          "rmsePx": 10.65527
+        },
+        "after": {
+          "maePx": 7.40935,
+          "rmsePx": 10.75327
+        }
+      }
+    }
+  },
+  "noIkControl": {
+    "fitFrames": [
+      0,
+      74
+    ],
+    "scales": {
+      "shoulderWidth": 0.98563995,
+      "hipWidth": 1.03572675,
+      "torso": 0.99718143,
+      "upperArm": 1.01470763,
+      "forearm": 1.04254217,
+      "femur": 0.99747031,
+      "tibia": 1.00622788
+    },
+    "referenceM": {
+      "shoulderWidth": 0.32213265,
+      "hipWidth": 0.1745325,
+      "torso": 0.50361856,
+      "upperArm": 0.27083466,
+      "forearm": 0.24758164,
+      "femur": 0.4223315,
+      "tibia": 0.39946958
+    },
+    "confidence": {
+      "shoulderWidth": 0.71937817,
+      "hipWidth": 0.66148669,
+      "torso": 0.645596,
+      "upperArm": 0.63650523,
+      "forearm": 0.53609125,
+      "femur": 0.56517942,
+      "tibia": 0.69659064
+    },
+    "effectiveM": {
+      "shoulderWidth": 0.3175068,
+      "hipWidth": 0.18076798,
+      "torso": 0.50219908,
+      "upperArm": 0.274818,
+      "forearm": 0.25811431,
+      "femur": 0.42126313,
+      "tibia": 0.40195743
+    },
+    "coverage": {
+      "shoulderWidth": 1.0,
+      "hipWidth": 1.0,
+      "torso": 1.0,
+      "upperArm": 0.75333333,
+      "forearm": 0.5,
+      "femur": 0.87333333,
+      "tibia": 0.88
+    },
+    "logMAD": {
+      "shoulderWidth": 0.0378261,
+      "hipWidth": 0.04736439,
+      "torso": 0.02778461,
+      "upperArm": 0.0406692,
+      "forearm": 0.05845585,
+      "femur": 0.02010332,
+      "tibia": 0.02884829
+    },
+    "apparentRatios": {
+      "shoulderWidth": 0.93272819,
+      "hipWidth": 1.33606237,
+      "torso": 0.99222595,
+      "upperArm": 1.0483046,
+      "forearm": 1.24629137,
+      "femur": 0.9920324,
+      "tibia": 1.01617803
+    },
+    "pxPerModelM": 293.7326926,
+    "ikWeight": 0.0,
+    "validation": {
+      "overall": {
+        "valid": 543,
+        "total": 704,
+        "before": {
+          "maePx": 8.79225,
+          "rmsePx": 10.67347
+        },
+        "after": {
+          "maePx": 7.86382,
+          "rmsePx": 9.72242
+        }
+      },
+      "unfiltered": {
+        "valid": 704,
+        "total": 704,
+        "before": {
+          "maePx": 9.91453,
+          "rmsePx": 12.42211
+        },
+        "after": {
+          "maePx": 9.23473,
+          "rmsePx": 11.85628
+        }
+      },
+      "bySegment": {
+        "shoulderWidth": {
+          "valid": 64,
+          "total": 64,
+          "before": {
+            "maePx": 8.13559,
+            "rmsePx": 8.63772
+          },
+          "after": {
+            "maePx": 7.08754,
+            "rmsePx": 7.64865
+          }
+        },
+        "hipWidth": {
+          "valid": 64,
+          "total": 64,
+          "before": {
+            "maePx": 11.12191,
+            "rmsePx": 11.7381
+          },
+          "after": {
+            "maePx": 9.83304,
+            "rmsePx": 10.54342
+          }
+        },
+        "torso": {
+          "valid": 64,
+          "total": 64,
+          "before": {
+            "maePx": 4.91043,
+            "rmsePx": 6.55981
+          },
+          "after": {
+            "maePx": 4.61899,
+            "rmsePx": 6.26344
+          }
+        },
+        "upperArm": {
+          "valid": 77,
+          "total": 128,
+          "before": {
+            "maePx": 4.39678,
+            "rmsePx": 5.14937
+          },
+          "after": {
+            "maePx": 3.47529,
+            "rmsePx": 4.26228
+          }
+        },
+        "forearm": {
+          "valid": 64,
+          "total": 128,
+          "before": {
+            "maePx": 17.14056,
+            "rmsePx": 17.48885
+          },
+          "after": {
+            "maePx": 14.57089,
+            "rmsePx": 15.00528
+          }
+        },
+        "femur": {
+          "valid": 105,
+          "total": 128,
+          "before": {
+            "maePx": 7.32879,
+            "rmsePx": 11.25873
+          },
+          "after": {
+            "maePx": 7.44927,
+            "rmsePx": 11.21269
+          }
+        },
+        "tibia": {
+          "valid": 105,
+          "total": 128,
+          "before": {
+            "maePx": 8.25173,
+            "rmsePx": 9.51876
+          },
+          "after": {
+            "maePx": 7.88941,
+            "rmsePx": 9.45209
+          }
+        }
+      }
+    },
+    "interior79to138": {
+      "valid": 507,
+      "total": 660,
+      "before": {
+        "maePx": 8.94421,
+        "rmsePx": 10.8278
+      },
+      "after": {
+        "maePx": 7.99499,
+        "rmsePx": 9.872
+      }
+    }
+  },
+  "hashes": {
+    "public/assets/body.glb": "153b1d1e01ecb675864fc382cf38f29dafea8d8239dea33c9a94ce5280373dff",
+    "public/assets/squat.mp4": "c9ffad7cb671e67cf5c2c8b23a4cf692c4852e36a82028154664cdf6579c28d5",
+    "public/assets/squat-record.json": "234058f11e6848ff64e196c675744b1800aa4af5eac43c93d118cf186e116c13",
+    "wholebody/dense.json": "6a9b3d9f32a38c5b82ea0bf28419527b326a5fc9e3e3496778c37d3908f208d1",
+    "biomechanics/ik.json": "cfea24360784be63bcb54c90780b4d553aa0665d39eb31722ce341928a89429f",
+    "calibration/calibrate.py": "ad2ab5e9cb9f36b85650c49133cc5f27f6f30b8f4dc2e9fd09b9cda2deb23c5d"
+  },
+  "frozenFitSHA256": "e91f88f2eb28f80abc35836169a3f66d09ceeb217d61a610dbde6960dac08803",
+  "validation": {
+    "overall": {
+      "valid": 543,
+      "total": 704,
+      "before": {
+        "maePx": 9.06341,
+        "rmsePx": 10.90492
+      },
+      "after": {
+        "maePx": 8.15723,
+        "rmsePx": 10.01057
+      }
+    },
+    "unfiltered": {
+      "valid": 704,
+      "total": 704,
+      "before": {
+        "maePx": 10.38027,
+        "rmsePx": 12.86483
+      },
+      "after": {
+        "maePx": 9.69857,
+        "rmsePx": 12.32982
+      }
+    },
+    "bySegment": {
+      "shoulderWidth": {
+        "valid": 64,
+        "total": 64,
+        "before": {
+          "maePx": 8.51762,
+          "rmsePx": 9.00159
+        },
+        "after": {
+          "maePx": 7.40835,
+          "rmsePx": 7.94979
+        }
+      },
+      "hipWidth": {
+        "valid": 64,
+        "total": 64,
+        "before": {
+          "maePx": 10.93307,
+          "rmsePx": 11.56178
+        },
+        "after": {
+          "maePx": 9.65893,
+          "rmsePx": 10.38378
+        }
+      },
+      "torso": {
+        "valid": 64,
+        "total": 64,
+        "before": {
+          "maePx": 5.5804,
+          "rmsePx": 7.16548
+        },
+        "after": {
+          "maePx": 5.00313,
+          "rmsePx": 6.6481
+        }
+      },
+      "upperArm": {
+        "valid": 77,
+        "total": 128,
+        "before": {
+          "maePx": 4.04199,
+          "rmsePx": 4.82192
+        },
+        "after": {
+          "maePx": 3.35871,
+          "rmsePx": 4.14575
+        }
+      },
+      "forearm": {
+        "valid": 64,
+        "total": 128,
+        "before": {
+          "maePx": 16.82439,
+          "rmsePx": 17.18185
+        },
+        "after": {
+          "maePx": 14.28124,
+          "rmsePx": 14.72726
+        }
+      },
+      "femur": {
+        "valid": 105,
+        "total": 128,
+        "before": {
+          "maePx": 10.36307,
+          "rmsePx": 13.11428
+        },
+        "after": {
+          "maePx": 10.25841,
+          "rmsePx": 13.11116
+        }
+      },
+      "tibia": {
+        "valid": 105,
+        "total": 128,
+        "before": {
+          "maePx": 8.03324,
+          "rmsePx": 9.74213
+        },
+        "after": {
+          "maePx": 7.82359,
+          "rmsePx": 9.74292
+        }
+      }
+    }
+  }
+}
