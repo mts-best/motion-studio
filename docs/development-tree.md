@@ -21,6 +21,8 @@
 
 **[V7 → V8 · 卧推遮挡与器材](../v8/README.md)**　[分动作指标](../v8/metrics.json) · 将遮挡推断单独标明，肩胛、腰椎和胸椎分段回放。
 
+**[V8 → V9 · 器材追踪与姿态约束](../v9/README.md)**　[逐动作抽查](../v9/metrics.json) · 以同批视频的少量图像模板追踪器材，尚未在新场景验证。
+
 **本轮实验**　[录像计次](../lab/counting/README.md) · 相符 20/45 → 31/45　/　[动作纠错](../lab/form/README.md) · 可测 3/7 段 · 暂无教练盲标　/　[Pose2Sim](../lab/multiview/README.md) · 虚拟双机位 · 10,621 个点
 
 ## 动作识别、复核、虚拟机位与三维重建
@@ -31,6 +33,7 @@
 - **31 类动作识别**　姿态首选 51/55 · 前三 52/55 · 明确建议 28 段 · 图文首选 20/55 · 融合首选 46/55 · 开发回放，独立复核另列　[actions-revised](../lab/recognition/results.json) · [`b4af24c9d2`](https://github.com/mts-best/motion-studio/commit/b4af24c9d2d7d1c91b3eddb7f87f831ab142fdd4)
 - **V7 · OpenSim 离线重建**　6 类动作，12 段正例和 2 段复核片 · 共同显示 2339/2564 帧，均暂停 225 帧 · 2276 对相邻共同帧中，单步腕位移超过 400 毫米的次数（V6 → V7）为男体型 4 → 0，女体型 2 → 0 · 两种体型使用同一批输入，未以独立三维真值验证　[replay-v7](../v7/metrics.json) · [`d419f15665`](https://github.com/mts-best/motion-studio/commit/d419f15665320e8098873f55c8da207f1212822a)
 - **V8 · 遮挡推断与分段姿态**　同一组 14 段开发样片，V7 显示 2339 帧，V8 显示 2349 帧，共 2564 帧 · 仅 V8 可见 10 帧，其中遮挡推断 10 帧，仍有 215 帧两版均暂停 · 卧推新增可见帧中，哑铃 4 帧，杠铃 6 帧 · 两种体型共用输入。器材接触为示意，显示帧增加不代表三维精度提高　[replay-v8](../v8/metrics.json) · [`3e3c15eeae`](https://github.com/mts-best/motion-studio/commit/3e3c15eeae89de309acd0f3201b3e4b9af1c2bdd)
+- **V9 · 器材追踪与姿态约束**　同片 14 段共 2564 帧，有器材候选 1592 帧，至少一侧参与约束 1103 帧 · 助手目测抽查 72 帧，器材可见 55 帧，其中 10 帧无法比较。可比帧中 44/45 的偏差不超过画高 5% · 仅统计参与约束的结果，32/55 个可见帧满足上述偏差要求，另有 23 帧未采用或无法比较 · 徒手样本 10 帧，关联前误报 0 帧，关联后误报 0 帧 · 使用同批视频的少量图像模板，尚未在新场景验证。抽查仅反映二维定位，未验证实际握持、受力或三维精度　[replay-v9](../v9/metrics.json) · [`6e9fd8b874`](https://github.com/mts-best/motion-studio/commit/6e9fd8b874adbc1ffcfd274bb399e5a8b9a50ea7)
 
 ## 定位与对齐误差
 
@@ -58,6 +61,7 @@
     - **rtmw-v1** · 实验 · 133 点辅助 · 12 个共同关节纠偏 · [`cefeb06c07`](https://github.com/mts-best/motion-studio/commit/cefeb06c071ddfb6c87057de68e5c013b31d5c32) · 派生自 mp33-v1
       - **opensim-v7** · 实验 · V7 · OpenSim 离线三维重建 · [`d419f15665`](https://github.com/mts-best/motion-studio/commit/d419f15665320e8098873f55c8da207f1212822a) · 派生自 rtmw-v1
         - **opensim-v8** · 实验 · V8 · 遮挡推断与分段姿态 · [`3e3c15eeae`](https://github.com/mts-best/motion-studio/commit/3e3c15eeae89de309acd0f3201b3e4b9af1c2bdd) · 派生自 opensim-v7
+          - **opensim-v9** · 实验 · V9 · 器材追踪与姿态约束 · [`6e9fd8b874`](https://github.com/mts-best/motion-studio/commit/6e9fd8b874adbc1ffcfd274bb399e5a8b9a50ea7) · 派生自 opensim-v8
     - **repchek-v1** · 实验 · Repchek · 完整起算与计数器直连 · [`80d74b081b`](https://github.com/mts-best/motion-studio/commit/80d74b081b0a13797ee923cb145bfc58fd61ea39) · 派生自 mp33-v1
     - **motioncoach-v1** · 实验 · MotionCoach · 双阶段时间对齐 · [`80d74b081b`](https://github.com/mts-best/motion-studio/commit/80d74b081b0a13797ee923cb145bfc58fd61ea39) · 派生自 mp33-v1
     - **sports2d-v1** · 实验 · Sports2D · 主体轨迹与逐帧候选 · [`a81a948b3b`](https://github.com/mts-best/motion-studio/commit/a81a948b3b0172f799371beb10071744681dc076) · 派生自 mp33-v1
@@ -128,6 +132,7 @@
 - 算法 **motion31-v2** · [`b4af24c9d2`](https://github.com/mts-best/motion-studio/commit/b4af24c9d2d7d1c91b3eddb7f87f831ab142fdd4)<br>Git b4af24c9d2d7d1c91b3eddb7f87f831ab142fdd4<br>SHA-256 668151b73f0e7d00276839b833707590662dfe29df4ce9c12b2ad63f6353c4f5
 - 算法 **opensim-v7** · [`d419f15665`](https://github.com/mts-best/motion-studio/commit/d419f15665320e8098873f55c8da207f1212822a)<br>Git d419f15665320e8098873f55c8da207f1212822a<br>SHA-256 90724e076964e7fbbb5d4f9bafcbc7bbcae36c60fe20527238bc6e8de417cd1f
 - 算法 **opensim-v8** · [`3e3c15eeae`](https://github.com/mts-best/motion-studio/commit/3e3c15eeae89de309acd0f3201b3e4b9af1c2bdd)<br>Git 3e3c15eeae89de309acd0f3201b3e4b9af1c2bdd<br>SHA-256 2e87f197705b79228578347133d335c60e5a83a9b38e2a7851eed0dae5211df9
+- 算法 **opensim-v9** · [`6e9fd8b874`](https://github.com/mts-best/motion-studio/commit/6e9fd8b874adbc1ffcfd274bb399e5a8b9a50ea7)<br>Git 6e9fd8b874adbc1ffcfd274bb399e5a8b9a50ea7<br>SHA-256 d37c0fc8fb2eb26ee7c41d9700a8189271230ca302aecb4a578f42fc025ccc35
 - 运行 **r43-mp33** · [`d56a696073`](https://github.com/mts-best/motion-studio/commit/d56a6960732e14743f3d619a828a5de7899c28d6)<br>Git d56a6960732e14743f3d619a828a5de7899c28d6<br>SHA-256 6087ef588825d108b711ea0c612b2ccd36d7fc3e463e363496f8b185028cf855
 - 运行 **r61-mp33** · [`cefeb06c07`](https://github.com/mts-best/motion-studio/commit/cefeb06c071ddfb6c87057de68e5c013b31d5c32)<br>Git cefeb06c071ddfb6c87057de68e5c013b31d5c32<br>SHA-256 889ef816c1afe5cecd7c8d27d3f566c315b11f03fb3f7e3f87b518bae446428c
 - 运行 **r61-rtmw** · [`cefeb06c07`](https://github.com/mts-best/motion-studio/commit/cefeb06c071ddfb6c87057de68e5c013b31d5c32)<br>Git cefeb06c071ddfb6c87057de68e5c013b31d5c32<br>SHA-256 80c367794ee86c94756167a270ca04adc99ba4fa62013b915e249822020501d3
@@ -149,5 +154,6 @@
 - 运行 **actions-revised** · [`b4af24c9d2`](https://github.com/mts-best/motion-studio/commit/b4af24c9d2d7d1c91b3eddb7f87f831ab142fdd4)<br>Git b4af24c9d2d7d1c91b3eddb7f87f831ab142fdd4<br>SHA-256 56dbb8c30fccfab012241f52ab4e3357aec045724e5479344978b71d8d0f3e80
 - 运行 **replay-v7** · [`d419f15665`](https://github.com/mts-best/motion-studio/commit/d419f15665320e8098873f55c8da207f1212822a)<br>Git d419f15665320e8098873f55c8da207f1212822a<br>SHA-256 8b7326c04e5ac6f2a895bf8ac172bc6649e7856bccb01b0b972d660f62f323d2
 - 运行 **replay-v8** · [`3e3c15eeae`](https://github.com/mts-best/motion-studio/commit/3e3c15eeae89de309acd0f3201b3e4b9af1c2bdd)<br>Git 3e3c15eeae89de309acd0f3201b3e4b9af1c2bdd<br>SHA-256 7cacea33f1ad12d1c2ed14054d105011c50a5aa817b3025ff5933e4dacf9acd7
+- 运行 **replay-v9** · [`6e9fd8b874`](https://github.com/mts-best/motion-studio/commit/6e9fd8b874adbc1ffcfd274bb399e5a8b9a50ea7)<br>Git 6e9fd8b874adbc1ffcfd274bb399e5a8b9a50ea7<br>SHA-256 ec939d8d9171e258316026a5995442479ffd9374c95f7584b3140c0a08c8e386
 
 </details>
