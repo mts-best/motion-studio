@@ -1,0 +1,9 @@
+# Python 3.12, independent of the production web application
+mediapipe==0.10.21
+av==19.1.0
+numpy==1.26.4
+Pillow==13.0.0
+# Explicitly constrain MediaPipe transitives compatible with NumPy 1.x
+jax==0.4.38
+jaxlib==0.4.38
+opencv-contrib-python==4.11.0.86

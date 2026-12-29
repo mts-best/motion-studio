@@ -34,6 +34,8 @@ jobs:
           node test/movements.mjs
           node test/alignment.mjs
           node test/review.mjs
+          node test/real-video/check.mjs
+          node test/real-video/replay.test.mjs
       - name: Check skeleton retargeting
         run: node test/retarget/check.cjs
       - name: Check JSON records and CSV export
@@ -57,4 +59,4 @@ jobs:
           node test/activity.mjs
           python3 -B -m unittest discover -s opencap -v
       - name: Check Python syntax without importing external modules
-        run: python3 -m compileall -q biomechanics bar-track wholebody test/retarget calibration comparison activity opencap
+        run: python3 -m compileall -q biomechanics bar-track wholebody test/retarget calibration comparison activity opencap test/real-video
