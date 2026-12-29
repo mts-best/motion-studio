@@ -44,7 +44,7 @@
 | 主代理 → 需求与架构 | [需求与架构](requirements.md)已拆解 11 项需求，区分目录检索、单片分析、双片对比和肌电验证 | 主代理复核[需求规格](requirements.md)、[双视频设计](paired-video.md)与[验收标准](acceptance.md)是否一致 |
 | 主代理 → 开发与测试 | 在 14 个模板上新增卧推、肩上推举、高位下拉、坐姿绳索划船、坐姿腿屈伸、腿弯举。[目录测试](../test/catalog.mjs)核对 897 个唯一 ID，[模板测试](../test/movements.mjs)通过，合计 18 个计次、2 个计时 | 主代理核对覆盖表，保留新增模板仍缺独立真人样例的说明 |
 | 本地对比测试 → 主代理复核 | 复位按钮和图标重名已修复。[对齐测试](../test/alignment.mjs)中深蹲 2 次、弯举 4 次和侧平举 4 次分别与自身比较，差值为零。[模拟界面测试](../test/review.mjs)通过 | 模拟界面测试未覆盖实际画面同步。真实浏览器的同时解码、差异定位和三维回看需单列在[验证记录](verification.md)中 |
-| 主代理 → 外部协作者 | [双视频复测 #6 已接手](https://github.com/mts-best/motion-studio/issues/6#issuecomment-8174689998)。接手时公开版本缺少对比入口和验收文档。可测版本及复测结果以原 Issue 最新回复为准 | 主代理在 #6 给出待测提交、启动命令和限制。协作者用 `test/paired-video-audit` 记录独立片段、交换两侧、截断和回看结果 |
+| 主代理 → 外部协作者 | [#6](https://github.com/mts-best/motion-studio/issues/6) · lh912 已按指定版本 20a5060 独立复测三组双视频及反例，[记录与复现](../test/paired-video-audit/README.md) | P0 未通过。维护端排查静止误计、弯举途中反向、侧平举并次和切换参考的交互，再由协作者复测 |
 | 外部协作者 → 主代理 | [弯举实验 #5](https://github.com/mts-best/motion-studio/issues/5) 已提交 [草稿 PR #7](https://github.com/mts-best/motion-studio/pull/7)，[离线复核完成](https://github.com/mts-best/motion-studio/pull/7#issuecomment-8174860854)，按人留一与四列 CSV 匹配 | 1024 Hz 为推定值。待同步视频验证，当前弯举保留教学着色 |
 
 ## 用户目标与验收

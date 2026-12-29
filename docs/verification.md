@@ -45,6 +45,8 @@ python -B -m unittest discover -s opencap -v
 
 ## 独立协作及评审
 
+[#6 双视频独立复测](../test/paired-video-audit/README.md)使用固定提交 `20a5060`。三组内置自比及三组独立双片导入可运行，124 次点击的双方原片秒均与导出行一致（容差 0.001 秒）。侧平举 5 次被分成 4 次，合成静止换侧误配，中途反向弯举 15/41 行原阶段相反。P0 未通过，未做 P1。严格复现见 `node test/paired-video-audit/paired.mjs --strict`，本轮不改算法。
+
 [双视频复测 #6](https://github.com/mts-best/motion-studio/issues/6) 由 lh912 在独立分支复测。优先记录交换 A/B、切换次数、变速、截断、遮挡与双画面跳转，给出匿名样例、期望值、实测值、双方时间戳与失败复现。不得把个人原片上传到公开仓库。
 
 [弯举肌电 PR #7 复核](https://github.com/mts-best/motion-studio/pull/7#issuecomment-8174860854)针对 [8b8775d](https://github.com/mts-best/motion-studio/commit/8b8775da892e940ea3bfd3b7d1a7e7823eb95fed) 独立执行。7 个单测通过，示例四列 CSV 逐字节一致。校验 [Zenodo 数据包](https://doi.org/10.5281/zenodo.7946782)后按人留一，10 折各 54 条训练、6 条留出，受试者没有交叉。以提交所用的 1024 Hz 假设重算，8 行汇总数值误差均不超过 0.000001。
