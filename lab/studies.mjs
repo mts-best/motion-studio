@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 
 const kinds={
+  phaseEvents:'id,exercise,frames,turns,phases,metric,available,naturalFlags,targets,oldTurnFlags,hits,misses,abstentions,otherFlags,smallFlags,newHits,newOther,newSmall',
   formEvents:'id,frames,exercise,status,side,cycles,events,reviews,marked,matched,errorSec,probes,hits,otherFlags',
   virtualRig:'scenario,points,solved,median_mm,p90_mm,reproj_px,angles,estimated,median_deg,p90_deg'
 }
@@ -31,6 +32,25 @@ function form(rows,cohort){
     '受控扰动检出 '+sum('hits')+'/'+sum('probes')+'，无实拍正误标签']
   return {title:'同片动作复核',total,measured,notes}
 }
+function phases(rows,cohort){
+  assert.equal(rows.length,cohort.length*2)
+  const notes=[]
+  for(const [key,label] of [['duration','延时'],['projection','投影']]){
+    const group=rows.filter(r=>r.metric===key)
+    assert.equal(group.length,cohort.length)
+    for(const c of cohort){
+      const r=group.find(x=>x.id===c.id)
+      assert(r&&r.frames===String(c.frames)&&r.exercise===c.exercise)
+      for(const [k,v] of Object.entries(r))if(!['id','metric','exercise'].includes(k))assert(integer(v))
+      assert(+r.phases===2*r.turns&&+r.available<=+r.phases&&+r.naturalFlags<=+r.available)
+      assert(+r.hits+Number(r.misses)+Number(r.abstentions)===+r.targets)
+      assert(+r.newHits<=+r.hits&&+r.newHits<=r.targets-r.naturalFlags)
+    }
+    const sum=k=>group.reduce((s,r)=>s+Number(r[k]),0)
+    notes.push(label+'干预新增提示 '+sum('newHits')+'/'+(sum('targets')-sum('naturalFlags')))
+  }
+  return {title:'探索 · 分阶段复核',notes:[...notes,'只评估受控扰动，非真人错误识别率']}
+}
 function geometry(rows){
   const scenarios=['single','clean60','narrow5','wide60','late60','blocked2','blocked3','full3']
   assert.deepEqual(rows.map(r=>r.scenario),scenarios)
@@ -57,6 +77,6 @@ export function study(csv,kind,cohort){
     assert.equal(cells.length,keys.length)
     return Object.fromEntries(keys.map((k,i)=>[k,cells[i]]))
   })
-  const summary=kind==='formEvents'?form(rows,cohort):geometry(rows)
+  const summary=kind==='phaseEvents'?phases(rows,cohort):kind==='formEvents'?form(rows,cohort):geometry(rows)
   return {rows,metrics:{kind,...summary}}
 }

@@ -4,6 +4,16 @@
 
 `main` 存放已合并的产品和实验工具。一项修改在一条短期分支中开发，结果用长期可追溯的版本编号管理。数据与算法可以各自向前迭代，同一个算法可以跑多批数据，同一批数据可以重放多个算法。记录实验不会改变网页默认模型。
 
+## 探索分支
+
+[研究说明与分组结果](explore/README.md)和[探索科技树](../docs/development-tree.md)分别给出论文依据和历史快照。探索页 `exploration.html` 与主线 `development.html` 分开生成。子集与全量重叠，不能合并计算准确率。进入及回位的干预使用 `phaseEvents` 专项指标。推荐运行以下三组同片比较。
+
+```powershell
+node lab/index.mjs compare r45-adapt r45-period
+node lab/index.mjs compare r45-period r45-period-dense
+node lab/index.mjs compare r8-mp33 r8-stretch
+```
+
 ## 本轮录像实验
 
 [网页操作与结果](../docs/recorded-review.md) · [录像计次](counting/README.md) · [单片复核](form/README.md) · [Pose2Sim 虚拟机位](multiview/README.md)

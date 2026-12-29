@@ -42,7 +42,7 @@ try{
   assert.deepEqual(r.defaults,{data:'newtest',algorithm:'sample-v2'})
   assert.equal(r.runs.at(-1).id,'r-test')
   assert.match(cli('check',old),/Verified/)
-  assert(existsSync(join(base,'outputs/motion-studio-v6/development.html')))
+  assert(existsSync(join(base,'outputs/motion-studio-v6/exploration.html')))
   const before=read('lab/registry.json')
   assert.throws(()=>cli('add-data','newtest','-','HEAD','test/real-video/example.json'))
   assert.throws(()=>cli('add-run','r-bad','real61-v1','sample-v2','HEAD','docs/example.csv','predicted'))

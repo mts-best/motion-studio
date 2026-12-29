@@ -6,7 +6,7 @@
 
 ## 录像计次、动作复核与多机位验证
 
-[候选 539069b](recorded-review.md) 已向两项独立复验任务提供命令，等待回执。新论文启发的对照方法仅在 `explore` 分支维护，单列实测与受控扰动。
+[候选 539069b](recorded-review.md) 的[计次复验](https://github.com/mts-best/motion-studio/issues/8#issuecomment-8178677640)中 5 个独立窗口由 3 个相符提高到 5 个，裁尾与短时缺帧仍有风险。动作复核在 #17 单列。新论文启发的对照方法仅在 `explore` 分支维护，单列实测与受控扰动。
 
 冻结起点 [8d1dfa2](https://github.com/mts-best/motion-studio/commit/8d1dfa293f44f5e2de8447c613a22116ed89194f)。主线维护单片复核入口、时间轴定位、版本与发布。候选与现有算法同帧比较，保留既有 CSV 和双片分段。旧样本能检验回归，独立验收单列。
 

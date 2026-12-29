@@ -9,11 +9,11 @@ const md = s => esc(s).replace(/[\r\n]+/g,' ').replace(/[\\`*_{}[\]()#+.!|~]/g,'
 const short = x => String(x).slice(0,10)
 const sectionName = {data:'数据集',algorithm:'算法'}
 const modes = [['reps','计次','次'],['hold','计时','秒'],['negative','负例','次']]
-const runTitle=r=>({'r61-recorded':'录像计次 · 自适应','r24-full':'Repchek · 完整起算','r24-direct':'Repchek · 计数器直连','r24-mp33':'现行 33 点','r61-sports':'Sports2D · 主体轨迹辅助','r61-sports-probe':'Sports2D · 前置候选辅助'}[r.id]||r.algorithm)
+const runTitle=r=>({'r45-mp33':'原算法 · 33 点','r45-adapt':'自适应 · 33 点','r45-period':'周期法 · 33 点','r45-adapt-dense':'自适应 · 133 点辅助','r45-period-dense':'周期法 · 133 点辅助','r8-mp33':'原算法 · 拉伸组','r8-stretch':'同侧拉伸 · 专项','r61-recorded':'录像计次 · 自适应','r24-full':'Repchek · 完整起算','r24-direct':'Repchek · 计数器直连','r24-mp33':'现行 33 点','r61-sports':'Sports2D · 主体轨迹辅助','r61-sports-probe':'Sports2D · 前置候选辅助'}[r.id]||r.algorithm)
 const fmt = n => Number.isFinite(n) ? n.toFixed(3) : '—'
 const count = m => m?.n ? m.pass+' / '+m.n+(m.refused?'（拒判 '+m.refused+'）':'') : '—'
 const status = (tree,type,item) => tree.defaults[type]===item.id ? '默认' :
-  type==='algorithm' && item.status==='experiment' ? '实验' : type==='data' && item.id.startsWith('jack-audit-') ? '复核' : type==='data' && /^(rep24|form7)-/.test(item.id) ? '子集' : '历史'
+  type==='algorithm' && item.status==='experiment' ? '实验' : type==='data' && item.id.startsWith('jack-audit-') ? '复核' : type==='data' && /^(rep24|form7|reps45|stretch8)-/.test(item.id) ? '子集' : '历史'
 const label = (type,item) => type==='algorithm' ? item.title :
   item.clips+' 段 · '+item.frames+' 帧'
 const split = d => '计次 '+d.reps+' · 计时 '+d.hold+' · 负例 '+d.negative+' · 复核 '+d.review
@@ -143,8 +143,8 @@ function mdTree(tree,type,nodes,depth=0) {
 }
 
 export function renderMarkdown(tree) {
-  const out=['# Motion Studio 算法与数据开发树','',
-    '[计次与纠错复核](recorded-review.md) · [论文与新方法探索分支](https://github.com/mts-best/motion-studio/tree/explore/lab/explore) · [三项上游实测与取舍](upstream-results.md) · [版本工具与协作命令](../lab/README.md) · [61 段对照](dense-results.md) · [开合跳协作复核](jack-audit.md)','',
+  const out=['# Motion Studio 探索分支 · 算法与数据开发树','',
+    '[探索结果与边界](../lab/explore/README.md) · [计次与纠错复核](recorded-review.md) · [论文与新方法探索分支](https://github.com/mts-best/motion-studio/tree/explore/lab/explore) · [三项上游实测与取舍](upstream-results.md) · [版本工具与协作命令](../lab/README.md) · [61 段对照](dense-results.md) · [开合跳协作复核](jack-audit.md)','',
       '默认数据集 **'+md(tree.defaults.data)+'**，默认算法 **'+md(tree.defaults.algorithm)+'**。','',
     '![Motion Studio 技术演进图](tech-tree.svg)','',...techLinks(tree),'',
     ...(studies(tree).length?['## 动作复核与虚拟机位','',

@@ -2,7 +2,7 @@
 // Edges express which capability is being extended, not Git merge history.
 const repo='https://github.com/mts-best/motion-studio/'
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const link=x=>repo+(x.startsWith('#')?'issues/'+x.slice(1):'blob/main/'+x)
+const link=x=>repo+(x.startsWith('#')?'issues/'+x.slice(1):'blob/explore/'+x)
 export function milestones(tree){
   const has=id=>tree.algorithms.some(a=>a.id===id)
   const result=id=>tree.runs.find(r=>r.id===id)?.metrics
@@ -49,16 +49,27 @@ function trials(tree){
     ['Pose2Sim',views?'虚拟双机位 · '+views.points.toLocaleString('en-US')+' 个点':'虚拟机位 · 预检几何误差',views?'lab/multiview/README.md':'docs/work-board.md',views?1:2]
   ]
 }
+function research(tree){
+  const stats=id=>tree.runs.find(r=>r.id===id)?.metrics
+  const count=id=>stats(id)?.reps.pass??'—'
+  const phase=stats('phase-check'),hold=stats('r8-stretch')?.hold
+  return [
+    ['周期自相似','33 点 '+count('r45-period')+'/45 · 133 点辅助 '+count('r45-period-dense')+'/45','lab/explore/dense/README.md',1],
+    ['分阶段反馈',phase?.notes[0]??'受控干预评测','lab/explore/feedback/README.md',1],
+    ['拉伸专项',hold?'静态 '+hold.pass+'/'+hold.n+' · 动态摆腿 '+count('r8-stretch')+'/1':'同侧保持与回摆','lab/explore/stretch/README.md',1]
+  ]
+}
 export function techLinks(tree){
   return ['图中连线表示能力的延伸。点击下表可查看实现、实测或待修问题。','',
     '| 路线 | 起点 | 扩展 | 分支一 | 分支二 |','| --- | --- | --- | --- | --- |',
     ...milestones(tree).map(([,name,...items])=>'| '+name+' | '+items.map(([title,,ref])=>
       '['+title+']('+(ref.startsWith('#')?link(ref):'../'+ref)+')').join(' | ')+' |'),'',
     '**本轮实验**　'+trials(tree).map(([title,note,ref])=>
-      '['+title+']('+(ref.startsWith('#')?link(ref):'../'+ref)+') · '+note).join('　/　')]
+      '['+title+']('+(ref.startsWith('#')?link(ref):'../'+ref)+') · '+note).join('　/　'),'',
+    '**探索分支**　'+research(tree).map(([title,note,ref])=>'['+title+'](../'+ref+') · '+note).join('　/　')]
 }
 export function renderTech(tree,live=false){
-  const w=1240,h=1030
+  const w=1240,h=1146
   const out=[`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="msTitle msDesc" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
 <title id="msTitle">Motion Studio 技术树</title>
 <desc id="msDesc">从真人视频出发，展示人体重建、肌肉分析、动作解析、真人复测四条开发路线，以及录像计次、动作纠错和虚拟机位实验。图例区分已实现、实验和待解决事项。</desc>
@@ -154,8 +165,18 @@ export function renderTech(tree,live=false){
     label(x+46,932,note,16,'#BDCEE3')
   }))
   line('M36 971H1204','#263E58',1.3)
-  label(38,1005,live?'点击节点查看代码、实验和开放问题':'路线表示功能演进  ·  评分仅针对已有参照的开发样本',16,'#A8C2DF')
-  label(1204,1005,tree.datasets.length+' 份数据    /    '+tree.algorithms.length+' 个算法版本    /    '+tree.runs.length+' 次运行',17,'#D5E5FA',600,'end')
+  label(38,1015,'探索分支',20,'#F2F7FF',700)
+  label(38,1044,'EXPLORE',15,'#FFA9AE',700)
+  research(tree).forEach(([title,note,target],i)=>anchor(target,()=>{
+    const x=192+344*i
+    rect(x,988,324,80,14,'#241F34','#E597B7','stroke-opacity=".68"')
+    icon(x+25,1015,1,'#FFABBE')
+    label(x+46,1021,title,21,'#F4F8FD',700)
+    label(x+46,1048,note,16,'#F0CDDB')
+  }))
+  line('M36 1087H1204','#263E58',1.3)
+  label(38,1121,live?'点击节点查看代码、实验和开放问题':'路线表示功能演进  ·  评分仅针对已有参照的开发样本',16,'#A8C2DF')
+  label(1204,1121,tree.datasets.length+' 份数据    /    '+tree.algorithms.length+' 个算法版本    /    '+tree.runs.length+' 次运行',17,'#D5E5FA',600,'end')
   paint('</svg>')
   return out.join('\n')+'\n'
 }

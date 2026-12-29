@@ -20,7 +20,7 @@ function exact(x,keys){
   assert.deepEqual(Object.keys(x).sort(),keys.split(' ').sort(),'Unexpected registry fields')
 }
 function safePath(file){
-  assert(typeof file==='string' && /^(src|public\/vendor|test\/real-video|wholebody|docs|lab\/(?:results|sports2d|motioncoach|repchek|bench|retime|counting|form|multiview))\/[a-zA-Z0-9_.\/-]+$/.test(file)
+  assert(typeof file==='string' && /^(src|public\/vendor|test\/real-video|wholebody|docs|lab\/(?:results|sports2d|motioncoach|repchek|bench|retime|counting|form|multiview|explore))\/[a-zA-Z0-9_.\/-]+$/.test(file)
     && !file.split('/').some(s=>!s||s.startsWith('.')),'Use a public, repository-relative path')
 }
 // Resolve all commits and file IDs together. Read just the public manifests and
@@ -183,7 +183,7 @@ export function evaluate(registry,newId=null){
           const old=JSON.parse(read(sha,item.file))
           inputCSV=['id,frames,actual',...old.map(x=>[x.id,x.frames,x.actual].join(','))].join('\n')
         }else{
-          assert(/^(docs|lab\/(?:results|form|multiview))\/.+\.csv$/.test(item.file))
+          assert(/^(docs|lab\/(?:results|form|multiview|explore))\/.+\.csv$/.test(item.file))
           inputCSV=read(sha,item.file)
         }
         if(isStudy(item.column)){

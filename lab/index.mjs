@@ -17,7 +17,7 @@ npm run lab -- add-algo <id> <parent|-> <commit> "<title>" [new-code-path ...]
 npm run lab -- add-run <id> <data> <algorithm> <commit> <public.csv> <column>
 npm run lab -- default <data> <algorithm>`
 const markdown=join(root,'docs/development-tree.md')
-const html=join(root,'../outputs/motion-studio-v6/development.html')
+const html=join(root,'../outputs/motion-studio-v6/exploration.html')
 const json=join(root,'lab/registry.json')
 const versions=loadRegistry()
 const registry=structuredClone(versions)
@@ -35,7 +35,7 @@ function build(tree){
   write(markdown,renderMarkdown(tree))
   write(join(root,'docs/tech-tree.svg'),renderTech(tree))
   write(html,renderHTML(tree))
-  console.log('Updated docs/development-tree.md and ../outputs/motion-studio-v6/development.html')
+  console.log('Updated docs/development-tree.md and ../outputs/motion-studio-v6/exploration.html')
 }
 function add(args,cmd){
   const [id,ancestor,ref,...rest]=args
