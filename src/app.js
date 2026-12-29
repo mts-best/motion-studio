@@ -1,3 +1,4 @@
+import {createClipReview} from './clip-review.js'
 import {createReview} from './review.js'
 let review
 import {support} from './movements.js'
@@ -271,6 +272,9 @@ function tick(t){
   requestAnimationFrame(tick)
 
 }
+const displayReview=createClipReview({
+  button:$('checkClip'),dialog:$('checkReview'),panel:$('checkDetails'),pause:()=>play(false),jump
+})
 function load(clip){
   play(false)
   video()?.remove()
@@ -316,6 +320,7 @@ function load(clip){
     }
     strip.append(b)
   })
+  displayReview(d)
   prediction=estimateSquat(d)
   elapsed=0;force=showActivity=false;drawFrame(0)
   mode(d.sim?'forces':prediction?'semg':'roles');plot();play(true)
@@ -661,6 +666,10 @@ async function start(){
   if(args.get('physique')==='female')setPhysique('female')
   if(args.get('compare')==='1')review.open()
   else if(support.some(m=>m.id===template))openImport(false,template)
-  else if(demo)previewDemo(samples.find(s=>s.exercise===demo))
+  else if(demo){
+    const sample=samples.find(s=>s.exercise===demo)
+    await previewDemo(sample)
+    if(sample?.clip===d&&args.get('review')==='1'&&!$('checkClip').hidden)$('checkClip').click()
+  }
 }
 start().catch(e=>{console.error(e);put('loading','无法启动三维场景。请用 Start.cmd 打开，确认浏览器支持 WebGL 2。')})

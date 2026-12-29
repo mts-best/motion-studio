@@ -1,0 +1,79 @@
+[
+  {
+    "id": "squat__d",
+    "exercise": "squat",
+    "mode": "reps",
+    "url": "https://www.bilibili.com/video/BV1NV411x79U/?t=69",
+    "offset": 69.36,
+    "stop": 83.83,
+    "crop": "",
+    "frames": 218,
+    "expected": 3
+  },
+  {
+    "id": "squat",
+    "exercise": "squat",
+    "mode": "reps",
+    "url": "https://wger.de/api/v2/video/145/",
+    "offset": 0,
+    "stop": 22.005,
+    "crop": "",
+    "frames": 331,
+    "expected": 5
+  },
+  {
+    "id": "barRow",
+    "exercise": "barRow",
+    "mode": "reps",
+    "url": "https://wger.de/api/v2/video/93/",
+    "offset": 0,
+    "stop": 15.167,
+    "crop": "",
+    "frames": 228,
+    "expected": 8
+  },
+  {
+    "id": "barRow__w2",
+    "exercise": "barRow",
+    "mode": "reps",
+    "url": "https://wger.de/api/v2/video/94/",
+    "offset": 0,
+    "stop": 11.217,
+    "crop": "",
+    "frames": 169,
+    "expected": 8
+  },
+  {
+    "id": "shoulderPress__nv",
+    "exercise": "shoulderPress",
+    "mode": "reps",
+    "url": "https://www.bilibili.com/video/BV1NV411x79U/?t=753",
+    "offset": 753.56,
+    "stop": 759.43,
+    "crop": "",
+    "frames": 88,
+    "expected": 2
+  },
+  {
+    "id": "shoulderPress",
+    "exercise": "shoulderPress",
+    "mode": "reps",
+    "url": "https://wger.de/api/v2/video/111/",
+    "offset": 0,
+    "stop": 11.017,
+    "crop": "",
+    "frames": 166,
+    "expected": 6
+  },
+  {
+    "id": "shoulderPress__d",
+    "exercise": "shoulderPress",
+    "mode": "reps",
+    "url": "https://www.bilibili.com/video/BV1tt411H7De/?t=215",
+    "offset": 215.49,
+    "stop": 223.2,
+    "crop": "",
+    "frames": 117,
+    "expected": null
+  }
+]

@@ -1,0 +1,8 @@
+id,frames,exercise,status,side,cycles,events,reviews,marked,matched,errorSec,probes,hits,otherFlags
+squat__d,218,squat,refused,,2,0,0,3,0,,0,0,0
+squat,331,squat,measured,L,5,5,0,5,5,0.266667,5,5,0
+barRow,228,barRow,measured,R,8,6,0,8,6,0.300000,6,6,0
+barRow__w2,169,barRow,refused,,0,0,0,8,0,,0,0,0
+shoulderPress__nv,88,shoulderPress,refused,,2,0,0,2,0,,0,0,0
+shoulderPress,166,shoulderPress,measured,L,6,6,0,6,6,0.333333,6,5,0
+shoulderPress__d,117,shoulderPress,refused,,1,0,0,0,0,,0,0,0

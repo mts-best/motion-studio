@@ -6,6 +6,8 @@
 
 [![运动分析技术树，从真人视频到人体重建、肌肉分析、动作解析和真人复测](docs/tech-tree.svg)](docs/development-tree.md)
 
+**录像计次与动作复核**　[打开本地深蹲示例](http://127.0.0.1:8787/?demo=squat&review=1) · [计次实验](lab/counting/README.md) · [动作纠错范围](lab/form/README.md) · [虚拟机位](lab/multiview/README.md)。选择 15 帧/秒导入录像，点击「动作复核」并选择秒数回看。同片复核支持深蹲、过顶推举和杠铃划船。原始记录中的 45 段计次正例有 20 段完全相符，实验方案有 31 段。保留原计次、阶段和导出，实验读数单列。
+
 **真人视频对照**　[Sports2D、Repchek 与 MotionCoach](docs/upstream-results.md) 已分别验证关节定位、计次与双片对齐。61 段开发样本中，Sports2D 主体轨迹辅助前后均有 20/45 段计次相符。网页保留现有 33 点方案。
 
 [按动作找数据](docs/resources.md#按动作选择候选数据) · [参考项目与数据总表](docs/resources.md) · [邀请协作者与第一次提交](docs/collaboration.md) · [贡献指南](CONTRIBUTING.md)

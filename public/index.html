@@ -45,11 +45,15 @@
 </div>
 </section>
 <aside>
-<div class="coach"><div class="line"><h2>动作要点</h2><span id="phase"></span></div><div id="phases"></div><p id="tip"></p></div>
+<div class="coach"><div class="line"><h2>动作要点</h2><span id="phase"></span></div><div id="phases"></div><p id="tip"></p><button id="checkClip" aria-haspopup="dialog" aria-controls="checkReview" hidden>动作复核</button></div>
 <div class="muscles"><div class="line"><h2>肌肉分布</h2><div class="seg" id="mode"><button id="roles" class="on">作用</button><button id="forces">拉力</button><button id="semg" hidden>肌电估计</button></div></div>
 <div id="weight" hidden><label>假设负重</label><div class="seg"><button data-kg="0">0 kg</button><button class="on" data-kg="20">20 kg</button><button data-kg="40">40 kg</button></div></div><div id="legend"></div><div id="limitsIK" hidden></div><div id="muscleRows"></div><div id="explain"></div></div>
 </aside>
 </main>
+<dialog id="checkReview" aria-labelledby="checkTitle">
+<div class="line"><h2 id="checkTitle">计次与动作复核</h2><button class="x" data-close="checkReview" aria-label="关闭复核">×</button></div>
+<div id="checkDetails"></div>
+</dialog>
 <dialog id="review" aria-labelledby="pairTitle">
 <div class="line"><h2 id="pairTitle">双视频对比</h2><button id="pairClose" class="x" aria-label="关闭对比">×</button></div>
 <div id="pairIntro">选择同一动作。先选参考片段，再导入自己的视频。上传和分析均在本机完成。</div>

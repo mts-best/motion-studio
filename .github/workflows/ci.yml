@@ -37,6 +37,10 @@ jobs:
           node test/wholebody.mjs
           node test/lab.mjs
           node test/upstream.mjs
+          node test/recorded-count.mjs
+          node test/form-review.mjs
+          node test/clip-review.mjs
+          node lab/multiview/check.mjs
           node test/lab-flow.mjs
           node test/dense-viewer.mjs
           node test/physique.mjs
