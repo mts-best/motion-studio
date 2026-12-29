@@ -3,6 +3,7 @@
 import {Quaternion,Vector3} from 'three'
 import {retarget} from './retarget.js'
 import {isBenchGuide} from './bench-guide.js'
+import {v7Posture} from './v7-rig.js'
 
 export const PHYSIQUES=Object.freeze({
   male:'./assets/body.glb',
@@ -40,24 +41,65 @@ const overheadMoves=new Set(['pullup','latPulldown'])
 // Exact minimum of the skinned vertices. The two pinned GLBs use identity
 // mesh/bind transforms and four non-interleaved joint influences per point.
 // Only the vertical row of the skinning matrix is needed here.
-function lowestPoint(meshes){
+function lowestPoint(meshes,support){
   let floor=Infinity
+  let n=0
   for(const {skeleton,geometry} of meshes){
     skeleton.update()
     const m=skeleton.boneMatrices
     const {position,skinWeight,skinIndex}=geometry.attributes
     const p=position.array,w=skinWeight.array,j=skinIndex.array
     for(let k=0,b=0;k<p.length;k+=3,b+=4){
-      let y=0
+      let y=0,x=0,z=0
       for(let u=b;u<b+4;u++){
         if(!w[u])continue
         const i=j[u]*16
         y+=w[u]*(p[k]*m[i+1]+p[k+1]*m[i+5]+p[k+2]*m[i+9]+m[i+13])
+        if(support){
+          x+=w[u]*(p[k]*m[i]+p[k+1]*m[i+4]+p[k+2]*m[i+8]+m[i+12])
+          z+=w[u]*(p[k]*m[i+2]+p[k+1]*m[i+6]+p[k+2]*m[i+10]+m[i+14])
+        }
+      }
+      if(support){
+        support.y[n]=y
+        support.depth[n++]=x*support.forward.x+z*support.forward.z
       }
       if(y<floor)floor=y
     }
   }
   return floor
+}
+
+// A wrist centre and the skinned palm are different contact points. Find
+// a common tangent beneath the two halves of the posed mesh, including the
+// head. A single bounded rigid rotation leaves every internal angle intact.
+function pushupSupport(meshes,bones,points){
+  const mid=name=>new Vector3().setFromMatrixPosition(bones.get(name+'_l').matrixWorld)
+    .lerp(new Vector3().setFromMatrixPosition(bones.get(name+'_r').matrixWorld),.5)
+  const hip=mid('thigh'),forward=mid('upper_arm').sub(hip).setY(0).normalize()
+  const split=hip.dot(forward)
+  const {depth,y}=points
+  lowestPoint(meshes,{depth,y,forward})
+  const limit=Math.tan(8*Math.PI/180)
+  let slope=0,delta=0,floor
+  for(let it=0;it<4;it++){
+    let lo=Infinity,hi=Infinity,a=0,b=0
+    slope+=delta
+    for(let i=0;i<y.length;i++){
+      const h=y[i]-slope*depth[i]
+      if(depth[i]<split){
+        if(h<lo){lo=h;a=depth[i]}
+      }else if(h<hi){hi=h;b=depth[i]}
+    }
+    floor=Math.min(lo,hi)/Math.hypot(1,slope)
+    if(b-a<.3||Math.abs(hi-lo)<1e-5)break
+    delta=Math.max(-limit,Math.min(limit,slope+(hi-lo)/(b-a)))-slope
+    if(Math.abs(delta)<1e-6)break
+  }
+  const side=new Vector3(forward.z,0,-forward.x)
+  const rotation=new Quaternion().setFromAxisAngle(side,Math.atan(slope))
+  const shift=hip.clone().sub(hip.applyQuaternion(rotation)).setY(.002-floor)
+  return {shift,rotation}
 }
 
 function bindModel(root){
@@ -76,9 +118,10 @@ function bindModel(root){
   const rest=Array.from(bones.values(),b=>[b,b.position.clone(),b.quaternion.clone()])
   const ankle=bones.get('foot_l').getWorldPosition(new Vector3())
   const shifts=new WeakMap()
-  let rotations=[],positions=[],anchor,offsets
+  let rotations=[],positions=[],anchor,offsets,points
   function set(track,pivot){
     root.position.set(0,0,0)
+    root.quaternion.identity()
     anchor=pivot
     if(anchor){
       if(!shifts.has(track))shifts.set(track,[])
@@ -99,12 +142,30 @@ function bindModel(root){
     if(anchor){
       if(!offsets[i]){
         root.position.set(0,0,0)
+        root.quaternion.identity()
         root.updateMatrixWorld(true)
-        const center=new Vector3().setFromMatrixPosition(bones.get(anchor+'_l').matrixWorld)
-          .lerp(new Vector3().setFromMatrixPosition(bones.get(anchor+'_r').matrixWorld),.5)
-        offsets[i]=center.negate().setY(.002-lowestPoint(meshes))
+        if(anchor==='solvedPushup'){
+          if(!points){
+            const n=meshes.reduce((total,m)=>total+m.geometry.attributes.position.count,0)
+            points={y:new Float32Array(n),depth:new Float32Array(n)}
+          }
+          offsets[i]=pushupSupport(meshes,bones,points)
+        }else{
+          const lift=.002-lowestPoint(meshes)
+          if(anchor==='solvedContact'||anchor==='solvedClearance'){
+            // Do not centre a solved trajectory or pull a lifted leg down.
+            offsets[i]=new Vector3(0,anchor==='solvedContact'?lift:Math.max(0,lift))
+          }else{
+            const center=new Vector3().setFromMatrixPosition(bones.get(anchor+'_l').matrixWorld)
+              .lerp(new Vector3().setFromMatrixPosition(bones.get(anchor+'_r').matrixWorld),.5)
+            offsets[i]=center.negate().setY(lift)
+          }
+        }
       }
-      root.position.copy(offsets[i])
+      if(anchor==='solvedPushup'){
+        root.position.copy(offsets[i].shift)
+        root.quaternion.copy(offsets[i].rotation)
+      }else root.position.copy(offsets[i])
     }
     root.updateMatrixWorld(true)
   }
@@ -145,7 +206,7 @@ export function createPhysiques(roots,initial='male'){
   if(roots.male===roots.female)throw Error('请分别载入两种体型。')
   const models={male:bindModel(roots.male),female:bindModel(roots.female)}
   const paired=new WeakMap(),transfer=squatTransfer(models.male,models.female)
-  let kind,frame=-1,anchor,overhead=false,bench=false
+  let kind,frame=-1,anchor,overhead=false,bench=false,posture
   function select(next){
     if(!Object.hasOwn(models,next))throw RangeError('未知体型')
     if(kind===next)return
@@ -157,8 +218,14 @@ export function createPhysiques(roots,initial='male'){
   function fromFrames(frames,angles=null,bar=false,ik=null,exercise=null){
     // retarget reads the immutable inverse bind matrices, never the last pose.
     const track=retarget(models.male.root,frames,angles,bar,ik)
+    const posture=v7Posture(frames)
+    const supported=posture==='standing'||posture==='supine'||
+      (posture==='seated'&&exercise!=='legCurl')
     paired.set(track,{female:retarget(models.female.root,frames,angles,bar,ik,'female'),
-      bench:isBenchGuide(frames),anchor:overheadMoves.has(exercise)?'thigh':floorAnchors.get(exercise),overhead:overheadMoves.has(exercise)})
+      posture,bench:isBenchGuide(frames)||posture==='supine',
+      anchor:posture==='pushup'?'solvedPushup':posture?(supported?'solvedContact':'solvedClearance'):
+        overheadMoves.has(exercise)?'thigh':floorAnchors.get(exercise),
+      overhead:overheadMoves.has(exercise)})
     return track
   }
   function set(track){
@@ -167,6 +234,7 @@ export function createPhysiques(roots,initial='male'){
     anchor=pairedTrack.anchor
     overhead=!!pairedTrack.overhead
     bench=!!pairedTrack.bench
+    posture=pairedTrack.posture
     models.male.set(track,anchor)
     models.female.set(pairedTrack.female,anchor)
     frame=-1
@@ -175,6 +243,7 @@ export function createPhysiques(roots,initial='male'){
     models[kind].pose(i)
     frame=i
   }
-  return {models,select,fromFrames,set,pose,get ground(){return !!anchor&&!overhead},get overhead(){return overhead},get bench(){return bench},
+  return {models,select,fromFrames,set,pose,get ground(){return posture?posture==='pushup':!!anchor&&!overhead},get overhead(){return overhead},get bench(){return bench},
+    get posture(){return posture},
     get current(){return models[kind]},get kind(){return kind}}
 }

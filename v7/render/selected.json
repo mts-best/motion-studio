@@ -1,0 +1,36 @@
+[
+  [
+    {
+      "id": "squat__d",
+      "k": 42,
+      "name": "杠铃深蹲"
+    },
+    {
+      "id": "pushup",
+      "k": 129,
+      "name": "俯卧撑"
+    },
+    {
+      "id": "legCurl__d",
+      "k": 48,
+      "name": "俯卧腿弯举"
+    }
+  ],
+  [
+    {
+      "id": "benchPress__d",
+      "k": 82,
+      "name": "哑铃卧推"
+    },
+    {
+      "id": "shoulderPress__nv",
+      "k": 42,
+      "name": "肩上推举"
+    },
+    {
+      "id": "latPulldown__d",
+      "k": 107,
+      "name": "高位下拉"
+    }
+  ]
+]

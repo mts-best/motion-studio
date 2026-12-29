@@ -9,6 +9,9 @@ const readModel=async (kind,url)=>(await new GLTFLoader().loadAsync(url)).scene
 // Only exercises with explicit framing use these dimensions. Fixed per
 // exercise, so the camera does not zoom in and out as the limbs move.
 export function framing(people,wide,aspect,compact){
+  if(people.posture==='prone')return {y:.61,z:0,eye:1.65,half:Math.max(.93,1.15/aspect)}
+  if(people.posture==='seated')return {y:.81,z:.13,eye:1.20,half:Math.max(1.02,1.13/aspect)}
+  if(people.posture==='standing')return {y:1.03,z:0,eye:1.37,half:Math.max(1.18,1.07/aspect)}
   if(people.bench)return {y:.60,z:0,eye:1.90,half:Math.max(.88,.98/aspect)}
   if(people.ground)return {y:.44,z:0,eye:2.15,half:Math.max(.84,1.13/aspect)}
   if(people.overhead)return {y:1.04,z:.035,eye:1.38,half:Math.max(1.21,1.22/aspect)}

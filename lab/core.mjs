@@ -1,6 +1,7 @@
 // Read historical inputs from Git, never from the local media directory.
 // Version IDs are append-only. Output numbers are derived, not registry inputs.
 import {recognitionMetrics} from './recognition/metrics.mjs'
+import {opensimReplayMetrics} from './v7.mjs'
 import {study,isStudy} from './studies.mjs'
 import {errorKinds,readErrors,errorStats} from './errors.mjs'
 import assert from 'node:assert/strict'
@@ -21,6 +22,14 @@ function exact(x,keys){
   assert.deepEqual(Object.keys(x).sort(),keys.split(' ').sort(),'Unexpected registry fields')
 }
 function safePath(file){
+  if(typeof file==='string'&&/^(?:v7\/|src\/v7|test\/v7)/.test(file)){
+    const allowed=/^v7\/(?:(?:model|fit|targets|solve|check|arm_ablation)\.py|(?:audit|baseline)\.mjs|metrics\.json)$/.test(file)||
+      /^v7\/viewer\/(?:index\.html|style\.css|build\.mjs|(?:pair|stage|viewer)\.js)$/.test(file)||
+      /^v7\/render\/(?:(?:pairs|compare|movie|raster)\.mjs|selected\.json)$/.test(file)||
+      file==='src/v7-rig.js'||/^test\/v7-(?:viewer|audit|rig)\.mjs$/.test(file)
+    assert(allowed,'Expected a public V7 replay file')
+    return
+  }
   if(typeof file==='string'&&/^equipment\/(?:recognize\.py|extract\.py|requirements\.txt|run\.mjs|score\.mjs|setup-web\.mjs)$/.test(file))return
   if(file==='test/automatic-contact.mjs')return
   if(typeof file==='string'&&/^lab\/recognition\/(?:prompts\.json|visual\.py|results\.json|pose-pair\.mjs|evaluate\.mjs)$/.test(file))return
@@ -181,6 +190,15 @@ export function evaluate(registry,newId=null){
         // Results must refer to precisely the versioned source files at run time.
         for(const scope of [set.item,alg])for(const file of scope.files){
           assert.equal(oid(sha,file),oid(scope.sha,file),'Run source mismatch '+file)
+        }
+        if(item.column==='opensimReplay'){
+          assert.equal(item.data,'real61-v1')
+          assert.equal(item.file,'v7/metrics.json')
+          const report=JSON.parse(read(sha,item.file))
+          item.metrics=opensimReplayMetrics(report,set.rows)
+          lock(item,{protocol,data:set.item.digest,algorithm:alg.digest,kind:item.column,report})
+          results.set(id,report.clips)
+          continue
         }
         if(item.column==='recognition'){
           assert.equal(item.file,'lab/recognition/results.json')

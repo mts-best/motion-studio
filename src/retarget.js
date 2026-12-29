@@ -4,6 +4,7 @@ import * as T from 'three';
 import {armQuality} from './arm-quality.js';
 import {isProneGuide} from './prone-guide.js';
 import {isBenchGuide} from './bench-guide.js';
+import {v7Posture,v7BackBar} from './v7-rig.js';
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), Q=()=>new T.Quaternion();
 const X=V(1,0,0), Y=V(0,1,0), Z=V(0,0,1), DOWN=V(0,-1,0);
@@ -395,6 +396,10 @@ function backGrip(rig,trunk,d,suffix,sign,abs,rel,previous,i){
   const radius=fore.clone().multiply(axis(offset['hand'+suffix],roll))
   for(const [name,q] of Object.entries({upper_arm:upper,forearm:fore,radius,hand:palm}))
     abs(name,trunk.clone().multiply(q))
+  gripDigits(offset,suffix,sign,palm,palmAxis,palmNormal,rel)
+}
+
+function gripDigits(offset,suffix,sign,palm,palmAxis,palmNormal,rel){
   // Shorter ulnar digits curl less aggressively. Oppose the thumb below the
   // shaft so its proximal segment does not cross through the cylinder.
   const curl={index:[67,42,30],middle:[63,49,26],ring:[48,55,23],little:[26,53,21]}
@@ -410,6 +415,46 @@ function backGrip(rig,trunk,d,suffix,sign,abs,rel,previous,i){
   rel('thumb_03',tip.clone().invert().multiply(end))
 }
 
+// A solved hand near a back bar may turn towards it. The palm and digits are
+// illustrative. Never move the wrist, prescribe grip width or run arm IK.
+function solvedHand(rig,shaft,trunk,suffix,sign,arm,fore,radius,abs,rel){
+  const {rest,offset}=rig,inv=trunk.clone().invert()
+  const lower=apply(fore,offset['radius'+suffix]).add(apply(radius,offset['hand'+suffix]))
+  const reach=apply(arm,offset['forearm'+suffix]).add(lower).applyQuaternion(inv)
+  const wrist=rest['upper_arm'+suffix].clone().add(reach)
+  const gap=rest.neck_01.clone().add(shaft).sub(wrist).setX(0)
+  if(sign*wrist.x<.2||gap.y<.02||gap.length()>.12)return
+  // Approximate contact is 74 mm along the palm and 34 mm into its pad.
+  const projected=clamp(Math.sqrt(Math.max(0,gap.lengthSq()-.034**2)),.058,.074)
+  const target=apply(axis(X,-Math.atan2(.034,projected)*180/Math.PI),unit(gap))
+  target.multiplyScalar(projected/.074).setX(sign*Math.sqrt(1-(projected/.074)**2))
+  const f=lower.applyQuaternion(inv).normalize()
+  const palmAxis=apply(constrainTurn(swing(f,target),70),f)
+  const palmNormal=unit(V().crossVectors(X,palmAxis))
+  const palm=align(inv.multiply(radius),offset['middle_01'+suffix],palmAxis)
+  const knuckles=diff(rest['index_01'+suffix],rest['little_01'+suffix])
+  palm.premultiply(axis(palmAxis,shortestAngle(apply(palm,knuckles),V(-sign,0,0),palmAxis)))
+  abs('hand',trunk.clone().multiply(palm))
+  gripDigits(offset,suffix,sign,palm,palmAxis,palmNormal,rel)
+}
+
+// OpenSim has already solved the joint centres. Never resample, despike or
+// cap their angular velocity. Unknown frames stay empty and are hidden by
+// the caller. Directions remain independent of the chosen avatar's lengths.
+function solvedDirections(frame,posture){
+  if(!frame.ok)return null
+  const points=frame.xyz.map(p=>p&&V(...p))
+  const point=i=>typeof i==='number'?points[i]:mid(points[i[0]],points[i[1]])
+  const d=(a,b)=>{
+    const v=diff(point(b),point(a))
+    return v&&v.lengthSq()>1e-8?v.normalize():null
+  }
+  d.solved=posture
+  d.point=point
+  d.dt=Infinity // no history-dependent twist limits for independently solved frames
+  return d
+}
+
 function pose(rig,d,previous){
   const {rest,offset,parent,ease,keep,names}=rig;
   const target={},local={},world={},pos={};
@@ -419,7 +464,7 @@ function pose(rig,d,previous){
   // and roll come from the two measured transverse axes.
   let trunk=basis(across,up);
   // A supported supine trunk has no standing lumbar prior.
-  const pelvis=d.bench?trunk:basis(hipAcross,unit(up.clone().lerp(Y,.22)));
+  const pelvis=d.solved?basis(hipAcross,up):d.bench?trunk:basis(hipAcross,unit(up.clone().lerp(Y,.22)));
   const useIK=Number.isFinite(d.support?.lean)
   if(useIK){
     squatSpine(rig,d.support,target)
@@ -449,7 +494,7 @@ function pose(rig,d,previous){
     }else{
     const u=d(11+i,13+i), f=d(13+i,15+i);
     // Keep the IK torso's shoulder midpoint fixed when hiding the bar.
-    if(!useIK){
+    if(!useIK&&!d.solved){
       const armDown=apply(trunk,DOWN);
       const elevation=u?angle(armDown,u):0;
       const lift=clamp((elevation-14)/90,0,1.35);
@@ -486,10 +531,25 @@ function pose(rig,d,previous){
       previous['radius'+s]=pronation;
     }
     const radius=axis(long,-sign*pronation).multiply(fore);
+    if(d.solved&&f){
+      // The radius twists about an offset pivot. Re-align the complete
+      // elbow-to-hand vector as one segment after that twist, not before it.
+      const tip=apply(fore,offset['radius'+suffix]).add(apply(radius,offset['hand'+suffix]))
+      const correction=swing(tip,f)
+      fore.premultiply(correction)
+      radius.premultiply(correction)
+    }
     abs('radius',radius);
     const finger=d(15+i,[17+i,19+i]);
     const wrist=align(radius,offset['middle_01'+suffix],finger);
-    const bend=constrainTurn(radius.clone().invert().multiply(wrist),28);
+    let bend=constrainTurn(radius.clone().invert().multiply(wrist),28);
+    if(d.solved==='pushup'){
+      // The loaded palm is horizontal. Its fingers point along the torso
+      // toward the head, with the thumb on the medial edge of the hand.
+      const handBasis=basis(handRef.clone().multiplyScalar(sign),offset['middle_01'+suffix].clone().negate())
+      const palm=basis(across.clone().setY(0).negate(),up.clone().setY(0).negate())
+      bend=radius.clone().invert().multiply(palm).multiply(handBasis.invert())
+    }
     const lastBend=previous['wrist'+s];
     if(lastBend){
       const step=lastBend.angleTo(bend)*180/Math.PI;
@@ -498,8 +558,10 @@ function pose(rig,d,previous){
     previous['wrist'+s]=bend;
     abs('hand',radius.clone().multiply(bend));
     for(const finger of ['little','ring','middle','index']){
-      for(let j=1;j<=3;j++)rel(finger+'_0'+j,axis(V(-1,0,-sign*.16),(d.bench?[0,52,66,36]:[0,12,22,12])[j]));
+      const curl=d.solved==='pushup'?[0,0,0,0]:d.bench||d.solved?[0,52,66,36]:[0,12,22,12]
+      for(let j=1;j<=3;j++)rel(finger+'_0'+j,axis(V(-1,0,-sign*.16),curl[j]));
     }
+    if(d.grip)solvedHand(rig,d.grip,trunk,suffix,sign,arm,fore,radius,abs,rel)
     }
     if(useIK){
       supportedLeg(rig,d.support,suffix,sign,abs)
@@ -525,6 +587,17 @@ function pose(rig,d,previous){
     if(d.prone){abs('foot',shin);continue}
     // Stay near the ground plane with the native GLB toe-out removed.
     const heelToe=d(29+i,31+i);
+    if(d.solved){
+      // Resolve the actual foot yaw and pitch from the solved heel-toe
+      // direction, with the bind model's native toe-out removed.
+      const native=offset['toes'+suffix]
+      const neutral=axis(Y,-Math.atan2(native.x,native.z)*180/Math.PI)
+      const right=heelToe&&V().crossVectors(Y,heelToe)
+      const side=right?.lengthSq()>.01?right:hipAcross
+      const foot=heelToe?basis(side,V().crossVectors(heelToe,side)).multiply(neutral):shin
+      abs('foot',foot)
+      continue
+    }
     const forward=d.bench?Z:apply(pelvis,Z).setY(0).normalize();
     const heading=heelToe?unit(heelToe.clone().setY(0),forward):forward;
     const yaw=Math.atan2(forward.x,forward.z)*180/Math.PI;
@@ -557,6 +630,18 @@ function pose(rig,d,previous){
     for(const v of rig.sole[s])floor=Math.min(floor,pos[k].y+n.dot(v));
   }
   const root=V(-ankle.x,.002-floor,-ankle.z-.055);
+  if(d.solved){
+    const hip=mid(pos.thigh_l,pos.thigh_r)
+    const targetHip=d.point([23,24])
+    root.copy(targetHip).sub(hip)
+    if(d.solved==='standing'){
+      const delta=diff(d.point([27,28]),ankle)
+      root.set(delta.x,.002-floor,delta.z)
+    }else if(d.solved==='supine'){
+      root.y=.002-floor
+    }
+    return {local,root}
+  }
   if(d.bench||d.prone){
     const hip=mid(pos.thigh_l,pos.thigh_r);
     // Fix the pelvis to the bench. Never center the body on a missing ankle.
@@ -568,19 +653,27 @@ function pose(rig,d,previous){
 
 export function retarget(root,frames,squatAngles=null,bar=false,ik=null,kind='male'){
   if(!Array.isArray(frames)||!frames.length)throw Error('没有可用于动作重建的帧');
-  const rig=readBind(root),raw=prepare(frames),bench=isBenchGuide(frames);
-  const hasIK=squatAngles!=='standing'&&validIK(ik,frames.length)
-  const angles=hasIK?ik.knee:squatAngles
+  const rig=readBind(root),solved=v7Posture(frames),bench=isBenchGuide(frames)
+  const raw=solved?frames.map(f=>solvedDirections(f,solved)):prepare(frames)
+  const hasIK=!solved&&squatAngles!=='standing'&&validIK(ik,frames.length)
+  const angles=solved?null:hasIK?ik.knee:squatAngles
   const gripQuality=!hasIK&&(angles==='standing'||bar&&angles)?armQuality(frames):null
   const dirs=(angles&&supportedPose(frames,raw,angles,gripQuality))||raw;
   if(hasIK&&dirs!==raw)applyIK(dirs,ik,rig)
   const rot=Object.fromEntries(rig.names.map(k=>[k,[]])),pos={root:[]};
   const previous={},prone=isProneGuide(frames);
   const shaft=bar?barOffset(hasIK,frames.length,kind):null
+  const grip=v7BackBar(frames)?barOffset(false,frames.length,kind):null
   for(const d of dirs){
+    if(!d){
+      pos.root.push([0,0,0])
+      for(const k of rig.names)rot[k].push([0,0,0,1])
+      continue
+    }
     d.bench=bench;d.prone=prone;
     d.bar=d.support?shaft:null
-    const frame=pose(rig,d,previous);pos.root.push(frame.root.toArray());
+    d.grip=grip
+    const frame=pose(rig,d,solved?{}:previous);pos.root.push(frame.root.toArray());
     for(const k of rig.names){
       const arr=rot[k],q=frame.local[k].normalize().toArray(),last=arr[arr.length-1];
       if(last&&q.reduce((v,x,i)=>v+x*last[i],0)<0)for(let j=0;j<4;j++)q[j]*=-1;

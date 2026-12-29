@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>动作复核 · Motion Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg viewBox="0 0 34 34" width="34" height="34" fill="none" aria-hidden="true"><path d="M3 22 11 9l7 12 5-8 8 12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="6" r="2.5" fill="currentColor"/></svg>Motion Studio <span>动作复核</span></div>
+  <div class="select">
+    <button id="prevClip" aria-label="上一片段">‹</button>
+    <select id="clip" aria-label="选择样片"></select>
+    <button id="nextClip" aria-label="下一片段">›</button>
+  </div>
+</header>
+<section class="toolbar">
+  <div><div class="eyebrow" id="position">本地样片</div><h1 id="title">载入动作</h1></div>
+  <div class="tools">
+    <div class="group" id="sex" aria-label="联动体型"><button data-v="male" aria-pressed="true">男</button><button data-v="female" aria-pressed="false">女</button></div>
+    <div class="group" id="layer" aria-label="模型图层"><button data-v="roles" aria-pressed="true">肌群</button><button data-v="plain">原色</button><button data-v="bones">骨骼</button></div>
+    <div class="group" id="view" aria-label="联动视角"><button data-v="angle" aria-pressed="true">斜视</button><button data-v="front">正面</button><button data-v="side">侧面</button><button data-v="back">背面</button></div>
+  </div>
+</section>
+<p class="method">V7 由 V6 肢段方向和局部 RTMW 观测驱动，结合 OpenSim 模型先验离线估计。本页仅回放预先求解的样片，不接收新视频。</p>
+<div role="alert" id="error" hidden></div>
+<section class="screen" id="board" aria-busy="true">
+  <article class="source">
+    <div class="top"><b>原片</b><span id="source"></span></div>
+    <div class="film"><video id="video" muted playsinline preload="auto" aria-label="真人样片"></video><span id="seeking" hidden>定位原片…</span></div>
+    <div class="bottom"><span id="time">—</span><span id="stamp">—</span></div>
+  </article>
+  <article class="models">
+    <div class="top"><b><em>V6</em><span id="v6label">重建</span></b><span class="status" id="state6"></span></div>
+    <div class="top"><b><em>V7</em>OpenSim</b><span class="status" id="state7"></span></div>
+    <div class="world">
+      <canvas id="canvas" aria-label="联动模型，可拖动旋转，滚轮缩放"></canvas>
+      <div class="mask" id="mask6" hidden></div><div class="mask" id="mask7" hidden></div>
+    </div>
+    <div class="bottom"><span class="joint"></span><strong id="angles6">—</strong></div>
+    <div class="bottom"><span class="joint"></span><strong id="angles7">—</strong></div>
+  </article>
+  <div id="loading" role="status">正在读取本地轨迹与两套体型…</div>
+</section>
+<section class="transport">
+  <div class="controls">
+    <button id="before" title="上一采样帧（←）" aria-label="上一帧"><svg viewBox="0 0 18 18"><path d="M4 3h2v12H4zM15 3 7 9l8 6z"/></svg></button>
+    <button id="play" title="播放或暂停（空格）" aria-label="播放"><svg viewBox="0 0 18 18"><path id="playIcon" d="M4 2 16 9 4 16Z"/></svg></button>
+    <button id="after" title="下一采样帧（→）" aria-label="下一帧"><svg viewBox="0 0 18 18"><path d="M12 3h2v12h-2zM3 3l8 6-8 6z"/></svg></button>
+    <select id="speed" aria-label="播放倍速"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+  </div>
+  <div class="timeline">
+    <div id="rail6"></div><div id="rail7"></div><i id="cursor"></i>
+    <input type="range" id="seek" min="0" max="0" value="0" step="1" aria-label="跳转采样帧">
+  </div>
+  <form id="jump">
+    <label>k <input type="number" id="frame" min="0" step="1" value="0" aria-label="采样帧号，从 0 开始"></label><span id="total"></span>
+    <button>跳转</button>
+  </form>
+</section>
+<section class="details">
+  <div>
+    <h2>时序覆盖 <small>上轨 V6 · 下轨 V7</small></h2>
+    <div class="legend"><span>可回放</span><span class="weak">弱证据 / 推断</span><span class="off">暂停</span></div>
+    <button id="nextReview">下一处待复核 →</button>
+  </div>
+  <div>
+    <h2>可回放帧 <small>含弱证据 / 推断</small></h2>
+    <p class="counts"><b>V6</b><strong id="coverage6">—</strong><span id="weak6"></span></p>
+    <p class="counts"><b>V7</b><strong id="coverage7">—</strong><span id="weak7"></span></p>
+  </div>
+  <div>
+    <h2>OpenSim 坐标 <small>与 GLB 屈曲角可不同</small></h2>
+    <div class="measure"><select id="coordinate" aria-label="选择模型坐标"></select><strong id="value">—</strong></div>
+    <p id="model"></p>
+  </div>
+</section>
+<section id="lengths" hidden>
+  <div class="lengthHead"><h2>V7 肌肉肌腱路径长度 <small>相对本段有效帧中位数</small></h2><span>条形以中位数为零点，范围 ±10%。长度变化不代表肌肉激活或受力。</span></div>
+  <div id="paths"></div>
+</section>
+<footer>
+  <p class="legend" id="roles"><span class="prime">主力</span><span class="synergy">协同</span><span class="support">稳定</span>肌群颜色仅作教学示意，未测量肌电或肌力。</p>
+  <p>拖动任一模型旋转，滚轮缩放。空格播放或暂停，方向键逐帧。<a href="../motion-studio-v6/credits.txt">素材与授权</a></p>
+</footer>
+<details>
+  <summary>读数说明与样片信息</summary>
+  <p id="notes"></p><p id="why"></p>
+  <p>采样帧号 k 从 0 开始，每秒 15 帧。时间轴按原片解码时间最近的采样点同步。两路使用相同的片段和分母，覆盖仅表示可显示的时长比例，不能衡量识别准确率。</p>
+  <p>画面下的屈曲角按当前体型的三维关节中心计算，完全伸直为 0°。模型坐标来自求解输出，不随教学体型变化。平移以米计，其余坐标以度计。两类读数的轴向与零位可能不同。</p>
+  <p>体型切换仅更换教学网格。V6 按原有规则暂停不可靠的重建。V7 为模型推断，缺测帧隐藏对应模型。单目画面不能验证深度与接触力。仅供本地复核，请勿转发私有片段。</p>
+</details>
+</main>
+<script src="../motion-studio-v6/catalog.js"></script>
+<script src="./catalog.js"></script>
+<script src="./viewer.js"></script>
+</body></html>

@@ -1,6 +1,8 @@
 // Public registry regression tests. All mutations are made on in-memory copies.
 import assert from 'node:assert/strict'
-import {loadRegistry,evaluate,compare,protect} from '../lab/core.mjs'
+import {readFileSync} from 'node:fs'
+import {loadRegistry,evaluate,compare,protect,git} from '../lab/core.mjs'
+import {opensimReplayMetrics} from '../lab/v7.mjs'
 import {readErrors,errorStats} from '../lab/errors.mjs'
 import {renderTech,milestones} from '../lab/tech.mjs'
 import {renderHTML,renderMarkdown} from '../lab/render.mjs'
@@ -25,7 +27,8 @@ assert.equal(registry.schema,1)
 const evaluation = evaluate(registry)
 const {tree,results} = evaluation
 assert.equal(milestones(tree).length,4)
-assert.equal((renderTech(tree,true).match(/<a href=/g)||[]).length,21)
+const replay=tree.runs.findLast(r=>r.column==='opensimReplay')
+assert.equal((renderTech(tree,true).match(/<a href=/g)||[]).length,replay?22:21)
 assert(!/<script|href=|<foreignObject/.test(renderTech(tree)))
 assert(results instanceof Map)
 const study=id=>tree.runs.find(r=>r.id===id).metrics
@@ -39,6 +42,47 @@ assert.deepEqual(['actions-first','actions-revised'].map(id=>{
 assert(renderTech(tree).includes('36 → 51 / 55'))
 assert(renderMarkdown(tree).includes('受控扰动检出 16/17'))
 assert(renderHTML(tree).includes('87.78 → 11.86'))
+// Test the public report against the pinned real61 manifest even before
+// registration. No private cameras, trajectory files or GLBs are required.
+{
+  const source=tree.datasets.find(d=>d.id==='real61-v1')
+  const cohort=source.files.flatMap(path=>JSON.parse(git('show',source.sha+':'+path))).map(r=>({
+    ...r,role:r.expected===null?'review':r.expected===0?'negative':'positive'
+  }))
+  const report=JSON.parse(readFileSync(new URL('../v7/metrics.json',import.meta.url),'utf8'))
+  const m=opensimReplayMetrics(report,cohort)
+  assert.deepEqual([m.clips,m.exercises,m.coverage.total],[14,6,2564])
+  assert(m.steps<=m.coverage.common)
+  for(const edit of [
+    r=>r.clips.pop(),
+    r=>{r.clips[0]=r.clips[1]},
+    r=>{r.clips[0].role='review'},
+    r=>{r.sexes.female.review.coverage.common++},
+    r=>{r.sexes.male.all.paired.v7.jumps++},
+    r=>{r.sexes.female.actions.squat.pairedSteps++},
+    r=>{r.sexes.male.all.coverage.total*=2}
+  ]){
+    const copy=structuredClone(report)
+    edit(copy)
+    assert.throws(()=>opensimReplayMetrics(copy,cohort))
+  }
+  const without={...tree,runs:tree.runs.filter(r=>r.column!=='opensimReplay')}
+  const sample={id:'v7-example',column:m.kind,algorithm:'v7-demo',data:source.id,metrics:m,file:'v7/metrics.json'}
+  const plus={...without,runs:[...without.runs,sample]}
+  assert(!renderTech(without).includes('腕部跳变'))
+  assert(renderTech(plus).includes(m.coverage.common+' / 2564'))
+  assert(renderTech(plus).includes(m.wrist.male.join(' → ')+' 次'))
+  assert(renderTech(plus,true).includes('/v7/README.md'))
+  assert(renderHTML(plus).includes('/v7/README.md'))
+  assert(renderMarkdown(plus).includes('../v7/README.md'))
+  assert(!/<script|href=|<foreignObject/.test(renderTech(plus)))
+  if(replay){
+    assert.equal(replay.data,source.id)
+    assert.equal(replay.metrics.clips,14)
+    assert.equal(results.get(replay.id).length,14)
+    assert.throws(()=>compare(evaluation,base,replay.id))
+  }
+}
 assert.equal(compare(evaluation,'r61-mp33','r61-recorded').reps.regressed.length,0)
 const graphic=renderTech(tree)
 assert(graphic.includes('计次 11/20 → 6/20 · 直连 13/20'))

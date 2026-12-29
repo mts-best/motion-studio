@@ -1,0 +1,1130 @@
+{
+  "protocol": "paired-v6-v7-glb-v1",
+  "baseline": "b7a2617ef2c40201cb3a27c0b85f6b2a6ed0c50c",
+  "clips": [
+    {
+      "id": "squat__d",
+      "exercise": "squat",
+      "role": "positive",
+      "frames": 218
+    },
+    {
+      "id": "squat",
+      "exercise": "squat",
+      "role": "positive",
+      "frames": 331
+    },
+    {
+      "id": "pushup",
+      "exercise": "pushup",
+      "role": "positive",
+      "frames": 153
+    },
+    {
+      "id": "pushup__b",
+      "exercise": "pushup",
+      "role": "positive",
+      "frames": 80
+    },
+    {
+      "id": "benchPress__d",
+      "exercise": "benchPress",
+      "role": "positive",
+      "frames": 122
+    },
+    {
+      "id": "benchPress",
+      "exercise": "benchPress",
+      "role": "positive",
+      "frames": 365
+    },
+    {
+      "id": "shoulderPress__nv",
+      "exercise": "shoulderPress",
+      "role": "positive",
+      "frames": 88
+    },
+    {
+      "id": "shoulderPress",
+      "exercise": "shoulderPress",
+      "role": "positive",
+      "frames": 166
+    },
+    {
+      "id": "shoulderPress__d",
+      "exercise": "shoulderPress",
+      "role": "review",
+      "frames": 117
+    },
+    {
+      "id": "latPulldown__nv",
+      "exercise": "latPulldown",
+      "role": "positive",
+      "frames": 44
+    },
+    {
+      "id": "latPulldown",
+      "exercise": "latPulldown",
+      "role": "positive",
+      "frames": 288
+    },
+    {
+      "id": "latPulldown__d",
+      "exercise": "latPulldown",
+      "role": "review",
+      "frames": 128
+    },
+    {
+      "id": "legCurl__d",
+      "exercise": "legCurl",
+      "role": "positive",
+      "frames": 90
+    },
+    {
+      "id": "legCurl",
+      "exercise": "legCurl",
+      "role": "positive",
+      "frames": 374
+    }
+  ],
+  "notes": [
+    "开发片回放对照，含 12 段正例与 2 段复核片。男女体型回放同一批视频，不能合并为独立样本。",
+    "按相同原始时刻比较。common 为两版共同显示帧，neither 为两版共同隐藏帧，各版拒判数等于总帧数减该版显示数。weak 只统计显示中的弱证据帧。",
+    "动作汇总含复核片。腕跳指相邻共同显示帧中任一腕移动超过 400 毫米，漏帧不跨越。flips 仅检查肩髋方向与预期体位明显冲突。",
+    "手脚离地量取各侧网格最低点到渲染地面的高度，腿弯举不要求脚着地。杆轴仅指深蹲示意杆，腕心至轴线距离不能证明已握住杆。",
+    "spanDeg 是每片肘膝屈曲角第 95 百分位减第 5 百分位，再按片等权平均。reducedSides 表示至少 12 共同帧且旧版主关节跨度至少 20 度、新版低于其一半的侧数。",
+    "关节差异取双侧肩肘腕髋膝踝 12 点的平均距离，单位毫米。pelvisCentered 仅平移对齐髋中心。两版姿态有共同输入，差异不能作为真实三维误差或肌力证据。"
+  ],
+  "sexes": {
+    "male": {
+      "all": {
+        "clips": 14,
+        "coverage": {
+          "total": 2564,
+          "v6": 2339,
+          "v7": 2339,
+          "common": 2339,
+          "only6": 0,
+          "only7": 0,
+          "neither": 225,
+          "weak6": 900,
+          "weak7": 1087
+        },
+        "paired": {
+          "v6": {
+            "shown": 2339,
+            "steps": 2276,
+            "flips": 0,
+            "jumps": 4
+          },
+          "v7": {
+            "shown": 2339,
+            "steps": 2276,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "meanJointMm": {
+          "world": 216.452,
+          "pelvisCentered": 92.009
+        },
+        "reducedSides": 0
+      },
+      "positive": {
+        "clips": 12,
+        "coverage": {
+          "total": 2319,
+          "v6": 2154,
+          "v7": 2154,
+          "common": 2154,
+          "only6": 0,
+          "only7": 0,
+          "neither": 165,
+          "weak6": 816,
+          "weak7": 902
+        },
+        "paired": {
+          "v6": {
+            "shown": 2154,
+            "steps": 2121,
+            "flips": 0,
+            "jumps": 4
+          },
+          "v7": {
+            "shown": 2154,
+            "steps": 2121,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "meanJointMm": {
+          "world": 223.568,
+          "pelvisCentered": 89.08
+        },
+        "reducedSides": 0
+      },
+      "review": {
+        "clips": 2,
+        "coverage": {
+          "total": 245,
+          "v6": 185,
+          "v7": 185,
+          "common": 185,
+          "only6": 0,
+          "only7": 0,
+          "neither": 60,
+          "weak6": 84,
+          "weak7": 185
+        },
+        "paired": {
+          "v6": {
+            "shown": 185,
+            "steps": 155,
+            "flips": 0,
+            "jumps": 0
+          },
+          "v7": {
+            "shown": 185,
+            "steps": 155,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "meanJointMm": {
+          "world": 133.593,
+          "pelvisCentered": 126.115
+        },
+        "reducedSides": 0
+      },
+      "actions": {
+        "squat": {
+          "clips": 2,
+          "reviewClips": 0,
+          "coverage": {
+            "total": 549,
+            "v6": 548,
+            "v7": 548,
+            "common": 548,
+            "only6": 0,
+            "only7": 0,
+            "neither": 1,
+            "weak6": 0,
+            "weak7": 0
+          },
+          "pairedSteps": 545,
+          "meanJointMm": {
+            "world": 52.306,
+            "pelvisCentered": 50.17
+          },
+          "v6": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 545,
+              "mean": 22.226,
+              "max": 155.601
+            },
+            "footFloorMm": {
+              "n": 1096,
+              "mean": 2,
+              "max": 2
+            },
+            "handFloorMm": null,
+            "barCenterStepMm": {
+              "n": 545,
+              "mean": 22.838,
+              "max": 157.352
+            },
+            "wristToBarLineMm": {
+              "n": 1096,
+              "mean": 81.437,
+              "max": 81.437
+            },
+            "spanDeg": {
+              "elbowL": 0.704,
+              "elbowR": 0.704,
+              "kneeL": 90.499,
+              "kneeR": 90.499
+            }
+          },
+          "v7": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 545,
+              "mean": 18.487,
+              "max": 88.556
+            },
+            "footFloorMm": {
+              "n": 1096,
+              "mean": 2.011,
+              "max": 2.032
+            },
+            "handFloorMm": null,
+            "barCenterStepMm": {
+              "n": 545,
+              "mean": 18.977,
+              "max": 88.97
+            },
+            "wristToBarLineMm": {
+              "n": 1096,
+              "mean": 77.158,
+              "max": 78.679
+            },
+            "spanDeg": {
+              "elbowL": 0.135,
+              "elbowR": 0.063,
+              "kneeL": 88.632,
+              "kneeR": 88.632
+            }
+          }
+        },
+        "benchPress": {
+          "clips": 2,
+          "reviewClips": 0,
+          "coverage": {
+            "total": 487,
+            "v6": 372,
+            "v7": 372,
+            "common": 372,
+            "only6": 0,
+            "only7": 0,
+            "neither": 115,
+            "weak6": 372,
+            "weak7": 372
+          },
+          "pairedSteps": 365,
+          "meanJointMm": {
+            "world": 57.635,
+            "pelvisCentered": 39.856
+          },
+          "v6": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 365,
+              "mean": 16.605,
+              "max": 68.297
+            },
+            "footFloorMm": {
+              "n": 744,
+              "mean": 2,
+              "max": 2
+            },
+            "handFloorMm": null,
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 95.369,
+              "elbowR": 80.825,
+              "kneeL": 0,
+              "kneeR": 0
+            }
+          },
+          "v7": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 365,
+              "mean": 12.597,
+              "max": 58.081
+            },
+            "footFloorMm": {
+              "n": 744,
+              "mean": 2,
+              "max": 2.004
+            },
+            "handFloorMm": null,
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 93.853,
+              "elbowR": 82.124,
+              "kneeL": 0,
+              "kneeR": 0
+            }
+          }
+        },
+        "legCurl": {
+          "clips": 2,
+          "reviewClips": 0,
+          "coverage": {
+            "total": 464,
+            "v6": 458,
+            "v7": 458,
+            "common": 458,
+            "only6": 0,
+            "only7": 0,
+            "neither": 6,
+            "weak6": 84,
+            "weak7": 84
+          },
+          "pairedSteps": 455,
+          "meanJointMm": {
+            "world": 570.403,
+            "pelvisCentered": 92.433
+          },
+          "v6": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 455,
+              "mean": 36.779,
+              "max": 268.828
+            },
+            "footFloorMm": null,
+            "handFloorMm": null,
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 17.692,
+              "elbowR": 14.814,
+              "kneeL": 102.232,
+              "kneeR": 102.337
+            }
+          },
+          "v7": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 455,
+              "mean": 10.516,
+              "max": 107.764
+            },
+            "footFloorMm": null,
+            "handFloorMm": null,
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 14.8,
+              "elbowR": 12.963,
+              "kneeL": 100.331,
+              "kneeR": 100.456
+            }
+          }
+        },
+        "shoulderPress": {
+          "clips": 3,
+          "reviewClips": 1,
+          "coverage": {
+            "total": 371,
+            "v6": 330,
+            "v7": 330,
+            "common": 330,
+            "only6": 0,
+            "only7": 0,
+            "neither": 41,
+            "weak6": 46,
+            "weak7": 149
+          },
+          "pairedSteps": 300,
+          "meanJointMm": {
+            "world": 357.892,
+            "pelvisCentered": 224.145
+          },
+          "v6": {
+            "flips": 0,
+            "wristJumps": 3,
+            "wristStepMm": {
+              "n": 300,
+              "mean": 64.955,
+              "max": 526.691
+            },
+            "footFloorMm": {
+              "n": 660,
+              "mean": 76.346,
+              "max": 739.084
+            },
+            "handFloorMm": null,
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 79.928,
+              "elbowR": 43.985,
+              "kneeL": 25.851,
+              "kneeR": 11.542
+            }
+          },
+          "v7": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 300,
+              "mean": 38.942,
+              "max": 214.607
+            },
+            "footFloorMm": {
+              "n": 660,
+              "mean": 2.152,
+              "max": 4.602
+            },
+            "handFloorMm": null,
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 100.902,
+              "elbowR": 93.019,
+              "kneeL": 0,
+              "kneeR": 0
+            }
+          }
+        },
+        "latPulldown": {
+          "clips": 3,
+          "reviewClips": 1,
+          "coverage": {
+            "total": 460,
+            "v6": 398,
+            "v7": 398,
+            "common": 398,
+            "only6": 0,
+            "only7": 0,
+            "neither": 62,
+            "weak6": 398,
+            "weak7": 398
+          },
+          "pairedSteps": 380,
+          "meanJointMm": {
+            "world": 95.367,
+            "pelvisCentered": 95.124
+          },
+          "v6": {
+            "flips": 0,
+            "wristJumps": 1,
+            "wristStepMm": {
+              "n": 380,
+              "mean": 62.292,
+              "max": 407.289
+            },
+            "footFloorMm": {
+              "n": 796,
+              "mean": 11.342,
+              "max": 69.225
+            },
+            "handFloorMm": null,
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 85.269,
+              "elbowR": 61.454,
+              "kneeL": 0,
+              "kneeR": 0
+            }
+          },
+          "v7": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 380,
+              "mean": 25.284,
+              "max": 147.185
+            },
+            "footFloorMm": {
+              "n": 796,
+              "mean": 2.123,
+              "max": 4.145
+            },
+            "handFloorMm": null,
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 86.576,
+              "elbowR": 88.514,
+              "kneeL": 0,
+              "kneeR": 0
+            }
+          }
+        },
+        "pushup": {
+          "clips": 2,
+          "reviewClips": 0,
+          "coverage": {
+            "total": 233,
+            "v6": 233,
+            "v7": 233,
+            "common": 233,
+            "only6": 0,
+            "only7": 0,
+            "neither": 0,
+            "weak6": 0,
+            "weak7": 84
+          },
+          "pairedSteps": 231,
+          "meanJointMm": {
+            "world": 166.833,
+            "pelvisCentered": 80.381
+          },
+          "v6": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 231,
+              "mean": 23.51,
+              "max": 256.962
+            },
+            "footFloorMm": {
+              "n": 466,
+              "mean": 98.293,
+              "max": 258.916
+            },
+            "handFloorMm": {
+              "n": 466,
+              "mean": 143.197,
+              "max": 524.758
+            },
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 87.59,
+              "elbowR": 34.965,
+              "kneeL": 10.355,
+              "kneeR": 3.166
+            }
+          },
+          "v7": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 231,
+              "mean": 13.289,
+              "max": 67.006
+            },
+            "footFloorMm": {
+              "n": 466,
+              "mean": 3.247,
+              "max": 11.978
+            },
+            "handFloorMm": {
+              "n": 466,
+              "mean": 6.141,
+              "max": 24.994
+            },
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 84.156,
+              "elbowR": 77.311,
+              "kneeL": 0,
+              "kneeR": 0
+            }
+          }
+        }
+      }
+    },
+    "female": {
+      "all": {
+        "clips": 14,
+        "coverage": {
+          "total": 2564,
+          "v6": 2339,
+          "v7": 2339,
+          "common": 2339,
+          "only6": 0,
+          "only7": 0,
+          "neither": 225,
+          "weak6": 900,
+          "weak7": 1087
+        },
+        "paired": {
+          "v6": {
+            "shown": 2339,
+            "steps": 2276,
+            "flips": 0,
+            "jumps": 2
+          },
+          "v7": {
+            "shown": 2339,
+            "steps": 2276,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "meanJointMm": {
+          "world": 201.886,
+          "pelvisCentered": 83.844
+        },
+        "reducedSides": 0
+      },
+      "positive": {
+        "clips": 12,
+        "coverage": {
+          "total": 2319,
+          "v6": 2154,
+          "v7": 2154,
+          "common": 2154,
+          "only6": 0,
+          "only7": 0,
+          "neither": 165,
+          "weak6": 816,
+          "weak7": 902
+        },
+        "paired": {
+          "v6": {
+            "shown": 2154,
+            "steps": 2121,
+            "flips": 0,
+            "jumps": 2
+          },
+          "v7": {
+            "shown": 2154,
+            "steps": 2121,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "meanJointMm": {
+          "world": 208.771,
+          "pelvisCentered": 81.079
+        },
+        "reducedSides": 0
+      },
+      "review": {
+        "clips": 2,
+        "coverage": {
+          "total": 245,
+          "v6": 185,
+          "v7": 185,
+          "common": 185,
+          "only6": 0,
+          "only7": 0,
+          "neither": 60,
+          "weak6": 84,
+          "weak7": 185
+        },
+        "paired": {
+          "v6": {
+            "shown": 185,
+            "steps": 155,
+            "flips": 0,
+            "jumps": 0
+          },
+          "v7": {
+            "shown": 185,
+            "steps": 155,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "meanJointMm": {
+          "world": 121.72,
+          "pelvisCentered": 116.044
+        },
+        "reducedSides": 0
+      },
+      "actions": {
+        "squat": {
+          "clips": 2,
+          "reviewClips": 0,
+          "coverage": {
+            "total": 549,
+            "v6": 548,
+            "v7": 548,
+            "common": 548,
+            "only6": 0,
+            "only7": 0,
+            "neither": 1,
+            "weak6": 0,
+            "weak7": 0
+          },
+          "pairedSteps": 545,
+          "meanJointMm": {
+            "world": 43.34,
+            "pelvisCentered": 41.344
+          },
+          "v6": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 545,
+              "mean": 20.634,
+              "max": 144.484
+            },
+            "footFloorMm": {
+              "n": 1096,
+              "mean": 2,
+              "max": 2
+            },
+            "handFloorMm": null,
+            "barCenterStepMm": {
+              "n": 545,
+              "mean": 21.243,
+              "max": 146.228
+            },
+            "wristToBarLineMm": {
+              "n": 1096,
+              "mean": 81.437,
+              "max": 81.437
+            },
+            "spanDeg": {
+              "elbowL": 0.696,
+              "elbowR": 0.696,
+              "kneeL": 90.419,
+              "kneeR": 90.419
+            }
+          },
+          "v7": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 545,
+              "mean": 17.207,
+              "max": 82.546
+            },
+            "footFloorMm": {
+              "n": 1096,
+              "mean": 2.011,
+              "max": 2.032
+            },
+            "handFloorMm": null,
+            "barCenterStepMm": {
+              "n": 545,
+              "mean": 17.698,
+              "max": 82.838
+            },
+            "wristToBarLineMm": {
+              "n": 1096,
+              "mean": 74.903,
+              "max": 75.947
+            },
+            "spanDeg": {
+              "elbowL": 0.135,
+              "elbowR": 0.063,
+              "kneeL": 88.632,
+              "kneeR": 88.632
+            }
+          }
+        },
+        "benchPress": {
+          "clips": 2,
+          "reviewClips": 0,
+          "coverage": {
+            "total": 487,
+            "v6": 372,
+            "v7": 372,
+            "common": 372,
+            "only6": 0,
+            "only7": 0,
+            "neither": 115,
+            "weak6": 372,
+            "weak7": 372
+          },
+          "pairedSteps": 365,
+          "meanJointMm": {
+            "world": 54.091,
+            "pelvisCentered": 36.295
+          },
+          "v6": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 365,
+              "mean": 15.273,
+              "max": 62.814
+            },
+            "footFloorMm": {
+              "n": 744,
+              "mean": 2,
+              "max": 2
+            },
+            "handFloorMm": null,
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 95.418,
+              "elbowR": 80.882,
+              "kneeL": 0,
+              "kneeR": 0
+            }
+          },
+          "v7": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 365,
+              "mean": 11.581,
+              "max": 53.445
+            },
+            "footFloorMm": {
+              "n": 744,
+              "mean": 2,
+              "max": 2.004
+            },
+            "handFloorMm": null,
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 93.853,
+              "elbowR": 82.124,
+              "kneeL": 0,
+              "kneeR": 0
+            }
+          }
+        },
+        "legCurl": {
+          "clips": 2,
+          "reviewClips": 0,
+          "coverage": {
+            "total": 464,
+            "v6": 458,
+            "v7": 458,
+            "common": 458,
+            "only6": 0,
+            "only7": 0,
+            "neither": 6,
+            "weak6": 84,
+            "weak7": 84
+          },
+          "pairedSteps": 455,
+          "meanJointMm": {
+            "world": 539.132,
+            "pelvisCentered": 85.555
+          },
+          "v6": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 455,
+              "mean": 34.164,
+              "max": 251.516
+            },
+            "footFloorMm": null,
+            "handFloorMm": null,
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 17.777,
+              "elbowR": 14.944,
+              "kneeL": 102.232,
+              "kneeR": 102.337
+            }
+          },
+          "v7": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 455,
+              "mean": 9.384,
+              "max": 98.111
+            },
+            "footFloorMm": null,
+            "handFloorMm": null,
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 14.8,
+              "elbowR": 12.963,
+              "kneeL": 100.331,
+              "kneeR": 100.456
+            }
+          }
+        },
+        "shoulderPress": {
+          "clips": 3,
+          "reviewClips": 1,
+          "coverage": {
+            "total": 371,
+            "v6": 330,
+            "v7": 330,
+            "common": 330,
+            "only6": 0,
+            "only7": 0,
+            "neither": 41,
+            "weak6": 46,
+            "weak7": 149
+          },
+          "pairedSteps": 300,
+          "meanJointMm": {
+            "world": 332.552,
+            "pelvisCentered": 207.726
+          },
+          "v6": {
+            "flips": 0,
+            "wristJumps": 2,
+            "wristStepMm": {
+              "n": 300,
+              "mean": 59.363,
+              "max": 490.693
+            },
+            "footFloorMm": {
+              "n": 660,
+              "mean": 71.785,
+              "max": 690.65
+            },
+            "handFloorMm": null,
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 80.121,
+              "elbowR": 44.069,
+              "kneeL": 25.851,
+              "kneeR": 11.542
+            }
+          },
+          "v7": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 300,
+              "mean": 35.594,
+              "max": 197.87
+            },
+            "footFloorMm": {
+              "n": 660,
+              "mean": 2.152,
+              "max": 4.599
+            },
+            "handFloorMm": null,
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 100.902,
+              "elbowR": 93.019,
+              "kneeL": 0,
+              "kneeR": 0
+            }
+          }
+        },
+        "latPulldown": {
+          "clips": 3,
+          "reviewClips": 1,
+          "coverage": {
+            "total": 460,
+            "v6": 398,
+            "v7": 398,
+            "common": 398,
+            "only6": 0,
+            "only7": 0,
+            "neither": 62,
+            "weak6": 398,
+            "weak7": 398
+          },
+          "pairedSteps": 380,
+          "meanJointMm": {
+            "world": 87.578,
+            "pelvisCentered": 87.201
+          },
+          "v6": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 380,
+              "mean": 56.69,
+              "max": 371.97
+            },
+            "footFloorMm": {
+              "n": 796,
+              "mean": 11.333,
+              "max": 69.168
+            },
+            "handFloorMm": null,
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 85.539,
+              "elbowR": 61.601,
+              "kneeL": 0,
+              "kneeR": 0
+            }
+          },
+          "v7": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 380,
+              "mean": 23.113,
+              "max": 134.387
+            },
+            "footFloorMm": {
+              "n": 796,
+              "mean": 2.123,
+              "max": 4.143
+            },
+            "handFloorMm": null,
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 86.576,
+              "elbowR": 88.514,
+              "kneeL": 0,
+              "kneeR": 0
+            }
+          }
+        },
+        "pushup": {
+          "clips": 2,
+          "reviewClips": 0,
+          "coverage": {
+            "total": 233,
+            "v6": 233,
+            "v7": 233,
+            "common": 233,
+            "only6": 0,
+            "only7": 0,
+            "neither": 0,
+            "weak6": 0,
+            "weak7": 84
+          },
+          "pairedSteps": 231,
+          "meanJointMm": {
+            "world": 158.017,
+            "pelvisCentered": 75.164
+          },
+          "v6": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 231,
+              "mean": 21.481,
+              "max": 232.714
+            },
+            "footFloorMm": {
+              "n": 466,
+              "mean": 89.935,
+              "max": 242.978
+            },
+            "handFloorMm": {
+              "n": 466,
+              "mean": 135.339,
+              "max": 491.465
+            },
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 87.775,
+              "elbowR": 35.154,
+              "kneeL": 10.355,
+              "kneeR": 3.166
+            }
+          },
+          "v7": {
+            "flips": 0,
+            "wristJumps": 0,
+            "wristStepMm": {
+              "n": 231,
+              "mean": 11.888,
+              "max": 60.108
+            },
+            "footFloorMm": {
+              "n": 466,
+              "mean": 3.167,
+              "max": 11.347
+            },
+            "handFloorMm": {
+              "n": 466,
+              "mean": 5.398,
+              "max": 23.441
+            },
+            "barCenterStepMm": null,
+            "wristToBarLineMm": null,
+            "spanDeg": {
+              "elbowL": 84.156,
+              "elbowR": 77.311,
+              "kneeL": 0,
+              "kneeR": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@
 const repo='https://github.com/mts-best/motion-studio/'
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const link=x=>repo+(x.startsWith('#')?'issues/'+x.slice(1):'blob/main/'+x)
+const replay=tree=>tree.runs.findLast(r=>r.metrics?.kind==='opensimReplay')?.metrics
 export function milestones(tree){
   const has=id=>tree.algorithms.some(a=>a.id===id)
   const result=id=>tree.runs.find(r=>r.id===id)?.metrics
@@ -57,13 +58,15 @@ export function techLinks(tree){
       '['+title+']('+(ref.startsWith('#')?link(ref):'../'+ref)+')').join(' | ')+' |'),'',
     ...(tree.runs.some(r=>r.id==='actions-revised')?
       ['**[31 类动作自动识别](../lab/recognition/README.md)**　[逐片结果](../lab/recognition/results.json) · [33 点与 133 点辅助对照](../lab/recognition/pose-pair.json) · [独立复核 #19]('+link('#19')+')','']:[]),
+    ...(replay(tree)?['**[V6 → V7 · OpenSim 离线重建](../v7/README.md)**　[同片回放指标](../v7/metrics.json) · 逐帧核对显示状态与腕部跳变，未验证真实三维精度。','']:[]),
     '**本轮实验**　'+trials(tree).map(([title,note,ref])=>
       '['+title+']('+(ref.startsWith('#')?link(ref):'../'+ref)+') · '+note).join('　/　')]
 }
 export function renderTech(tree,live=false){
   const first=tree.runs.find(r=>r.id==='actions-first')?.metrics
   const latest=tree.runs.find(r=>r.id==='actions-revised')?.metrics
-  const w=1240,h=latest&&first?1130:1030
+  const v7=replay(tree)
+  const w=1240,h=(latest&&first?1130:1030)+(v7?142:0)
   const out=[`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="msTitle msDesc" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
 <title id="msTitle">Motion Studio 技术树</title>
 <desc id="msDesc">从真人视频出发，展示人体重建、肌肉分析、动作解析、真人复测四条开发路线，以及录像计次、动作纠错和虚拟机位实验。图例区分已实现、实验和待解决事项。</desc>
@@ -177,6 +180,31 @@ export function renderTech(tree,live=false){
       label(x,1002,name,15,'#BDCEE3')
       label(x,1031,value,20,i===3?'#FFCD92':'#66EDD7',700)
     })
+  })
+  if(v7)anchor('v7/README.md',()=>{
+    const y=h-200,c='#8FC2FF',mint='#64E5D0'
+    const {coverage:cov,wrist}=v7
+    label(38,y+48,'三维重建',20,'#F2F7FF',700)
+    label(38,y+77,'V6 → V7',16,c,700)
+    rect(192,y,1012,122,14,'#12283D',c,'stroke-opacity=".74"')
+    icon(217,y+34,1,c)
+    label(243,y+41,'OpenSim',22,'#F4F8FD',700)
+    label(243,y+68,'离线回放',16,'#C9DEEE')
+    label(243,y+98,v7.exercises+' 类动作 · '+v7.clips+' 段',15,c)
+    line('M408 '+(y+18)+'v86','#355169',1)
+    label(436,y+32,'共同显示帧',15,'#BDCEE3')
+    label(436,y+62,cov.common+' / '+cov.total,22,mint,700)
+    rect(436,y+74,236,5,2.5,'#435269','none')
+    rect(436,y+74,236*cov.common/cov.total,5,2.5,mint,'none')
+    label(436,y+103,'两版均暂停 '+cov.neither+' 帧',15,'#BDD4DF')
+    line('M705 '+(y+18)+'v86','#355169',1)
+    label(733,y+32,'腕部跳变 · 相邻共同帧位移超过 400 毫米',15,'#BDCEE3')
+    for(const [i,[name,values]] of [['男体型',wrist.male],['女体型',wrist.female]].entries()){
+      const x=733+220*i
+      label(x,y+68,name,17,'#D6E6F6')
+      label(x+70,y+69,values.join(' → ')+' 次',21,c,700)
+    }
+    label(733,y+103,v7.steps+' 对相邻帧 · 同片更换体型，样本不重复计入',15,'#BDD4DF')
   })
   line('M36 '+(h-59)+'H1204','#263E58',1.3)
   label(38,h-25,live?'点击节点查看代码、实验和开放问题':'路线表示功能演进  ·  评分仅针对已有参照的开发样本',16,'#A8C2DF')
