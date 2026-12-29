@@ -138,6 +138,23 @@ footer{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
 #tasks button:hover,#tasks button[aria-pressed=true]{border-color:#5ad7bf;background:#133337;color:var(--accent)}
 #tasks button[aria-pressed=true] b{color:var(--accent)}
 .taskNote{margin:11px 2px 7px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#c1d3e6;font-size:13px}
+.taskLinks,.gearNote{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap}
+#guideFilter{padding:5px 11px;font-size:13px;color:#b5d8ff;border-color:#344d68;background:#132335}
+#guideFilter:hover,#guideFilter[aria-pressed=true]{color:var(--accent);border-color:#458d83;background:#133337}
+.gearGuide{grid-column:1/-1;font-size:13px;color:#d6e4f4}
+.gearGuide summary{width:fit-content;font-size:13px;color:#abd3ff;line-height:1.9}
+.gearGuide summary small{margin-left:12px;font-size:12px;font-weight:400;color:var(--muted)}
+.gearGuide summary:hover,.gearGuide[open] summary{color:var(--accent)}
+.gearGuide dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 22px;margin:9px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:#0d1825}
+.gearGuide dt{color:var(--accent);font-size:12px;font-weight:600}
+.gearGuide dd{margin:4px 0 0;line-height:1.75}
+.gearNote{justify-content:space-between;color:var(--muted);font-size:12px;margin:9px 2px 0}
+@media(max-width:820px){
+  .gearGuide{margin-top:6px}
+  .gearGuide dl{grid-template-columns:1fr;gap:9px}
+  .gearGuide dl div{display:grid;grid-template-columns:5em 1fr;align-items:baseline}
+  .gearGuide dd{margin:0}
+}
 .poseInfo{padding:6px 2px;color:var(--muted);font-size:13px}
 .poseInfo summary{color:#aed1f0;font-size:13px;font-weight:500}
 .poseInfo p{margin:8px 0;max-width:900px}

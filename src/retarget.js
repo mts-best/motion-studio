@@ -1,6 +1,7 @@
 // Browser-only retargeting for Robin Neubauer's human-muscle-rig 1.2.0.
 // GLB space: +X anatomical left, +Y superior, +Z anterior, units in metres.
 import * as T from 'three';
+import {armQuality} from './arm-quality.js';
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), Q=()=>new T.Quaternion();
 const X=V(1,0,0), Y=V(0,1,0), Z=V(0,0,1), DOWN=V(0,-1,0);
@@ -182,7 +183,7 @@ function shortestAngle(a,b,n){
 
 // Optional display constraints for bilateral squats and standing upper-body exercises.
 // Preserve all raw observations and reported angles. No dynamics/forces here.
-function supportedPose(frames,dirs,angles){
+function supportedPose(frames,dirs,angles,gripQuality){
   const standing=angles==="standing"
   if(standing)angles=frames.map(()=>5)
   if(!angles?.some(Number.isFinite))return null
@@ -212,7 +213,23 @@ function supportedPose(frames,dirs,angles){
   })
   const shin=smooth(pitch,time)
   const segments=[[11,13],[13,15],[15,17],[15,19],[17,19]]
-  const armTracks=segments.map(([a,b])=>[0,1].map(j=>smooth(dirs.map((d,i)=>{
+  // Standing curls and raises may alternate. Keep each segment on its own
+  // side, neutral until first seen, then hold only its last reliable direction.
+  function standingTrack(a,b,j){
+    let last=null
+    return dirs.map((d,i)=>{
+      const f=frames[i],flags=gripQuality?.[i][j]
+      const ambiguous=a===11?flags?.elbowUnsafe:flags?.unsafe
+      const visible=!ambiguous&&[a+j,b+j].every(k=>{
+        const p=f?.p?.[k]
+        return (!p||p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)&&
+          Math.min(f?.w?.[k]?.visibility??0,p?.visibility??1)>=.45
+      })
+      if(visible)last=local(d(a+j,b+j))||last
+      return last
+    })
+  }
+  const armTracks=segments.map(([a,b])=>[0,1].map(j=>standing?standingTrack(a,b,j):smooth(dirs.map((d,i)=>{
     let w=weights(frames[i],[a,b])
     const both=w[0]+w[1]
     if(both<.028)return null
@@ -247,7 +264,8 @@ function supportedPose(frames,dirs,angles){
     }
     // Only a visible, same-side upper arm may guide the elbow pole. Do not
     // steer a loaded grip using a mirrored limb or a stale wrist depth.
-    get.elbows=[0,1].map(j=>confidence(frames[i],[11+j,13+j])>=.55?local(d(11+j,13+j)):null)
+    get.elbows=[0,1].map(j=>!gripQuality?.[i][j].elbowUnsafe&&confidence(frames[i],[11+j,13+j])>=.55
+      ?local(d(11+j,13+j)):null)
     get.dt=d.dt;get.support={bend,tibia}
     return get
   })
@@ -543,7 +561,8 @@ export function retarget(root,frames,squatAngles=null,bar=false,ik=null,kind='ma
   const rig=readBind(root),raw=prepare(frames);
   const hasIK=squatAngles!=='standing'&&validIK(ik,frames.length)
   const angles=hasIK?ik.knee:squatAngles
-  const dirs=(angles&&supportedPose(frames,raw,angles))||raw;
+  const gripQuality=!hasIK&&(angles==='standing'||bar&&angles)?armQuality(frames):null
+  const dirs=(angles&&supportedPose(frames,raw,angles,gripQuality))||raw;
   if(hasIK&&dirs!==raw)applyIK(dirs,ik,rig)
   const rot=Object.fromEntries(rig.names.map(k=>[k,[]])),pos={root:[]};
   const previous={};

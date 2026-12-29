@@ -28,7 +28,12 @@ for(const folder of ['data','clips'])mkdirSync(join(out,folder),{recursive:true}
 const local=(key,buf)=>write('data/'+key+'.js','window.localMotion['+JSON.stringify(key)+']="'+buf.toString('base64')+'";\n')
 // Reviewed equipment labels for these source recordings only. Never infer a bar
 // from the squat exercise template, the number of visible wrists or the clip title.
-const backSquats=new Set(['squat__d','squat'])
+const devices=new Map(Object.entries({
+  squat__d:'backBar',squat:'backBar',legExtension:'seatedExtension',legExtension__d:'seatedExtension',
+  legCurl:'seatedCurl',legCurl__d:'lyingCurl',benchPress:'barPress',benchPress__d:'barPress',
+  legPress__wg220:'legPress',legPress__wg222:'legPress',latPulldown__nv:'latBar',
+  cableRow:'cableRow',cableRow__d:'cableRow',pullup:'pullup',pullup__d:'pullup'
+}))
 const rows=summary.rows.map(row=>{
   const m=meta.get(row.id)
   const v=join(dirname(m.path),'../../input',row.id+'.mp4')
@@ -38,7 +43,7 @@ const rows=summary.rows.map(row=>{
   local(row.id,gzipSync('{"raw":'+raw+',"dense":'+dense+'}',{level:3}))
   copyFileSync(v,join(out,'clips',row.id+'.mp4'))
   const credit=m.author?m.author+' · '+m.license:m.source
-  return {...row,equipment:row.exercise==='squat'&&backSquats.has(row.id)?'backBar':null,offset:m.offset,stop:m.stop,note:m.note,url:m.url,source:m.source,credit}
+  return {...row,equipment:devices.get(row.id)??null,offset:m.offset,stop:m.stop,note:m.note,url:m.url,source:m.source,credit}
 })
 const first=rows.findIndex(r=>r.id==='raise')
 if(first>0)rows.unshift(...rows.splice(first,1))
@@ -61,9 +66,17 @@ const docs=['本地对照实验 · 样片经过截取、去声或画面裁切，
   '',read(join(root,'public/assets/three-LICENSE.txt'))]
 write('development.html',renderHTML(evaluate(loadRegistry()).tree))
 write('credits.txt',docs.join('\n')+'\n')
+copyFileSync(join(root,'public/observation.css'),join(out,'observation.css'))
 for(const file of ['index.html','style.css'])copyFileSync(join(here,file),join(out,file))
-if(rows.some(r=>r.id==='squat__d'&&r.equipment==='backBar')){
-  write('grip.html',read(join(here,'index.html')).replace('<body>','<body data-clip="squat__d" data-frame="57" data-dots="body">'))
+const bookmarks=[
+  ['grip','squat__d',57,'b'],['side','oneRow__b',74,'a'],['alternate','climber',27,'a'],
+  ['hidden-arm','curl',70,'a'],['single-leg','lyingLegRaise__negative',143,'a'],
+  ['seat','legExtension__d',25,'a']
+]
+for(const [file,id,frame,branch] of bookmarks){
+  if(!rows.some(r=>r.id===id&&r.frames>frame))continue
+  const body='<body data-clip="'+id+'" data-frame="'+frame+'" data-dots="body" data-branch="'+branch+'">'
+  write(file+'.html',read(join(here,'index.html')).replace('<body>',body))
 }
 buildSync({entryPoints:[join(here,'viewer.js')],bundle:true,minify:true,format:'iife',target:'es2022',legalComments:'eof',outfile:join(out,'viewer.js')})
 console.log('Offline viewer built:',rows.length,'clips',rows.reduce((n,r)=>n+r.frames,0),'samples')

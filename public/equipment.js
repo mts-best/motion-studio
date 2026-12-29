@@ -1,0 +1,80 @@
+// Exact exercise variants. The operator chooses the variant, not the pose detector.
+// Source links document the teaching cues, not the computer-vision thresholds.
+export const profiles=[
+  {
+    id:'backBar',exercise:'squat',catalogIds:['Barbell_Squat'],check:'backBar',
+    name:'杠铃背蹲',device:'杠铃',contacts:'双手握杠，杠贴上背，双脚支撑。',
+    motion:'屈髋屈膝下蹲，随后伸髋伸膝起立。',target:'股四头肌、臀大肌',
+    source:'https://www.acefitness.org/resources/everyone/exercise-library/11/back-squat/'
+  },
+  {
+    id:'seatedExtension',exercise:'legExtension',catalogIds:['Leg_Extensions'],check:'seatPivot',
+    name:'坐姿腿屈伸',device:'腿屈伸机',contacts:'坐稳靠背，膝对准转轴，小腿前侧抵住滚垫。',
+    motion:'从屈膝位伸膝抬起滚垫，再控制回落。',target:'股四头肌（大腿前侧）',
+    source:'https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/knee-extension/vid-20084686'
+  },
+  {
+    id:'seatedCurl',exercise:'legCurl',catalogIds:['Seated_Leg_Curl'],check:'seatPivot',
+    name:'坐姿腿弯举',device:'坐姿腿弯举机',contacts:'大腿在压垫下，膝对准转轴，小腿后侧接触滚垫。',
+    motion:'从接近伸膝位向座椅下方屈膝，再控制伸回。',target:'腘绳肌群（大腿后侧）',
+    source:'https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/seated-hamstring-curl/vid-20084685'
+  },
+  {
+    id:'lyingCurl',exercise:'legCurl',catalogIds:['Lying_Leg_Curls'],check:'guide',
+    name:'俯卧腿弯举',device:'俯卧腿弯举机',contacts:'躯干俯卧贴垫，小腿后侧靠近踝部接触滚垫。',
+    motion:'屈膝让脚跟靠近臀部，再控制伸回。',target:'腘绳肌群',
+    source:'https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/lying-hamstring-curl/vid-20084689'
+  },
+  {
+    id:'legPress',exercise:'legPress',catalogIds:['Leg_Press'],check:'guide',
+    name:'双腿腿举',device:'腿举机',contacts:'背部贴靠垫，臀部坐稳，双脚踩踏板。',
+    motion:'屈髋屈膝让踏板相对靠近，再伸髋伸膝蹬回。',target:'股四头肌、臀大肌',
+    source:'https://www.acefitness.org/resources/everyone/exercise-library/154/seated-leg-press/'
+  },
+  {
+    id:'latBar',exercise:'latPulldown',catalogIds:['Wide-Grip_Lat_Pulldown'],check:'guide',
+    name:'宽握胸前下拉',device:'高位滑轮',contacts:'大腿在压垫下，双手正握横杆。',
+    motion:'从上方伸臂位将肘向下带，横杆拉向上胸前，再控制抬回。',target:'背阔肌为主，肘屈肌协同',
+    source:'https://www.strengthlog.com/lat-pulldown-with-pronated-grip/'
+  },
+  {
+    id:'cableRow',exercise:'cableRow',catalogIds:['Seated_Cable_Rows'],check:'guide',
+    name:'坐姿绳索划船',device:'低位滑轮',contacts:'坐在长凳上，双脚踩稳支撑面，双手握把。',
+    motion:'手柄从前方拉向腹部，再伸臂回到前方。',target:'背阔肌、斜方肌和菱形肌，肘屈肌协同',
+    source:'https://www.strengthlog.com/cable-close-grip-seated-row/'
+  },
+  {
+    id:'barPress',exercise:'benchPress',catalogIds:['Barbell_Bench_Press_-_Medium_Grip'],check:'guide',
+    name:'平板杠铃卧推',device:'杠铃与平凳',contacts:'上背与臀部接触平凳，双手握同一根杠。',
+    motion:'屈肘下放至胸前，再向上推回。',target:'胸大肌为主，肱三头肌和三角肌前束协同',
+    source:'https://www.strengthlog.com/bench-press/'
+  },
+  {
+    id:'pullup',exercise:'pullup',catalogIds:['Pullups'],check:'guide',
+    name:'正握引体向上',device:'单杠',contacts:'双手握住固定横杆，身体在杠下悬垂。',
+    motion:'屈肘带动身体上拉，随后控制下降。',target:'背阔肌为主，肘屈肌协同',
+    source:'https://www.strengthlog.com/pull-up/'
+  },
+  {
+    id:'pushdownBar',exercise:'pushdown',catalogIds:['Triceps_Pushdown'],check:'guide',
+    name:'直杆绳索下压',device:'高位滑轮',contacts:'双手握杆，上臂靠近躯干。',
+    motion:'从屈肘位向下伸肘，随后控制回位。',target:'肱三头肌',
+    source:'https://www.acefitness.org/resources/everyone/exercise-library/185/triceps-pushdowns/'
+  },
+  {
+    id:'pushdownRope',exercise:'pushdown',catalogIds:['Triceps_Pushdown_-_Rope_Attachment'],check:'guide',
+    name:'绳头下压',device:'高位滑轮',contacts:'双手分别握住绳头，上臂靠近躯干。',
+    motion:'向下伸肘，再屈肘回位。两绳头间距可变。',target:'肱三头肌',
+    source:'https://www.acefitness.org/resources/everyone/exercise-library/3/triceps-pressdown/'
+  },
+  {
+    id:'cableCurl',exercise:'info',catalogIds:['Standing_Biceps_Cable_Curl'],check:'guide',
+    name:'站姿绳索弯举',device:'低位滑轮',contacts:'面向滑轮，双手握把，上臂靠近躯干。',
+    motion:'屈肘将握把向肩部提起，再沿原路径下放。',target:'肱二头肌为主，肱肌参与',
+    source:'https://www.puregym.com/exercises/arms-and-shoulders/bicep-curl/cable-bicep-curls/'
+  }
+]
+
+export function gearFor(exercise,id){
+  return profiles.find(p=>p.exercise!=='info'&&p.exercise===exercise&&p.id===id)??null
+}

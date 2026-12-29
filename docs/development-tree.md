@@ -10,7 +10,7 @@
 
 | 路线 | 起点 | 扩展 | 分支一 | 分支二 |
 | --- | --- | --- | --- | --- |
-| 人体重建 | [骨架重定向](../docs/retarget.md) | [骨长标定](../calibration/README.md) | [男女肌骨模型](../docs/physiques.md) | [背杠与支撑](../wholebody/viewer/README.md) |
+| 人体重建 | [骨架重定向](../docs/retarget.md) | [骨长标定](../calibration/README.md) | [男女肌骨模型](../docs/physiques.md) | [器材与分侧观察](../docs/equipment.md) |
 | 肌肉分析 | [OpenSim 逆解](../biomechanics/README.md) | [深蹲肌电预测](../activity/README.md) | [曲线同步](../docs/verification.md) | [弯举肌电](https://github.com/mts-best/motion-studio/issues/7) |
 | 动作解析 | [20 个动作模板](../docs/paired-video.md) | [31 个动作模板](../docs/movements.md) | [Repchek](../lab/repchek/README.md) | [MotionCoach](../lab/motioncoach/README.md) |
 | 真人复测 | [43 段实拍](../docs/real-video-validation.md) | [61 段实拍](../docs/dense-results.md) | [RTMW 133 点](../docs/dense-results.md) | [Sports2D](../lab/sports2d/README.md) |

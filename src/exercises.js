@@ -205,6 +205,22 @@ export function analyze(frames, name = 'free', fittedAngle = null) {
     return segment(obs,t,rules[name],fittedAngle)
 }
 
+// Independent, optional observation only. Do not combine counts across sides.
+export function sideSeries(frames,name,j,invalid=null){
+    const rule=rules[name], included=isIncludedAngle(name)
+    if(!rule?.ids||![0,1].includes(j))throw Error('Unsupported side observation')
+    const obs=frames.map((f,i)=>{
+        if(invalid?.[i])return empty
+        const ids=name==='lyingLegRaise'?[...rule.ids,27]:rule.ids
+        if(f?.p&&!ids.every(k=>{
+            const p=f.p[k+j]
+            return p&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1&&p.visibility>=.45
+        }))return empty
+        return side(f,rule.ids,j,included)||empty
+    })
+    return segment(obs,frames.map(f=>f?.t),rule)
+}
+
 function segment(obs,t,rule,fittedAngle=null,restAllowed=()=>true,targetAllowed=()=>true) {
     const {rest,target,phases}=rule
     const raw = obs.map(o => o.angle)

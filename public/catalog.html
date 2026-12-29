@@ -28,7 +28,10 @@
     <section class="analysisHub" aria-label="选择视频分析功能">
       <div id="tasks" role="group" aria-label="按视频能力筛选"></div>
       <div class="taskNote"><span id="taskHelp" aria-live="polite"></span>
-        <a href="./?demo=squat&amp;review=1">看深蹲复核 ↗</a>
+        <div class="taskLinks">
+          <button id="guideFilter" type="button" aria-pressed="false">器材说明</button>
+          <a href="./?demo=squat&amp;review=1">看深蹲复核 ↗</a>
+        </div>
       </div>
       <details class="poseInfo"><summary>导入使用 33 点　·　如何查看 133 点？</summary>
         <p>上传的单人视频在本机用 MediaPipe Full 33 点提取姿态。请手动选择模板。内置杠铃深蹲可在原片上切换 133 点标记，任意视频的 RTMW 133 点辅助分析需单独离线运行。两种方式都不能直接读出肌力。</p>
@@ -60,6 +63,7 @@
             <label>功能<select id="feature">
               <option value="">全部功能</option>
               <option value="analysis">可导入分析</option>
+              <option value="equipment">有器材说明</option>
               <option value="reps">动作计次</option>
               <option value="hold">保持计时</option>
               <option value="stretching">拉伸与动态活动</option>

@@ -112,8 +112,8 @@
 <path d="M0 -10L10 0 0 10 -10 0Z" fill="none" stroke="#50E2CD" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" />
 <circle cx="0" cy="0" r="3" fill="#50E2CD" stroke="none" stroke-width="2"/>
 </g>
-<text x="945" y="249" fill="#F4F8FD" font-size="21" font-weight="700" text-anchor="start" >背杠与支撑</text>
-<text x="945" y="276" fill="#BDCEE3" font-size="16" font-weight="500" text-anchor="start" >双手约束 · 其余接触待验</text>
+<text x="945" y="249" fill="#F4F8FD" font-size="21" font-weight="700" text-anchor="start" >器材与分侧观察</text>
+<text x="945" y="276" fill="#BDCEE3" font-size="16" font-weight="500" text-anchor="start" >背杠约束 · 膝点投影 · 左右侧</text>
 <rect x="271" y="334" width="232" height="116" rx="14" fill="#14253C" stroke="#7FB9FF" stroke-width="1.5" stroke-opacity=".62"/>
 <text x="289" y="361" fill="#7FB9FF" font-size="15" font-weight="700" text-anchor="start" >02    肌肉分析</text>
 <g transform="translate(478 356)">

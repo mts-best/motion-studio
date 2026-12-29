@@ -1,5 +1,8 @@
 // Chinese search terms supplement the original names. Only exact upstream IDs
 // in movement-support.json enable analysis, replay or estimated EMG links.
+import {profiles} from './equipment.js'
+
+const guides=new Map(profiles.flatMap(profile=>profile.catalogIds.map(id=>[id,profile])))
 const groups = {
   abdominals:'腹肌', abductors:'髋外展肌群', adductors:'髋内收肌群', biceps:'肱二头肌',
   calves:'小腿肌群', chest:'胸肌', forearms:'前臂肌群', glutes:'臀肌', hamstrings:'腘绳肌',
@@ -93,13 +96,15 @@ export function indexCatalog(exercises, templates) {
   }
   const indexed=exercises.map(entry=>{
     const support=supported.get(entry.id)
+    const guide=guides.get(entry.id)
     const {name, category, equipment:gear, level, primaryMuscles, secondaryMuscles}=entry
     const allMuscles=[...new Set([...primaryMuscles,...secondaryMuscles])]
-    const chinese=cnNames[entry.id] || (support?.catalogIds.length===1?support.name:'')
+    const chinese=cnNames[entry.id] || guide?.name || (support?.catalogIds.length===1?support.name:'')
     const original=clean(name)
     const tags=keywords.filter(([pattern])=>pattern.test(original)).map(([,words])=>words)
     const words=[entry.id,name,chinese,category,categories[category],gear,equipment[gear],level,levels[level],
       ...tags,...allMuscles,...allMuscles.map(m=>groups[m]),...[gear,...allMuscles].map(k=>synonyms[k])]
+    if(guide)words.push(guide.device,guide.name)
     if(support){
       words.push(support.name,modeLabel(support),categories[support.category]||'')
       if(support.emg)words.push('肌电 EMG sEMG')
@@ -129,7 +134,10 @@ const tasks=[
   ['dynamic','动态拉伸','仅支持扶物单腿前后摆动，按同侧完整往返计次。'],
   ['paired','双片对比','使用同一动作和相近机位，选取两段录像逐次对照。']
 ]
-export function accepts(support,feature) {
+export function accepts(support,feature,catalogId) {
+  // Guides belong to individual variants. A template can also have unlisted variants.
+  if(feature==='equipment')return catalogId ? guides.has(catalogId) :
+    Boolean(support?.catalogIds?.some(id=>guides.has(id)))
   if(feature==='static'||feature==='dynamic')return support?.category==='stretching'&&support.mode===(feature==='static'?'hold':'reps')
   if(feature==='recorded')return support?.mode==='reps'&&!['jumpingJack','lyingLegRaise','legSwing'].includes(support.id)
   if(feature==='form')return reviews.has(support?.id)
@@ -148,7 +156,7 @@ export function selectRows(index,{search='',muscle,category,equipment,feature}) 
     if (muscle&&!allMuscles.includes(muscle))return false
     if (category&&entry.category!==category)return false
     if (equipment&&entry.equipment!==equipment)return false
-    if (!accepts(support,feature))return false
+    if (!accepts(support,feature,entry.id))return false
     return terms.every(term=>text.includes(term)||compact.includes(term))
   })
 }
@@ -183,11 +191,17 @@ function link(title,href,cls) {
   a.href=href
   return a
 }
-function buttons(template,aside=false) {
+export function importURL(template,catalogId) {
+  if(!template||(catalogId&&!template.catalogIds.includes(catalogId)))return null
+  const guide=guides.get(catalogId)
+  const id=guide&&catalogId==='Barbell_Squat'?'backSquat':template.id
+  return './?import='+encodeURIComponent(id)+(guide?'&gear='+encodeURIComponent(guide.id):'')
+}
+function buttons(template,aside=false,catalogId) {
   const id=encodeURIComponent(template.id)
-  const action=link(aside?template.name:'导入分析','./?import='+id,aside?'jump':'go')
+  const action=link(aside?template.name:'导入分析',importURL(template,catalogId),aside?'jump':'go')
   action.title=template.hint
-  action.setAttribute('aria-label','导入视频分析'+template.name)
+  action.setAttribute('aria-label','导入视频分析'+(guides.get(catalogId)?.name||template.name))
   const type=el('small',modeLabel(template),template.demo?'type':'type test')
   if(aside){
     const arrow=el('span','↗')
@@ -202,6 +216,24 @@ function buttons(template,aside=false) {
   if(extras.childElementCount)parts.push(extras)
   return parts
 }
+function equipmentGuide(profile) {
+  const details=el('details','','gearGuide')
+  const summary=el('summary')
+  summary.append(el('span','器材说明'),el('small',profile.device))
+  const list=el('dl')
+  for(const [title,value] of [['对齐点',profile.contacts],['器材运动',profile.motion],['教学肌群',profile.target]]){
+    const item=el('div')
+    item.append(el('dt',title),el('dd',value))
+    list.append(item)
+  }
+  const note=el('div','','gearNote')
+  const source=link('参考资料 ↗',profile.source)
+  source.target='_blank'
+  source.rel='noopener noreferrer'
+  note.append(el('span','请对照画面手动核对。系统不自动识别器材，也不测量受力。'),source)
+  details.append(summary,list,note)
+  return details
+}
 function renderRow(row) {
   const {entry,support,chinese}=row
   const li=el('li','','row'),title=el('div')
@@ -213,9 +245,11 @@ function renderRow(row) {
   main.append(el('span','主要'),muscleNames(entry.primaryMuscles))
   other.append(el('span','辅助'),muscleNames(entry.secondaryMuscles))
   const actions=el('div','','actions')
-  if(support)actions.append(...buttons(support))
+  if(support)actions.append(...buttons(support,false,entry.id))
   else actions.append(el('span','仅资料','ref'))
   li.append(title,main,other,actions)
+  const guide=guides.get(entry.id)
+  if(guide)li.append(equipmentGuide(guide))
   return li
 }
 
@@ -244,17 +278,22 @@ function mount(catalog,templates) {
     $('quick-gear').append(button)
     return {gear,button}
   })
+  const toggleFeature=id=>{
+    $('feature').value=$('feature').value===id?'':id
+    apply()
+  }
   const picks=tasks.map(([id,title,help])=>{
     const b=el('button')
     b.type='button'
     b.append(el('span',title),el('b',String(templates.filter(t=>accepts(t,id)).length)))
-    b.onclick=()=>{
-      $('feature').value=$('feature').value===id?'':id
-      apply()
-    }
+    b.onclick=()=>toggleFeature(id)
     $('tasks').append(b)
     return {id,b,help}
   })
+  const guideFilter=$('guideFilter')
+  guideFilter.append(' · '+index.filter(row=>guides.has(row.entry.id)).length+' 条')
+  guideFilter.onclick=()=>toggleFeature('equipment')
+  picks.push({id:'equipment',b:guideFilter,help:'展开器材说明，核对对齐点、运动方向和教学肌群。仅资料条目无法导入分析。'})
   const url=new URL(location.href)
   const feature=url.searchParams.get('feature')
   if(feature&&Array.from($('feature').options).some(o=>o.value===feature))$('feature').value=feature

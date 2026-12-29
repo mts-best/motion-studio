@@ -2,6 +2,7 @@ import {createClipReview} from './clip-review.js'
 import {createReview} from './review.js'
 let review
 import {support} from './movements.js'
+import {observe,visibleCells,inspectionPanel,gearOptions} from './observation.js'
 import {drawDetails} from './detail.js'
 import {loadCase,validForce,visibleRegions} from './study.js'
 import {comparison} from './comparison.js'
@@ -20,6 +21,7 @@ function elt(tag,label,cls){
   if(cls)n.className=cls
   return n
 }
+const inspect=inspectionPanel($('inspection'),()=>paint())
 let toastTimer
 function toast(msg){
   clearTimeout(toastTimer);put('toast',msg);$('toast').hidden=false
@@ -96,7 +98,10 @@ function paint(){
   }
   // Atlas cells are [right, left] pairs. A highlight marks a visible
   // observation window only. No force or tissue strain is inferred.
-  if(d.ex.category==='stretching'&&frame>=0){
+  if(d.observation?.sides&&frame>=0&&!force&&!showActivity){
+    const groups=rows.map(row=>({...row,cells:visibleCells(d.observation,frame,row)}))
+    body.color(groups,groups[solo]?.cells.length?solo:-1,bones)
+  }else if(d.ex.category==='stretching'&&frame>=0){
     const side=d.stats.holdSide?.[frame]||d.stats.swingSide?.[frame]
     const full=d.exercise==='childPose'||side==='双侧'
     const groups=rows.map(row=>({...row,cells:!side?[]:full?row.cells:
@@ -119,7 +124,7 @@ function describe(){
            :'颜色表示等效肌腱拉力，按上方刻度分段映射。左右镜像显示，数值不相加。'
   }else if(solo>=0)msg=rows[solo].note+' 再点一次返回全部肌肉。'
   else if(!rows.length)msg='自由动作不预设参与肌肉。导入时可选深蹲、弯举或侧平举查看对应示意。'
-  else msg=(d.record?d.support?(d.exercise==='squat'?'双腿按对称支撑重建，遮挡时可用对侧手臂补全。肌肉仅为教学标注。':'下肢采用站立姿势补全，遮挡时可能镜像手臂。肌肉仅为教学标注。'):'肌肉按所选动作标注，无法从视频测得个人肌力。':'颜色表示肌肉在动作中的典型作用。')+'点击肌肉可单独查看。'
+  else msg=(d.record?d.support?(d.exercise==='squat'?'双腿按对称支撑重建，遮挡时可用对侧手臂补全。肌肉仅为教学标注。':'站姿采用下肢补全。遮挡侧可能显示推断姿势，分侧着色仅用可测角度。肌肉仅为教学标注。'):'肌肉按所选动作标注，无法从视频测得个人肌力。':'颜色表示肌肉在动作中的典型作用。')+'点击肌肉可单独查看。'
   if(!showActivity&&!force&&d.bar&&d.support&&!bones&&solo<0)msg='双腿按对称支撑重建。背杠握姿由模型补全，重量未知。颜色仅表示典型肌肉作用。'
   if(!prediction&&d.record&&d.exercise==='squat'&&!force&&!bones&&solo<0)msg+='\n膝角轨迹不足以估计肌电，请选取双腿清晰、动作完整的片段。'
   if(d.ex.experimental&&!bones&&solo<0)msg=d.ex.category==='stretching'
@@ -219,7 +224,8 @@ function skeleton(){
 function drawFrame(i){
   if(i===frame)return
   frame=i;body.pose(i)
-  if(force||showActivity||d.ex.category==='stretching')paint()
+  inspect(d.observation,i,Number.isFinite(d.stats.angle[i]))
+  if(force||showActivity||d.ex.category==='stretching'||d.observation?.sides)paint()
   const {angle,phases,phase,quality,reps}=d.stats,missing=angle[i]==null
   put('metricVal',missing?'—':angle[i].toFixed(1)+'°')
   const {seconds,continuous,legs,sideSeconds,holdSide,swingSide}=d.stats
@@ -326,6 +332,12 @@ function load(clip){
   mode(d.sim?'forces':prediction?'semg':'roles');plot();play(true)
 }
 function syncSupport(){
+  const gear=d.exercise==='squat'?(d.bar&&d.support?'backBar':null):d.gear
+  if(d.record&&(!('observation' in d)||d.observedGear!==gear)){
+    d.observedGear=gear
+    d.observation=observe(d.frames,d.exercise,d.aspect,gear,d.stats.activeSide)
+  }
+  inspect(d.observation,Math.max(0,frame),Number.isFinite(d.stats.angle[Math.max(0,frame)]))
   $('solve').hidden=!d.study
   $('solve').classList.toggle('on',!!d.ik)
   $('solve').setAttribute('aria-pressed',String(!!d.ik))
@@ -424,13 +436,28 @@ function closeImport(){
 function showImportHint(){
   const id=$('activity').value
   const m=support.find(x=>x.id===(id==='backSquat'?'squat':id))
-  put('templateHint',m?(m.demo?'':m.mode==='hold'?'实验计时 · ':'实验计次 · ')+m.hint:'自由回放只显示膝角，不计次。')
+  const gear=gearOptions(id).find(p=>p.id===$('gear').value)
+  const note=gear?' '+gear.contacts+gear.motion+' 典型肌群 · '+gear.target+'。':''
+  put('templateHint',m?(m.demo?'':m.mode==='hold'?'实验计时 · ':'实验计次 · ')+m.hint+note:'自由回放只显示膝角，不计次。')
 }
-function openImport(sample,template){
+function setGear(id){
+  const activity=$('activity').value,list=gearOptions(activity),selector=$('gear')
+  selector.replaceChildren()
+  $('gearField').hidden=!list.length||activity==='backSquat'
+  if(activity!=='backSquat'){
+    const unknown=elt('option','未指定 · 仅用动作模板');unknown.value='';selector.append(unknown)
+  }
+  for(const p of list){
+    const option=elt('option',p.name+' · '+p.device);option.value=p.id;selector.append(option)
+  }
+  selector.value=activity==='backSquat'?'backBar':list.some(p=>p.id===id)?id:''
+  showImportHint()
+}
+function openImport(sample,template,gear){
   if(!d)return
   resume=playing;play(false)
   put('message','');put('filename','也可以拖入 MP4 或 WebM')
-  $('activity').value=template||(d.bar?'backSquat':d.exercise);showImportHint();$('start').value='0';$('end').value=''
+  $('activity').value=template||(d.bar?'backSquat':d.exercise);setGear(gear);$('start').value='0';$('end').value=''
   put('credit','');for(const b of all('#examples button'))b.classList.remove('on')
   setBusy(false);upload.showModal()
   if(sample)prepare(null,sample===true?samples[0]:sample)
@@ -440,8 +467,10 @@ function prepare(file,example){
   if(pending)release(pending.v)
   const v=elt('video'),name=file?.name??example?.name??'深蹲动画 · 测试片'
   pending={v,name,example};setBusy(false)
-  if(!file)$('activity').value=example?.bar?'backSquat':example?.exercise||'squat'
-  showImportHint()
+  if(!file){
+    $('activity').value=example?.bar?'backSquat':example?.exercise||'squat'
+    setGear()
+  }else showImportHint()
   put('credit',example?example.credit:'')
   for(const btn of all('#examples button'))btn.classList.toggle('on',btn.textContent===name)
   put('message','正在读取视频…');put('filename',name)
@@ -463,6 +492,7 @@ function prepare(file,example){
 async function run(){
   if(job||!pending?.ready)return
   const {v,name,example}=pending,start=$('start').valueAsNumber,end=Math.min($('end').valueAsNumber,v.duration),fps=+$('fps').value
+  const gear=$('gear').value
   const bar=$('activity').value==='backSquat',exercise=bar?'squat':$('activity').value,aspect=v.videoWidth/v.videoHeight
   if(!(start>=0&&end>start&&end-start<=60.000001&&end-start>=.3&&$('end').valueAsNumber<=v.duration+.001))return put('message','请选择视频内一段 0.3 至 60 秒的片段。')
   const controller=new AbortController()
@@ -474,7 +504,7 @@ async function run(){
   try{
     const {frames}=await detectVideo(v,{start,end,fps,onProgress,signal:controller.signal})
     if(job!==controller)return
-    const clip=addRecording({frames,name,exercise,aspect,fps,end,video:v,example,bar})
+    const clip=addRecording({frames,name,exercise,aspect,fps,end,video:v,example,bar,gear})
     v.onerror=v.onloadedmetadata=null
     resume=false;pending=null;job=null;upload.close();review?.resume(clip)
   }catch(e){
@@ -549,7 +579,8 @@ function controls(){
     }
     selector.insertBefore(group,selector.querySelector('[value="free"]'))
   }
-  selector.onchange=showImportHint
+  selector.onchange=()=>setGear()
+  $('gear').onchange=showImportHint
   $('solve').onclick=()=>{
     const i=frame,on=playing
     d.ik=d.ik?null:d.study.ik
@@ -665,7 +696,7 @@ async function start(){
   const args=new URLSearchParams(location.search),demo=args.get('demo'),template=args.get('import')
   if(args.get('physique')==='female')setPhysique('female')
   if(args.get('compare')==='1')review.open()
-  else if(support.some(m=>m.id===template))openImport(false,template)
+  else if(template==='backSquat'||support.some(m=>m.id===template))openImport(false,template,args.get('gear'))
   else if(demo){
     const sample=samples.find(s=>s.exercise===demo)
     await previewDemo(sample)

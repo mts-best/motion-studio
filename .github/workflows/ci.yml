@@ -32,6 +32,10 @@ jobs:
       - name: Check the movement catalogue, supported profiles and paired replays
         run: |
           node test/catalog.mjs
+          node test/equipment-catalog.mjs
+          node test/side-observation.mjs
+          node test/seat-pivot.mjs
+          node test/observation.mjs
           node test/movements.mjs
           node test/stretch.mjs
           node test/wholebody.mjs
@@ -69,6 +73,7 @@ jobs:
         run: |
           node test/retarget/backbar.cjs
           node test/retarget/recorded-grip.mjs
+          node test/retarget/arm-guard.mjs
       - name: Check personalization, constraints and deformation
         run: |
           node test/compare.mjs

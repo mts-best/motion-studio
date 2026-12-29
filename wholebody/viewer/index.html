@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>动作研究室 · 真人骨架与肌肉回放</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="observation.css">
 </head>
 <body>
 <header><b class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x=".75" y=".75" width="30.5" height="30.5" rx="10" fill="#153434" stroke="#28665f"/><path d="M4 17h6l3-9 5 16 3-10 2 3h5" stroke="#70edcd" stroke-width="2.5" stroke-linejoin="round"/></svg>Motion Studio</b><span class="crumb">骨架与肌肉回放</span><span class="file">本地分析 · 15 Hz</span></header>
@@ -30,6 +31,7 @@
 <div class="bar"><span id="orbitHint">拖动旋转 · 滚轮缩放</span><button id="grip" hidden aria-pressed="false" title="切换背杠与双脚支撑约束。关闭后查看未经握杠约束的三维重建。">握杠约束</button><div class="group" id="camera"><button data-v="front" aria-pressed="true">正面</button><button data-v="side">侧面</button><button data-v="back">背面</button></div></div></div>
 </div>
 <div class="transport"><button id="play" class="accent">播放</button><button id="prev" aria-label="前一帧">‹</button><button id="next" aria-label="后一帧">›</button><input type="range" id="seek" min="0" value="0" step="1" aria-label="按采样帧定位"><span id="time">—</span><select id="speed" aria-label="播放速率"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></div>
+<div class="inspection" id="inspection" hidden></div>
 <div class="summary"><div><small>AI 目测</small><b id="expected">—</b></div><div><small>33 点</small><b id="original">—</b></div><div><small>133 点辅助</small><b id="enhanced">—</b></div><div><small id="nowLabel">当前累计</small><b id="now">—</b></div><div class="trace"><div class="line"><span id="joint"></span><b id="aVal"></b><b id="bVal"></b></div><canvas id="plot" aria-label="双轨关节角曲线，单击跳转"></canvas></div></div>
 <div class="muscles"><div class="row"><h2>目标肌群</h2><span id="roleHint">教学示意</span></div><div id="zones"></div><p id="why"></p></div>
 <div class="notes"><b id="flag"></b><span id="note"></span><div id="credit"></div></div>

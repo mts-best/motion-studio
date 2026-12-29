@@ -4,11 +4,13 @@ import {analyze,exercises} from '../../src/exercises.js'
 import {support} from '../../src/movements.js'
 import {fuse} from '../fusion.mjs'
 
+import {observe,visibleCells,inspectionPanel} from '../../src/observation.js'
 const $=id=>document.getElementById(id)
 const text=(id,value)=>{$(id).textContent=value}
 const video=$('video'),seek=$('seek')
 const rows=window.motionPairs
 let grip=false
+const inspect=inspectionPanel($('inspection'),()=>refresh(true),document)
 const format=(r,v)=>v==null?'—':r.mode==='hold'?v.toFixed(2)+' s':v+' 次'
 const deltaColor=r=>r.role!=='positive'?'':r.change
 const status=r=>r.role==='negative'?'负例':r.role==='review'?'单列复查':r.change==='improved'?'由错转对':
@@ -174,13 +176,16 @@ function paint(){
   const stretching=def.category==='stretching'
   const full=(!stretching&&!s.activeSide)||current.exercise==='childPose'||side==='双侧'
   const enabled=ok&&(!stretching||!!side)
+  const observation=pack.observations[branch]
+  if(observation?.gear?.check==='backBar')observation.unlocked=!grip||!tracks
+  inspect(observation,frame,ok)
   const regions=def.muscles.map((m,i)=>{
-    const cells=!enabled?[]:full||(s.activeSide&&m.role==='稳定')?m.cells:m.cells.filter(c=>c%2===(side==='左'?1:0))
+    const cells=observation?.sides?visibleCells(observation,frame,m):!enabled?[]:full||(s.activeSide&&m.role==='稳定')?m.cells:m.cells.filter(c=>c%2===(side==='左'?1:0))
     $('zones').children[i].setAttribute('aria-pressed',String(solo===i))
     return {cells,color:palette[m.role]}
   })
-  if(body&&tracks)body.color(regions,enabled?solo:-1,bones)
-  text('phase',!ok?'关键点不足':(side&&current.exercise!=='childPose'?side+' · ':'')+s.phases[phase])
+  if(body&&tracks)body.color(regions,regions[solo]?.cells.length?solo:-1,bones)
+  text('phase',!ok?(observation?.sides?'主角度缺测':'关键点不足'):(side&&current.exercise!=='childPose'?side+' · ':'')+s.phases[phase])
   text('roleHint',stretching?'按可见侧标亮 · 教学示意':'按动作角色着色 · 非肌力')
   const highlight=def.muscles[solo]?def.muscles[solo].note+' ':''
   const tip=ok?def.tips[phase]:'当前角度缺测。三维姿态可能用相邻帧补全。'
@@ -255,6 +260,7 @@ async function open(r,startFrame=0){
   $('grip').disabled=true
   $('gripHint').hidden=true
   $('orbitHint').hidden=grip
+  inspect(null,0)
   $('zones').replaceChildren()
   const plot=$('plot')
   plot.getContext('2d').clearRect(0,0,plot.width,plot.height)
@@ -290,7 +296,8 @@ async function open(r,startFrame=0){
       const got=data.angle.some(Number.isFinite)?(data.seconds??data.reps).at(-1):null
       if(got!==want)throw Error('回放和评测记录不一致')
     }
-    pack={raw,dense,fused};stats={a,b}
+    const view=(data,stats)=>observe(data.frames,r.exercise,raw.aspect,r.equipment,stats.activeSide)
+    pack={raw,dense,fused,observations:{a:view(raw,a),b:view(fused,b)}};stats={a,b}
     seek.max=raw.frames.length-1
     $('landmarks').width=dense.width;$('landmarks').height=dense.height
     zones()
@@ -300,7 +307,11 @@ async function open(r,startFrame=0){
     refresh(true)
   }catch(e){if(index===seq)error(e.message)}
 }
-bind('branch',value=>{branch=value;setup();refresh(true)})
+bind('branch',value=>{
+  const views=pack?.observations
+  if(views?.[branch]&&views[value])views[value].focus=views[branch].focus
+  branch=value;setup();refresh(true)
+})
 bind('dots',value=>{overlay=value;refresh(true)})
 bind('sex',value=>{sex=value;if(body){body.setPhysique(value);refresh(true)}})
 bind('camera',value=>body?.look(value))
@@ -343,6 +354,7 @@ models()
 const params=new URLSearchParams(location.search)
 if(params.get('model')==='female')$('sex').children[1].click()
 const preset=document.body?.dataset??{}
+if((params.get('branch')??preset.branch)==='a')$('branch').children[0].click()
 const clipId=params.get('clip')??preset.clip
 const dots=params.get('dots')??preset.dots
 if(dots)Array.from($('dots').children).find(b=>b.dataset.v===dots)?.click()

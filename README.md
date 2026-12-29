@@ -6,6 +6,8 @@
 
 [![运动分析技术树，从真人视频到人体重建、肌肉分析、动作解析和真人复测](docs/tech-tree.svg)](docs/development-tree.md)
 
+**[器材说明与分侧观察](docs/equipment.md)**　[按器材查看 12 种练法](http://127.0.0.1:8787/catalog.html?feature=equipment) · [导入背杠深蹲](http://127.0.0.1:8787/?import=backSquat&gear=backBar) · [导入坐姿腿屈伸](http://127.0.0.1:8787/?import=legExtension&gear=seatedExtension)。后面三个入口需先启动本地服务。器材由人指定，视频分侧观察与原计次分开显示。
+
 **[统一动作目录](http://127.0.0.1:8787/catalog.html)**　[录像计次](http://127.0.0.1:8787/catalog.html?feature=recorded) · [动作纠错](http://127.0.0.1:8787/catalog.html?feature=form) · [静态拉伸](http://127.0.0.1:8787/catalog.html?feature=static) · [动态拉伸](http://127.0.0.1:8787/catalog.html?feature=dynamic) · [双片对比](http://127.0.0.1:8787/catalog.html?feature=paired)。先启动本地服务。网页导入默认使用 MediaPipe Full 33 点，内置深蹲可切换 133 点标记，自选视频的 RTMW 133 点辅助需离线处理。
 
 **[录像计次与动作复核](docs/recorded-review.md)**　[打开本地深蹲示例](http://127.0.0.1:8787/?demo=squat&review=1) · [计次实验](lab/counting/README.md) · [动作纠错范围](lab/form/README.md) · [虚拟机位](lab/multiview/README.md)。选择 15 帧/秒导入录像，点击「动作复核」并选择秒数回看。同片复核支持深蹲、过顶推举和杠铃划船。原始记录中的 45 段计次正例有 20 段完全相符，实验方案有 31 段。保留原计次、阶段和导出，实验读数单列。

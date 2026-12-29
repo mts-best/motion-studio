@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import {gzipSync,gunzipSync} from 'node:zlib'
 import {join} from 'node:path'
 import {runInNewContext} from 'node:vm'
+import {observe,visibleCells,inspectionPanel} from '../src/observation.js'
 import {analyze,exercises} from '../src/exercises.js'
 import {support} from '../src/movements.js'
 import {fuse} from '../wholebody/fusion.mjs'
@@ -60,7 +61,7 @@ const body={
 }
 runInNewContext(source,{
   window,document,location:{search:'?model=female'},URLSearchParams,requestAnimationFrame:noop,
-  Blob,Response,DecompressionStream,atob,GLTFLoader:class {},createBody:async()=>body,analyze,exercises,support,fuse
+  Blob,Response,DecompressionStream,atob,GLTFLoader:class {},createBody:async()=>body,analyze,exercises,support,fuse,observe,visibleCells,inspectionPanel
 })
 for(let n=0;!poseCount&&n<100;n++)await new Promise(resolve=>setTimeout(resolve,10))
 assert(ui.error.hidden,ui.error.textContent)
@@ -84,6 +85,8 @@ assert.equal(geometry[0][45].w[25].x,fuse(raw,dense).record.frames[45].w[25].x)
 assert.deepEqual(equipment,[true,true])
 assert.deepEqual(rigs[1].angles,analyze(raw.frames,'squat').angle)
 assert.equal(ui.grip.attrs['aria-pressed'],'true')
+assert(!ui.inspection.hidden)
+assert.equal(ui.inspection.children[0].children[0].textContent,'杠铃背蹲')
 ui.grip.click()
 assert.equal(index,45)
 assert.equal(rigs.at(-1).angles,null)
@@ -113,6 +116,7 @@ assert.equal(ui.zones.children.length,0)
 oldZone.click()
 await switching
 assert.equal(index,0)
+assert(ui.inspection.hidden)
 assert(ui.grip.hidden&&!equipment.at(-1)&&!rigs.at(-1).bar)
 assert.equal(ui.zones.children.length,layers.length)
 ui.filter.value='extra';ui.filter.onchange();assert.equal(ui.list.children.length,0)
@@ -123,6 +127,10 @@ if(out){
   assert.equal(rows.length,61)
   assert.deepEqual(rows.filter(r=>r.equipment==='backBar').map(r=>r.id).sort(),['squat','squat__d'])
   assert(read(join(out,'grip.html')).includes('data-clip="squat__d" data-frame="57"'))
+  for(const file of ['side','alternate','hidden-arm','single-leg','seat']){
+    assert(read(join(out,file+'.html')).includes('data-branch="a"'))
+  }
+  const modes={a:{},b:{}}
   let n=0
   for(const r of rows){
     assert(/^[A-Za-z0-9_]+$/.test(r.id))
@@ -134,11 +142,28 @@ if(out){
     assert.equal(raw.frames.length,r.frames)
     assert(fs.statSync(join(out,'clips',r.id+'.mp4')).size>0)
     n+=r.frames
-    for(const [a,expected] of [[raw,r.baseline],[fuse(raw,dense).record,r.enhanced]]){
+    for(const [a,expected,key] of [[raw,r.baseline,'a'],[fuse(raw,dense).record,r.enhanced,'b']]){
+      const report=observe(a.frames,r.exercise,raw.aspect,r.equipment)
+      if(r.equipment)assert.equal(report.gear.id,r.equipment)
+      if(report?.sides)modes[key][r.id]=report.sides.mode
+      if(r.id==='squat__d'){
+        assert.equal(report.arms[57][0].missing,'肘腕')
+        assert(report.arms[57][1].flip&&report.arms[57][1].elbowUnsafe)
+      }
       const run=analyze(a.frames,r.exercise)
       assert.equal(run.angle.some(Number.isFinite)?(run.seconds??run.reps).at(-1):null,expected,r.id)
     }
   }
+  for(const v of Object.values(modes)){
+    assert.equal(Object.keys(v).length,33)
+    assert.equal(v.curl,'unknown')
+    assert.equal(v.oneRow,'left')
+    assert.equal(v.shoulderPress,'together')
+    assert.equal(v.climber,'alternate')
+    assert.equal(v.lyingLegRaise__negative,'right')
+  }
+  assert.equal(modes.a.oneRow__b,'left')
+  assert.equal(modes.b.oneRow__b,'unknown')
   assert.equal(n,10721)
   console.log('Replayed both arms of 61 private packages, 10721 frames')
 }
