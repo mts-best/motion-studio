@@ -2,6 +2,12 @@
 
 [分工看板](work-board.md) · [验收标准](acceptance.md) · [操作和读数](paired-video.md) · [GitHub CI](https://github.com/mts-best/motion-studio/actions) · [版本历史](https://github.com/mts-best/motion-studio/commits/main/)
 
+## #18 器材候选与肩部杆线
+
+以 a82c72c 的原始骨架为对照。61 段共 10,721 帧，33 点和 133 点辅助原有结果均复算通过。CLIP 全精度首选与 AI 目测相符 40/61，门槛后 27/34，有器材子集 10/17。仅 2 段背蹲启用杆线，深度突跳标记在 33 点下从 24 次减至 20 次，在 133 点辅助下从 25 次减至 19 次。两路各 540 个低可信腕点均未填补。第 57 帧未通过。人工扰动的 150 帧中同侧线性插值对照误差更低。详见[分母、独立反例与复测](../equipment/README.md)。
+
+Node 单测覆盖无模型、抽帧、拒判、接触回放、保留原始置信度与导出。Node WASM 和 OpenCV 解码的公开深蹲样片复测中，CLIP 拒判，几何检出 93/146 帧。使用已有骨架和模拟 Canvas，未实测浏览器交互和重新提取骨架。两套 GLB 在关闭固定握杠时比较了原值与预览。既有真人视频与目测记录保留在本机。
+
 ## 可分享器材目录
 
 [在线目录](https://mts-best.github.io/motion-studio/) 使用独立发布分支。核对分支只包含单个 HTML 和空的 `.nojekyll`，对公开 HTTPS 页面检查 HTTP 200。Node 执行内嵌脚本测试默认器材筛选、12 条指南、切换 897 项资料、全文检索、翻页和离线使用，未实测浏览器排版。

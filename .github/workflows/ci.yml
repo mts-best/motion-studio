@@ -34,6 +34,10 @@ jobs:
           node test/catalog.mjs
           node test/equipment-catalog.mjs
           node test/shared-equipment.mjs
+          node test/gear-clip.mjs
+          node test/equipment-sampler.mjs
+          node test/bar-contact.mjs
+          node test/automatic-contact.mjs
           node test/side-observation.mjs
           node test/seat-pivot.mjs
           node test/observation.mjs
@@ -85,4 +89,4 @@ jobs:
           node test/activity.mjs
           python3 -B -m unittest discover -s opencap -v
       - name: Check Python syntax without importing external modules
-        run: python3 -m compileall -q biomechanics bar-track wholebody test/retarget calibration comparison activity opencap test/real-video lab
+        run: python3 -m compileall -q biomechanics equipment bar-track wholebody test/retarget calibration comparison activity opencap test/real-video lab

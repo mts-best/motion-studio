@@ -1,3 +1,4 @@
+import {previewEquipment,drawEquipment,equipmentPanel,equipmentStatus} from '../../src/equipment-view.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {createBody} from '../../src/body.js'
 import {analyze,exercises} from '../../src/exercises.js'
@@ -9,7 +10,7 @@ const $=id=>document.getElementById(id)
 const text=(id,value)=>{$(id).textContent=value}
 const video=$('video'),seek=$('seek')
 const rows=window.motionPairs
-let grip=false
+let grip=false,preview=false
 const inspect=inspectionPanel($('inspection'),()=>refresh(true),document)
 const format=(r,v)=>v==null?'—':r.mode==='hold'?v.toFixed(2)+' s':v+' 次'
 const deltaColor=r=>r.role!=='positive'?'':r.change
@@ -128,6 +129,7 @@ function drawPoints(){
     g.fillStyle=rt&&i>=23?i<91?'#ffdc74':'#ff9e74':'#fff'
     g.beginPath();g.arc(...p,unit*(rt&&i>=23?1.3:2.6),0,2*Math.PI);g.fill()
   })
+  drawEquipment(g,pack.auto[branch],frame,w,h)
   text('visible',(rt?'RTMW':'MediaPipe')+' · 显示 '+pts.filter(Boolean).length+' / '+(overlay==='body'?12:rt?133:33)+' 点')
 }
 function chart(){
@@ -194,7 +196,10 @@ function paint(){
 function setup(reset=false){
   if(!body||!pack)return
   try{
-    const poses=branch==='b'?pack.fused.frames:pack.raw.frames
+    const view=pack.auto[branch]
+    equipmentPanel($,view,ids=>step(ids.find(i=>i>frame)??ids[0]))
+    $('equipmentPreview').setAttribute('aria-pressed',String(preview))
+    const poses=preview&&view?.frames?view.frames:branch==='b'?pack.fused.frames:pack.raw.frames
     for(const x of poses)x.aspect=pack.raw.aspect
     const angles=stats[branch].angle
     const locked=grip&&current.exercise==='squat'&&angles.some(Number.isFinite)
@@ -203,7 +208,7 @@ function setup(reset=false){
     $('grip').setAttribute('aria-pressed',String(locked))
     $('grip').disabled=!angles.some(Number.isFinite)
     $('gripHint').hidden=$('grip').hidden
-    text('gripHint',locked?'握杠与支撑 · 模型推断':'原始重建 · 无约束')
+    text('gripHint',locked?'握杠与支撑 · 模型推断':preview&&view?.frames?'自动杆线 · 修正预览':'原始重建 · 无约束')
     if(reset){body.look('front');mark('camera','front')}
     body.pose(Math.max(frame,0))
     $('model').style.visibility='visible'
@@ -231,6 +236,7 @@ function refresh(force=false,timestamp){
   const t=pack.raw.frames[i].t
   if(body&&tracks)body.pose(i)
   drawPoints();chart();paint()
+  text('equipmentStatus',equipmentStatus(pack.auto[branch],i,preview))
   text('time',t.toFixed(2)+' / '+pack.raw.frames.at(-1).t.toFixed(2)+' s')
   text('clock','原片 '+(current.offset+t).toFixed(2)+' s')
   const s=stats[branch]
@@ -255,6 +261,8 @@ function toggle(){
 async function open(r,startFrame=0){
   const index=++seq
   current=r;frame=solo=-1;pack=tracks=pinned=null
+  preview=false
+  $('equipmentCheck').hidden=true
   grip=r.exercise==='squat'&&r.equipment==='backBar'
   $('grip').hidden=!grip
   $('grip').disabled=true
@@ -288,7 +296,7 @@ async function open(r,startFrame=0){
   for(const [id,v] of [['expected',r.expected],['original',r.baseline],['enhanced',r.enhanced]])text(id,format(r,v))
   list()
   try{
-    const {raw,dense}=await unpack(await fetchLocal(r.id))
+    const {raw,dense,auto}=await unpack(await fetchLocal(r.id))
     if(index!==seq)return
     const fused=fuse(raw,dense).record
     const a=analyze(raw.frames,r.exercise),b=analyze(fused.frames,r.exercise)
@@ -297,7 +305,11 @@ async function open(r,startFrame=0){
       if(got!==want)throw Error('回放和评测记录不一致')
     }
     const view=(data,stats)=>observe(data.frames,r.exercise,raw.aspect,r.equipment,stats.activeSide)
-    pack={raw,dense,fused,observations:{a:view(raw,a),b:view(fused,b)}};stats={a,b}
+    const equipment=data=>previewEquipment(data.frames,raw.aspect,auto)
+    pack={raw,dense,fused,auto:{a:equipment(raw),b:equipment(fused)},observations:{a:view(raw,a),b:view(fused,b)}};stats={a,b}
+    if(index===1&&document.body?.dataset?.preview==='on'&&pack.auto[branch]?.patches?.length){
+      preview=true;grip=false
+    }
     seek.max=raw.frames.length-1
     $('landmarks').width=dense.width;$('landmarks').height=dense.height
     zones()
@@ -310,7 +322,7 @@ async function open(r,startFrame=0){
 bind('branch',value=>{
   const views=pack?.observations
   if(views?.[branch]&&views[value])views[value].focus=views[branch].focus
-  branch=value;setup();refresh(true)
+  preview=false;branch=value;setup();refresh(true)
 })
 bind('dots',value=>{overlay=value;refresh(true)})
 bind('sex',value=>{sex=value;if(body){body.setPhysique(value);refresh(true)}})
@@ -318,7 +330,13 @@ bind('camera',value=>body?.look(value))
 $('grip').onclick=()=>{
   if(!pack||!body||$('grip').hidden||$('grip').disabled)return
   step(Math.max(0,frame))
-  grip=!grip
+  preview=false;grip=!grip
+  setup()
+}
+$('equipmentPreview').onclick=()=>{
+  if(!pack?.auto?.[branch]?.patches?.length)return
+  step(Math.max(0,frame))
+  grip=false;preview=!preview
   setup()
 }
 $('bones').onclick=()=>{bones=!bones;$('bones').setAttribute('aria-pressed',String(bones));refresh(true)}

@@ -9,3 +9,10 @@
 .inspection details div{white-space:pre-line;margin:6px 0}
 .inspection a{color:#8be9d8}
 .inspection details[open]{max-height:180px;overflow:auto}
+.gearResult{border-color:#4b4735;background:#172328}
+.gearResult .inspectHead{flex-wrap:wrap;margin-bottom:4px}
+.gearResult strong{color:#ffdc8a}
+.gearResult button{color:#f8d17c;background:#302d25;border:1px solid #686048;border-radius:6px;font-size:12px;padding:4px 8px;cursor:pointer}
+.gearResult button[aria-pressed=true]{background:#ffd164;color:#172328;border-color:transparent}
+#equipmentKey{margin-top:5px}
+#equipmentStatus{color:#9ce9da;font-variant-numeric:tabular-nums}

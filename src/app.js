@@ -9,6 +9,7 @@ import {comparison} from './comparison.js'
 import {createBody} from './body.js'
 import {analyze, exercises} from './exercises.js'
 import {makeDemo} from './retarget.js'
+import {previewEquipment,drawEquipment,equipmentPanel,equipmentStatus} from './equipment-view.js'
 import {detectVideo} from './detect.js'
 import {encodeRecord, decodeRecord, csv} from './records.js'
 import {estimateSquat,muscles as activityChannels} from './activity.js'
@@ -220,10 +221,12 @@ function skeleton(){
     g.beginPath();g.arc(p[i].x*w,p[i].y*h,1.9*r,0,2*Math.PI)
     g.fillStyle=i%2?'#ffcd61':'white';g.fill()
   }
+  drawEquipment(g,d.auto,frame,w,h)
 }
 function drawFrame(i){
   if(i===frame)return
   frame=i;body.pose(i)
+  put('equipmentStatus',equipmentStatus(d.auto,i,d.preview))
   inspect(d.observation,i,Number.isFinite(d.stats.angle[i]))
   if(force||showActivity||d.ex.category==='stretching'||d.observation?.sides)paint()
   const {angle,phases,phase,quality,reps}=d.stats,missing=angle[i]==null
@@ -285,6 +288,8 @@ function load(clip){
   play(false)
   video()?.remove()
   d=clip;frame=-1
+  equipmentPanel($,d.auto,ids=>jump(ids.find(i=>i>frame)??ids[0]))
+  $('equipmentPreview').setAttribute('aria-pressed',String(!!d.preview))
   d.ex=exercises[d.exercise]
   d.duration=(d.end??d.frames.at(-1).t)-d.frames[0].t
   $('scrub').max=last();$('showRaw').hidden=$('screen').hidden=!video()
@@ -362,11 +367,18 @@ function syncSupport(){
     $('source').title=$('source').textContent
   }
 }
-function toggleSupport(changeBar=false){
-  if(changeBar){d.bar=!(d.bar&&d.support);d.support=true}else d.support=!d.support
-  d.rig=body.fromFrames(d.frames,d.support?d.param:null,d.bar,null,d.exercise)
+function rebuildPose(){
+  const frames=d.preview&&d.auto?.frames?d.auto.frames:d.frames
+  d.rig=body.fromFrames(frames,d.support?d.param:null,d.bar,null,d.exercise)
   body.set(d.rig,d.exercise==='raise'||!d.support||d.bar,d.bar&&d.support)
   body.pose(frame)
+  put('equipmentStatus',equipmentStatus(d.auto,frame,d.preview))
+}
+function toggleSupport(changeBar=false){
+  d.preview=false
+  $('equipmentPreview').setAttribute('aria-pressed','false')
+  if(changeBar){d.bar=!(d.bar&&d.support);d.support=true}else d.support=!d.support
+  rebuildPose()
   look(d.support?'source':'front')
   syncSupport();describe()
   if(changeBar)return toast(d.bar?'背杠握姿按肩部位置和骨段长度估计，杠铃重量未知。':'已按视频估计还原上肢姿势。')
@@ -388,7 +400,8 @@ function addRecording(data){
     x+=(l.x-r.x)*q;z+=(r.z-l.z)*q
   }
   const azimuth=Math.atan2(z,x)
-  const r={...data,record:true,stats,rig,param,azimuth,support:canSupport,canSupport}
+  const auto=previewEquipment(frames,aspect,data.apparatus)
+  const r={...data,record:true,stats,rig,param,azimuth,support:canSupport,canSupport,auto}
   if(data.builtin){
     if(data.study){
       r.density=true;r.kg=20;r.rawStats=stats;r.ik=data.study.ik
@@ -502,9 +515,10 @@ async function run(){
     put('message',x?'正在估计人体姿态　'+Math.floor(x*100)+'%':'正在本机加载姿态识别模型…')
   }
   try{
-    const {frames}=await detectVideo(v,{start,end,fps,onProgress,signal:controller.signal})
+    const {frames,apparatus}=await detectVideo(v,{start,end,fps,onProgress,signal:controller.signal,equipment:true,
+      onEquipment:()=>put('message','正在本机核对器材和肩部杆线…')})
     if(job!==controller)return
-    const clip=addRecording({frames,name,exercise,aspect,fps,end,video:v,example,bar,gear})
+    const clip=addRecording({frames,name,exercise,aspect,fps,end,video:v,example,bar,gear,apparatus})
     v.onerror=v.onloadedmetadata=null
     resume=false;pending=null;job=null;upload.close();review?.resume(clip)
   }catch(e){
@@ -580,6 +594,13 @@ function controls(){
     selector.insertBefore(group,selector.querySelector('[value="free"]'))
   }
   selector.onchange=()=>setGear()
+  $('equipmentPreview').onclick=()=>{
+    if(!d.auto?.patches?.length)return
+    if(d.bar&&d.support)return toast('请先关闭背杠固定，再比较自动修正。')
+    d.preview=!d.preview
+    $('equipmentPreview').setAttribute('aria-pressed',String(d.preview))
+    rebuildPose()
+  }
   $('gear').onchange=showImportHint
   $('solve').onclick=()=>{
     const i=frame,on=playing

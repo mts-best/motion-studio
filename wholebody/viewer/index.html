@@ -31,6 +31,11 @@
 <div class="bar"><span id="orbitHint">拖动旋转 · 滚轮缩放</span><button id="grip" hidden aria-pressed="false" title="切换背杠与双脚支撑约束。关闭后查看未经握杠约束的三维重建。">握杠约束</button><div class="group" id="camera"><button data-v="front" aria-pressed="true">正面</button><button data-v="side">侧面</button><button data-v="back">背面</button></div></div></div>
 </div>
 <div class="transport"><button id="play" class="accent">播放</button><button id="prev" aria-label="前一帧">‹</button><button id="next" aria-label="后一帧">›</button><input type="range" id="seek" min="0" value="0" step="1" aria-label="按采样帧定位"><span id="time">—</span><select id="speed" aria-label="播放速率"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></div>
+<section class="inspection gearResult" id="equipmentCheck" hidden>
+<div class="inspectHead"><strong id="equipmentLabel"></strong><button type="button" id="equipmentNext" hidden>定位修正帧</button></div>
+<div id="equipmentInfo"></div><div id="equipmentStatus"></div>
+<div id="equipmentKey" hidden><button type="button" id="equipmentPreview" aria-pressed="false">三维修正预览</button> 金圈补腕 · 粉圈深度推断。关闭固定握杠后对照，计次与导出保留原值。</div>
+</section>
 <div class="inspection" id="inspection" hidden></div>
 <div class="summary"><div><small>AI 目测</small><b id="expected">—</b></div><div><small>33 点</small><b id="original">—</b></div><div><small>133 点辅助</small><b id="enhanced">—</b></div><div><small id="nowLabel">当前累计</small><b id="now">—</b></div><div class="trace"><div class="line"><span id="joint"></span><b id="aVal"></b><b id="bVal"></b></div><canvas id="plot" aria-label="双轨关节角曲线，单击跳转"></canvas></div></div>
 <div class="muscles"><div class="row"><h2>目标肌群</h2><span id="roleHint">教学示意</span></div><div id="zones"></div><p id="why"></p></div>

@@ -14,6 +14,7 @@ import {decodeRecord} from '../src/records.js'
 const read=p=>fs.readFileSync(p,'utf8')
 const dir=new URL('../wholebody/viewer/',import.meta.url)
 const html=read(new URL('index.html',dir))
+import {previewEquipment,drawEquipment,equipmentPanel,equipmentStatus} from '../src/equipment-view.js'
 const source=read(new URL('viewer.js',dir)).replace(/^import .+$/gm,'')
 const raw=decodeRecord(read(new URL('../public/assets/squat-record.json',import.meta.url)))
 const dense=JSON.parse(read(new URL('../wholebody/dense.json',import.meta.url)))
@@ -61,7 +62,7 @@ const body={
 }
 runInNewContext(source,{
   window,document,location:{search:'?model=female'},URLSearchParams,requestAnimationFrame:noop,
-  Blob,Response,DecompressionStream,atob,GLTFLoader:class {},createBody:async()=>body,analyze,exercises,support,fuse,observe,visibleCells,inspectionPanel
+  Blob,Response,DecompressionStream,atob,GLTFLoader:class {},createBody:async()=>body,analyze,exercises,support,fuse,observe,visibleCells,inspectionPanel,previewEquipment,drawEquipment,equipmentPanel,equipmentStatus
 })
 for(let n=0;!poseCount&&n<100;n++)await new Promise(resolve=>setTimeout(resolve,10))
 assert(ui.error.hidden,ui.error.textContent)
@@ -136,7 +137,21 @@ if(out){
     assert(/^[A-Za-z0-9_]+$/.test(r.id))
     const line=read(join(out,'data',r.id+'.js'))
     const bytes=Buffer.from(JSON.parse(line.slice(line.indexOf('=')+1,-2)),'base64')
-    const {raw,dense}=JSON.parse(gunzipSync(bytes))
+    const {raw,dense,auto}=JSON.parse(gunzipSync(bytes))
+    if(auto){
+      assert.equal(auto.frames.length,raw.frames.length)
+      assert.equal(auto.videoSHA256,dense.videoSHA256)
+      assert.equal(auto.enabled,['squat','squat__d'].includes(r.id))
+      if(r.id==='benchPress__d')assert(!r.equipment&&r.note.includes('哑铃'))
+      const view=previewEquipment(raw.frames,raw.aspect,auto)
+      if(r.id==='squat__d'){
+        assert(view.patches.length>0)
+        assert.match(equipmentStatus(view,12,true),/修正预览 · 右腕模型深度/)
+        assert.match(equipmentStatus(view,57,false),/未确认/)
+        assert.equal(view.axes[57],null)
+        assert.equal(view.states[57].status,'unknown')
+      }
+    }
     assert.equal(dense.id,r.id)
     assert.equal(raw.exercise,r.exercise)
     assert.equal(raw.frames.length,r.frames)

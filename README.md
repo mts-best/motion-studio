@@ -6,6 +6,8 @@
 
 在线版仅提供目录和器材说明。分析自己的视频请下载 ZIP 并完整解压，安装 Node.js 24 后，在 Windows 双击 `Start.cmd`，其他系统可在解压目录运行 `node server.cjs`。打开终端显示的本地网址。运行已构建的分析页无需安装开发依赖。下载包包含三维男女模型和公开示例，不包含 61 段本地实拍回放与私人数据。
 
+**[器材自动识别与短时握杠复核](equipment/README.md)**　单视频导入时，按选定动作分析，同时检查肩部杆线。本机可选装 CLIP 分类器。自动候选不改动作、计次或肌群。61 段开发视频中，38 段使用器材，其中 17 段通过分类门槛，10 段判对。长遮挡仍需复核。
+
 **[开发树与实验数据](docs/development-tree.md)**　·　[探索科技树](https://github.com/mts-best/motion-studio/blob/explore/docs/development-tree.md)　·　[研究记录](https://github.com/mts-best/motion-studio/tree/explore/lab/explore)　·　[版本工具](lab/README.md)　·　[开源项目实测](docs/upstream-results.md)　·　[协作看板](docs/work-board.md)　·　[提交问题](https://github.com/mts-best/motion-studio/issues/new/choose)
 
 [![运动分析技术树，从真人视频到人体重建、肌肉分析、动作解析和真人复测](docs/tech-tree.svg)](docs/development-tree.md)

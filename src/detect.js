@@ -1,3 +1,5 @@
+import {equipmentSampler} from './equipment-sampler.js'
+
 // Pose Landmarker runs locally, with one graph per clip to reset temporal tracking.
 let creation = Promise.resolve();
 
@@ -102,7 +104,7 @@ function seek(video, time, signal) {
 
 /** Analyze [start, end) on the source timeline. The caller owns the video and its URL. */
 export async function detectVideo(video, {
-  start = 0, end = video.duration, fps = 15, onProgress = () => {}, signal,
+  start = 0, end = video.duration, fps = 15, onProgress = () => {}, signal, equipment = false, onEquipment = () => {},
 } = {}) {
   check(signal);
   if (!(video.readyState >= 1 && video.videoWidth > 0 && video.videoHeight > 0 &&
@@ -117,6 +119,7 @@ export async function detectVideo(video, {
   if (!(start < end)) throw new RangeError("视频选区内没有可用画面。");
   const total = Math.max(1, Math.ceil((end - start) * fps - 1e-8));
   const frames = [];
+  const sampler = equipment ? equipmentSampler(video, total) : null;
   const src = video.currentSrc || video.src;
   const scale = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight));
   const canvas = document.createElement("canvas");
@@ -140,12 +143,16 @@ export async function detectVideo(video, {
       // Use source-video timestamps rather than the wall time it took to seek and decode.
       const pose = detector.detectForVideo(canvas, Math.round(1000 * t));
       frames.push({ t, ...landmarks(pose) });
+      sampler?.sample(i, frames[i]);
       if (i + 1 < total) onProgress((i + 1) / total);
     }
     check(signal);
     await seek(video, start, signal);
+    if (sampler) onEquipment();
+    const apparatus = sampler ? await sampler.finish(frames) : null;
+    check(signal);
     onProgress(1);
-    return { frames, fps };
+    return sampler ? { frames, fps, apparatus } : { frames, fps };
   } finally {
     detector.close();
     canvas.width = canvas.height = 1;

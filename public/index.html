@@ -46,6 +46,11 @@
 </section>
 <aside>
 <div class="coach"><div class="line"><h2>动作要点</h2><span id="phase"></span></div><div id="phases"></div><p id="tip"></p><button id="checkClip" aria-haspopup="dialog" aria-controls="checkReview" hidden>动作复核</button></div>
+<section class="inspection gearResult" id="equipmentCheck" hidden>
+<div class="inspectHead"><strong id="equipmentLabel"></strong><button type="button" id="equipmentNext" hidden>定位修正帧</button></div>
+<div id="equipmentInfo"></div><div id="equipmentStatus"></div>
+<div id="equipmentKey" hidden><button type="button" id="equipmentPreview" aria-pressed="false">三维修正预览</button> 金圈补腕 · 粉圈深度推断。关闭固定握杠后对照，计次与导出保留原值。</div>
+</section>
 <div id="inspection" class="inspection" hidden></div>
 <div class="muscles"><div class="line"><h2>肌肉分布</h2><div class="seg" id="mode"><button id="roles" class="on">作用</button><button id="forces">拉力</button><button id="semg" hidden>肌电估计</button></div></div>
 <div id="weight" hidden><label>假设负重</label><div class="seg"><button data-kg="0">0 kg</button><button class="on" data-kg="20">20 kg</button><button data-kg="40">40 kg</button></div></div><div id="legend"></div><div id="limitsIK" hidden></div><div id="muscleRows"></div><div id="explain"></div></div>
@@ -88,7 +93,7 @@
 <div class="fields"><label>动作类型<select id="activity"><option value="squat">深蹲</option><option value="backSquat">杠铃背蹲</option><option value="curl">弯举</option><option value="raise">侧平举</option><option value="free">自由动作</option></select></label><label>采样率<select id="fps"><option value="8">8 帧/秒</option><option value="15" selected>15 帧/秒</option><option value="24">24 帧/秒</option></select></label>
 <label>起始秒数<input id="start" type="number" step=".1" min="0" value="0"></label><label>结束秒数<input id="end" type="number" step=".1" min="0"></label></div>
 <label id="gearField" hidden>器材与练法 <select id="gear"></select></label>
-<div class="muted" id="templateHint" aria-live="polite"></div><div class="muted" id="limits">每段最长 60 秒。类型由你指定，用于选择观察角度和教学肌群。</div><progress id="progress" hidden max="1"></progress><div id="message" role="status"></div>
+<div class="muted" id="templateHint" aria-live="polite"></div><div class="muted" id="limits">每段最长 60 秒。本机自动检查肩部杆线，安装可选模型后显示器材候选。类型由你指定，用于选择观察角度和教学肌群。</div><progress id="progress" hidden max="1"></progress><div id="message" role="status"></div>
 <button id="run" class="primary wide" disabled>开始识别</button>
 </dialog>
 <dialog id="save"><div class="line"><h2>导出当前动作</h2><button class="x" data-close="save">×</button></div><p id="saveText"></p><button class="wide" id="still">导出当前对照图 · PNG</button><button id="semgCSV" class="wide" hidden>导出逐帧相对肌电估计 · CSV</button><button id="csv" class="wide">导出逐帧数据 · CSV</button><button id="json" class="primary wide">导出动作记录 · JSON</button></dialog>

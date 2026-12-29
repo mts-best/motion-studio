@@ -1,5 +1,5 @@
 // Private offline replay. Bundle the viewer and drill into one clip at a time.
-import {mkdirSync,readFileSync,writeFileSync,copyFileSync} from 'node:fs'
+import {existsSync,mkdirSync,readFileSync,writeFileSync,copyFileSync} from 'node:fs'
 import {resolve,join,dirname,relative,isAbsolute} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {gzipSync} from 'node:zlib'
@@ -30,7 +30,7 @@ const local=(key,buf)=>write('data/'+key+'.js','window.localMotion['+JSON.string
 // from the squat exercise template, the number of visible wrists or the clip title.
 const devices=new Map(Object.entries({
   squat__d:'backBar',squat:'backBar',legExtension:'seatedExtension',legExtension__d:'seatedExtension',
-  legCurl:'seatedCurl',legCurl__d:'lyingCurl',benchPress:'barPress',benchPress__d:'barPress',
+  legCurl:'seatedCurl',legCurl__d:'lyingCurl',benchPress:'barPress',
   legPress__wg220:'legPress',legPress__wg222:'legPress',latPulldown__nv:'latBar',
   cableRow:'cableRow',cableRow__d:'cableRow',pullup:'pullup',pullup__d:'pullup'
 }))
@@ -40,10 +40,13 @@ const rows=summary.rows.map(row=>{
   const raw=readFileSync(m.path),dense=readFileSync(join(data,'tracks',row.id+'.json'))
   const side=JSON.parse(dense)
   if(side.videoSHA256!==hash(readFileSync(v))||side.recordSHA256!==hash(raw))throw Error(row.id+' source changed')
-  local(row.id,gzipSync('{"raw":'+raw+',"dense":'+dense+'}',{level:3}))
+  const file=join(root,'build/equip/tracks',row.id+'.json')
+  const auto=existsSync(file)?json(file):null
+  if(auto&&(auto.id!==row.id||auto.frames.length!==row.frames||auto.videoSHA256!==side.videoSHA256||auto.recordSHA256!==side.recordSHA256))throw Error(row.id+' stale equipment data')
+  local(row.id,gzipSync('{"raw":'+raw+',"dense":'+dense+',"auto":'+JSON.stringify(auto)+'}',{level:3}))
   copyFileSync(v,join(out,'clips',row.id+'.mp4'))
   const credit=m.author?m.author+' · '+m.license:m.source
-  return {...row,equipment:devices.get(row.id)??null,offset:m.offset,stop:m.stop,note:m.note,url:m.url,source:m.source,credit}
+  return {...row,equipment:devices.get(row.id)??null,offset:m.offset,stop:m.stop,note:row.id==='benchPress__d'?'双哑铃卧推，两手使用独立器材。':m.note,url:m.url,source:m.source,credit}
 })
 const first=rows.findIndex(r=>r.id==='raise')
 if(first>0)rows.unshift(...rows.splice(first,1))
@@ -69,13 +72,13 @@ write('credits.txt',docs.join('\n')+'\n')
 copyFileSync(join(root,'public/observation.css'),join(out,'observation.css'))
 for(const file of ['index.html','style.css'])copyFileSync(join(here,file),join(out,file))
 const bookmarks=[
-  ['grip','squat__d',57,'b'],['side','oneRow__b',74,'a'],['alternate','climber',27,'a'],
+  ['grip','squat__d',57,'b'],['equipment','squat__d',12,'b'],['side','oneRow__b',74,'a'],['alternate','climber',27,'a'],
   ['hidden-arm','curl',70,'a'],['single-leg','lyingLegRaise__negative',143,'a'],
   ['seat','legExtension__d',25,'a']
 ]
 for(const [file,id,frame,branch] of bookmarks){
   if(!rows.some(r=>r.id===id&&r.frames>frame))continue
-  const body='<body data-clip="'+id+'" data-frame="'+frame+'" data-dots="body" data-branch="'+branch+'">'
+  const body='<body data-clip="'+id+'" data-frame="'+frame+'" data-dots="body" data-branch="'+branch+'"'+(file==='equipment'?' data-preview="on"':'')+'>'
   write(file+'.html',read(join(here,'index.html')).replace('<body>',body))
 }
 buildSync({entryPoints:[join(here,'viewer.js')],bundle:true,minify:true,format:'iife',target:'es2022',legalComments:'eof',outfile:join(out,'viewer.js')})

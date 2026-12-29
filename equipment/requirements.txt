@@ -1,0 +1,5 @@
+# Optional CPU pipeline, tested with Python 3.12
+numpy==2.3.5
+opencv-python-headless==4.11.0.86
+onnxruntime==1.32.0
+tokenizers==0.21.4

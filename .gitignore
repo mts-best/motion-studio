@@ -39,6 +39,7 @@ biomechanics/native-test*
 review/
 .cache/
 build/
+public/gear-local/
 biomechanics/*_0kg.csv
 biomechanics/*_20kg.csv
 biomechanics/*_40kg.csv
