@@ -1,3 +1,6 @@
+import {channels,csv,setupActivity} from '../src/compareActivity.js'
+import {analyze} from '../src/exercises.js'
+import {predictActivity} from '../src/activity.js'
 import fs from 'node:fs'
 import vm from 'node:vm'
 import assert from 'node:assert/strict'
@@ -45,3 +48,47 @@ for(const j of [0,32,47,58,76,109,143,145]){
 }
 console.log('146 muscle allocation checks passed, including right knee at 2.13 s')
 console.log('Both skeletons and deformation on/off verified')
+
+// Compare the same two biological channels against the fixed-load solver.
+// The two sets of outputs have independent units and thresholds.
+const signals=channels(study)
+const table=csv(signals).trim().split('\n').map(line=>line.split(','))
+assert.equal(table.length,147)
+assert(table.every(row=>row.length===8))
+assert.equal(signals.caps.filter(c=>c.includes('vl')).length,48)
+assert.equal(signals.caps.filter(c=>c.includes('vm')).length,38)
+assert.throws(()=>channels({...study,cases:{20:{residualMax:1.001}}}))
+const frames=data.record.frames.map(f=>({...f,aspect:data.record.aspect}))
+const raw=analyze(frames,'squat')
+assert(raw.quality.every(x=>x>=.45))
+const direct=predictActivity(frames.map(f=>f.t),raw.angle)
+for(const [k,mae,max] of [['vl',.0465973,.1241353],['vm',.0474645,.1702614]]){
+ const diff=direct[k].map((x,i)=>Math.abs(x-signals.pred[k][i]))
+ assert(Math.abs(diff.reduce((a,b)=>a+b)/diff.length-mae)<1e-6)
+ assert(Math.abs(Math.max(...diff)-max)<1e-6)
+ assert.equal(diff.indexOf(Math.max(...diff)),123)
+}
+const stub=()=>({setAttribute(k,v){this[k]=v},classList:{toggle(){}},
+ querySelector:()=>stub(),querySelectorAll:()=>[stub(),stub()],getBoundingClientRect:()=>({left:12,width:580})})
+const nodes=Object.fromEntries(ids.map(id=>[id,stub()]))
+globalThis.document={getElementById:id=>nodes[id]}
+let jump=-1
+const repaint=setupActivity(signals,j=>jump=j,()=>{})
+for(let i=0;i<146;i++){
+ repaint(i)
+ for(const key of ['vl','vm']){
+   assert.equal(nodes['relative'+key].textContent,signals.pred[key][i].toFixed(2))
+   assert.equal(nodes['loadingN'+key].textContent,signals.force[key][i].toFixed(0)+' N')
+ }
+ assert.equal(nodes.newstat.textContent.includes('触顶'),!!signals.caps[i].length)
+ const row=table[i+1].map(Number)
+ assert.deepEqual(row,[signals.time[i],signals.knee[i],signals.pred.vl[i],signals.pred.vm[i],
+   signals.force.vl[i],signals.force.vm[i],+signals.caps[i].includes('vl'),+signals.caps[i].includes('vm')])
+}
+for(const id of ['relative','loadingN']){
+ assert(!/NaN|undefined|Infinity/.test(nodes[id].innerHTML))
+ nodes[id].onpointerdown({clientX:200})
+ assert.equal(jump,47)
+}
+delete globalThis.document
+console.log('146 frames of relative estimates, force plateaus, timelines and CSV rows verified')

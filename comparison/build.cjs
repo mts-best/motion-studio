@@ -18,7 +18,8 @@ if(process.argv.includes('--offline')){
   study.cases={'20':study.cases['20']}
   const packageData={...extra,study,record:timeline,glb:base64('body.glb'),mp4:base64('squat.mp4')}
   const inline=(x)=>x.replace(/<\/script/gi,'<\\/script')
-  const artifact=html.replace('<script type="module" src="./compare.js"></script>',()=>'<script>window.bundle='+inline(JSON.stringify(packageData))+';</script><script>'+inline(code)+'</script>')
+  const page=process.argv.includes('--activity')?html.replace('<body>','<body data-start="activity">'):html
+  const artifact=page.replace('<script type="module" src="./compare.js"></script>',()=>'<script>window.bundle='+inline(JSON.stringify(packageData))+';</script><script>'+inline(code)+'</script>')
   fs.mkdirSync(path.dirname(save),{recursive:true});fs.writeFileSync(save,artifact)
   console.log('Offline HTML',save,fs.statSync(save).size)
 }

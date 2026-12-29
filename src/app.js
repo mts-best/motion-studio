@@ -6,6 +6,7 @@ import {analyze, exercises} from './exercises.js'
 import {makeDemo} from './retarget.js'
 import {detectVideo} from './detect.js'
 import {encodeRecord, decodeRecord, csv} from './records.js'
+import {predictActivity,muscles as activityChannels} from './activity.js'
 
 const $=id=>document.getElementById(id), all=q=>Array.from(document.querySelectorAll(q))
 const put=(id,val)=>$(id).textContent=val
@@ -21,10 +22,13 @@ function toast(msg){
   toastTimer=setTimeout(()=>$('toast').hidden=true,3800)
 }
 const roleColors={'主力':'#ff7562','协同':'#ffca56','稳定':'#48ddc9'}
+const semgScale=[[0,'#364864'],[.5,'#21c6bc'],[1,'#b7f678']]
+const semgMuscles=activityChannels.map(({key,name,cells})=>({id:key,name:name+' · '+key.toUpperCase(),cells}))
 let samples=[],loadingDemo=false
 const library={}, recordings=new Map()
 let body,d,units,frame=-1,playing=false,elapsed=0,prevTime=null
 let bones=false,solo=-1,force=false,rows=[],view='angle',peak=0
+let prediction=null,showActivity=false
 const last=()=>d.frames.length-1
 const video=()=>d?.video
 const lookButtons=all('#views button'), choices=all('#library button')
@@ -33,8 +37,7 @@ function highlight(dir){
   for(let b of lookButtons)b.classList.toggle('on',b.dataset.view===dir)
 }
 function look(dir){view=dir;body.look(dir,d?.azimuth||0);highlight(dir)}
-function forceColor(f){
-  const s=d.sim.scale
+function scaleColor(f,s){
   if(f<=0)return s[0][1]
   for(let j=1;j<s.length;j++){
     const [a,c]=s[j-1],[b,e]=s[j]
@@ -44,6 +47,26 @@ function forceColor(f){
     }).join('')
   }
   return s.at(-1)[1]
+}
+function estimateSquat(clip){
+  if(!clip.record||clip.exercise!=='squat')return null
+  const {quality,angle}=clip.stats
+  // The fit can fill in gaps. Check original landmark visibility as well.
+  if(!quality.every(q=>q>=.45)||quality.reduce((sum,q)=>sum+q,0)/quality.length<.6)return null
+  return predictActivity(clip.frames.map(f=>f.t),angle)
+}
+function activityTrace(values,hi){
+  const trace=elt('span',null,'activityTrace'),canvas=elt('canvas'),marker=elt('i')
+  canvas.width=640;canvas.height=84
+  const g=canvas.getContext('2d'),y=v=>80-74*v/hi
+  g.fillStyle='#95a4b966';g.fillRect(0,y(1),640,2)
+  const gradient=g.createLinearGradient(0,y(0),0,y(1))
+  for(const [v,c] of semgScale)gradient.addColorStop(v,c)
+  g.strokeStyle=gradient;g.lineWidth=5;g.lineJoin='round'
+  values.forEach((v,i)=>g.lineTo(i*640/last(),y(v)))
+  g.stroke()
+  trace.append(canvas,marker)
+  return {trace,marker}
 }
 function paint(){
   const hasIK=force&&!!d.ik
@@ -57,10 +80,15 @@ function paint(){
     put('limitsIK',messages.join(' · ')||'左右对称 · 单侧 46 个肌肉单元')
   }
   for(const r of rows){
-    if(force){
+    if(showActivity){
+      const v=prediction[r.id][frame]
+      r.color=scaleColor(v,semgScale)
+      r.value.textContent=v.toFixed(2)
+      r.marker.style.left=100*frame/last()+'%'
+    }else if(force){
       const f=d.sim.force[r.id][frame]
       r.forceN=f
-      r.color=valid?forceColor(f):'#7f93a8'
+      r.color=valid?scaleColor(f,d.sim.scale):'#7f93a8'
       r.value.textContent=valid?f.toFixed(1)+' N':'—'
     }
     r.dot.style.backgroundColor=r.color
@@ -71,7 +99,8 @@ function describe(){
   for(const [i,r] of rows.entries())r.btn.classList.toggle('on',i===solo)
   $('bones').classList.toggle('on',bones)
   let msg
-  if(bones)msg='正在显示骨骼。点选肌肉名称可以单独观察这组肌肉。'
+  if(showActivity)msg='根据膝角变化估计，双侧对称，未计负重。非本人实测，不代表肌力。\n每块肌肉按各次训练试验的第 95 百分位数归一为 1，可超过 1。'
+  else if(bones)msg='正在显示骨骼。点选肌肉名称可以单独观察这组肌肉。'
   else if(force&&d.ik){
     const r=rows[solo]
     msg=r?r.group+' · 有效帧单侧峰值 '+r.peak.toFixed(1)+' N。'+(r.cells.length?'再点一次恢复。':'无独立网格，仅显示数值。')
@@ -82,38 +111,53 @@ function describe(){
   }else if(solo>=0)msg=rows[solo].note+' 再点一次返回全部肌肉。'
   else if(!rows.length)msg='自由动作不预设参与肌肉。导入时可选深蹲、弯举或侧平举查看对应示意。'
   else msg=(d.record?d.support?(d.exercise==='squat'?'双腿按对称支撑重建，遮挡时可用对侧手臂补全。肌肉仅为教学标注。':'下肢采用站立姿势补全，遮挡时可能镜像手臂。肌肉仅为教学标注。'):'肌肉按所选动作标注，无法从视频测得个人肌力。':'颜色表示肌肉在动作中的典型作用。')+'点击肌肉可单独查看。'
-  if(!force&&d.bar&&d.support&&!bones&&solo<0)msg='双腿按对称支撑重建。背杠握姿由模型补全，重量未知。颜色仅表示典型肌肉作用。'
+  if(!showActivity&&!force&&d.bar&&d.support&&!bones&&solo<0)msg='双腿按对称支撑重建。背杠握姿由模型补全，重量未知。颜色仅表示典型肌肉作用。'
+  if(!prediction&&d.record&&d.exercise==='squat'&&!force&&!bones&&solo<0)msg+='\n膝角轨迹不足以估计肌电，请选取双腿清晰、动作完整的片段。'
   put('explain',msg)
 }
 function isolate(i){
   if(!d)return
   solo=solo===i?-1:i;bones=false;describe();paint()
 }
-function mode(isForce){
-  force=isForce&&!!d.sim;solo=-1;bones=false
-  $('mode').hidden=!d.sim
+function mode(type){
+  force=type==='forces'&&!!d.sim;showActivity=type==='semg'&&!!prediction
+  solo=-1;bones=false
+  $('mode').hidden=!d.sim&&!prediction
+  $('forces').hidden=!d.sim
+  $('semg').hidden=!prediction
   $('limitsIK').hidden=$('weight').hidden=!d.ik||!force
   for(const b of all('[data-kg]'))b.classList.toggle('on',+b.dataset.kg===d.kg)
   $('muscleRows').classList.toggle('many',!!d.ik&&force)
-  $('roles').classList.toggle('on',!force);$('forces').classList.toggle('on',force)
+  for(const b of all('#mode button')){
+    const active=b.id===(force?'forces':showActivity?'semg':'roles')
+    b.classList.toggle('on',active);b.setAttribute('aria-pressed',String(active))
+  }
   const legend=$('legend');legend.replaceChildren()
-  if(force){
-    const gradient=elt('em'),scale=d.sim.scale
+  if(force||showActivity){
+    const gradient=elt('em'),scale=showActivity?semgScale:d.sim.scale
     gradient.style.background='linear-gradient(to right,'+scale.map(p=>p[1]).join(',')+')'
-    legend.append('0',gradient,scale.at(-1)[0]+' N')
-    gradient.title=scale.map(p=>p[0]).join(' · ')+' N'
+    legend.append(showActivity?'相对 sEMG　0':'0',gradient,showActivity?'≥ 1':scale.at(-1)[0]+' N')
+    gradient.title=showActivity?'相对表面肌电包络，灰色区域未估计':scale.map(p=>p[0]).join(' · ')+' N'
   }else if(d.ex.muscles.length){
     for(const [role,c] of Object.entries(roleColors)){
       const key=elt('i');key.style.background=c;legend.append(key,role)
     }
   }
   const list=$('muscleRows');list.replaceChildren()
-  rows=(force?(d.sim.paired||units):d.ex.muscles).map((r,i)=>{
-    const btn=elt('button',null,force?'muscle val':'muscle'),dot=elt('i'),value=elt('b',r.role)
-    if(!force)value.style.color=roleColors[r.role]
+  const muscles=showActivity?semgMuscles:force?(d.sim.paired||units):d.ex.muscles
+  const hi=showActivity?Math.max(1,...prediction.vl,...prediction.vm):0
+  rows=muscles.map((r,i)=>{
+    const btn=elt('button',null,showActivity?'muscle signal':force?'muscle val':'muscle'),dot=elt('i'),value=elt('b',r.role)
+    if(!force&&!showActivity)value.style.color=roleColors[r.role]
     btn.append(dot,elt('span',r.zh||r.name),value);btn.title=r.note||r.id
+    let marker
+    if(showActivity){
+      const spark=activityTrace(prediction[r.id],hi)
+      btn.append(spark.trace);marker=spark.marker
+      btn.title=r.name+' · 横线为 1，竖线为当前帧。点击单独查看'
+    }
     btn.onclick=()=>isolate(i);list.append(btn)
-    return {...r,btn,dot,value,color:roleColors[r.role]}
+    return {...r,btn,dot,value,marker,color:roleColors[r.role]}
   })
   describe();paint()
 }
@@ -162,7 +206,7 @@ function skeleton(){
 function drawFrame(i){
   if(i===frame)return
   frame=i;body.pose(i)
-  if(force)paint()
+  if(force||showActivity)paint()
   const {angle,phases,phase,quality,reps}=d.stats,missing=angle[i]==null
   put('metricVal',missing?'—':angle[i].toFixed(1)+'°')
   put('count',d.exercise==='free'?'':'完成 '+reps[i]+' / '+reps.at(-1)+' 次')
@@ -251,7 +295,9 @@ function load(clip){
     }
     strip.append(b)
   })
-  elapsed=0;force=false;drawFrame(0);mode(!!d.sim);plot();play(true)
+  prediction=estimateSquat(d)
+  elapsed=0;force=showActivity=false;drawFrame(0)
+  mode(d.sim?'forces':prediction?'semg':'roles');plot();play(true)
 }
 function syncSupport(){
   $('solve').hidden=!d.study
@@ -399,12 +445,20 @@ async function run(){
     job=null;setBusy(false);put('message',e.message||'识别失败，请检查视频是否可播放、人体是否完整入镜。')
   }
 }
-function download(json){
+function activityCsv(){
+  const lines=['frame,time_s,knee_flexion_deg,landmark_visibility,VL_estimated_sEMG_trial_P95,VM_estimated_sEMG_trial_P95']
+  for(const [i,f] of d.frames.entries()){
+    lines.push([i+1,f.t,d.stats.angle[i],d.stats.quality[i],prediction.vl[i],prediction.vm[i]].join(','))
+  }
+  return '\uFEFF'+lines.join('\r\n')+'\r\n'
+}
+function download(kind){
   try{
-    const raw=json?encodeRecord(d):csv(d)
+    const json=kind==='json'
+    const raw=json?encodeRecord(d):kind==='semg'?activityCsv():csv(d)
     const url=URL.createObjectURL(new Blob([raw],{type:json?'application/json':'text/csv;charset=utf-8'}))
     const a=elt('a');a.href=url
-    a.download='Motion-'+d.exercise+'-'+Date.now()+(json?'.json':'.csv')
+    a.download='Motion-'+d.exercise+(kind==='semg'?'-sEMG-estimate':'')+'-'+Date.now()+(json?'.json':'.csv')
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
     if(json)d.saved=true
     $('save').close()
@@ -458,7 +512,7 @@ function controls(){
   $('density').onclick=()=>{d.density=!d.density;pointOptions();skeleton()}
   $('face').onclick=()=>{d.face=!d.face;pointOptions();skeleton()}
   for(const b of all('[data-kg]'))b.onclick=()=>{
-    d.kg=+b.dataset.kg;d.sim=loadCase(d.study,d.kg);mode(true)
+    d.kg=+b.dataset.kg;d.sim=loadCase(d.study,d.kg);mode('forces')
   }
   for(const b of choices)b.onclick=()=>load(library[b.dataset.id])
   for(const b of lookButtons)b.onclick=()=>look(b.dataset.view)
@@ -467,7 +521,7 @@ function controls(){
   $('bar').onclick=()=>toggleSupport(true)
   $('bones').onclick=()=>{bones=!bones;solo=-1;paint();describe()}
   $('reset').onclick=()=>look(view)
-  $('forces').onclick=()=>mode(true);$('roles').onclick=()=>mode(false)
+  for(const b of all('#mode button'))b.onclick=()=>mode(b.id)
   $('scrub').oninput=e=>jump(+e.target.value)
   $('prev').onclick=()=>jump(frame-1);$('next').onclick=()=>jump(frame+1)
   $('peak').onclick=()=>jump(peak)
@@ -509,9 +563,13 @@ function controls(){
   upload.oncancel=e=>{e.preventDefault();closeImport()}
   $('export').onclick=()=>{
     if(video())play(false)
-    $('still').hidden=!video()||$('screen').hidden
+    // The existing image exporter has only teaching and force legends.
+    $('still').hidden=!video()||$('screen').hidden||showActivity
+    $('semgCSV').hidden=!prediction
     $('json').hidden=!d.record
     put('saveText',d.ik?'CSV 含模型关节角、假设负重和 92 个单元的估计拉力。力矩残差超 1 N·m 的帧留空。JSON 只保留原始 33 点记录。':d.record?'JSON 可重新打开三维动作，文件包含关键点和文件名，不包含视频。CSV 适合做数值分析。':d.sim?'导出关节角度、阶段及九个等效肌肉单元的拉力（N）。':'导出教学示范的合成关键点、角度及动作阶段。')
+    if(prediction)$('saveText').append(' 相对肌电估计单独导出，按各次训练试验的 P95 归一，左右同值，非本人实测。')
+    if(showActivity&&video()&&!$('screen').hidden)$('saveText').append(' 如需导出原片对照图，请先切回“作用”模式。')
     $('save').showModal()
   }
   $('still').onclick=async()=>{
@@ -524,7 +582,8 @@ function controls(){
       document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
     }catch(e){toast(e.message)}finally{$('still').disabled=false;$('save').close()}
   }
-  $('json').onclick=()=>download(true);$('csv').onclick=()=>download(false)
+  $('json').onclick=()=>download('json');$('csv').onclick=()=>download('csv')
+  $('semgCSV').onclick=()=>download('semg')
   $('reopen').onclick=()=>$('openJSON').click()
   $('openJSON').onchange=reopen
 }

@@ -1,3 +1,5 @@
+import {channels,setupActivity} from './compareActivity.js'
+import {muscles} from './activity.js'
 import * as T from 'three'
 import {makeModel} from './modelPair.js'
 import {drawDetails} from './detail.js'
@@ -9,6 +11,7 @@ const clamp=T.MathUtils.clamp
 const round=x=>Number(x).toFixed(1)
 const active=(key,value)=>all('[data-'+key+']').forEach(b=>b.classList.toggle('active',b.dataset[key]===value))
 const modes={
+ activity:['相对肌电预测','OpenSim 拉力估计','双通道','分别读数'],
  pair:['V1　通用骨架','V2　个体化骨架','对照肩腕和骨盆','两版使用相同的原片、视角和膝角。'],
  bones:['V1　原骨架','V2　分段约束','沿脊柱向上观察','躯干由骨盆、腰背和颈部共同调整。'],
  shape:['V2　关闭形变','V2　开启形变','只改变肌肉表面','同一副标定骨架，重点看大腿前侧。'],
@@ -16,6 +19,11 @@ const modes={
  force:['V2　教学分区','V2　估计拉力','为什么有多种答案？','点「肌力怎么算」查看当前帧的力矩分配。']
 }
 const scale=['#365575','#2cc3d0','#6ae8b4','#ffcf58','#ff7433','#ee3650'].map(x=>new T.Color(x))
+const activityScale=['#364864','#21c6bc','#b7f678'].map(s=>new T.Color(s))
+function activityColor(v){
+  const t=2*clamp(v,0,1),k=t<1?0:1
+  return activityScale[k].clone().lerp(activityScale[k+1],t-k)
+}
 const levels=[0,50,200,500,1000,1900]
 const palette=Array.from({length:1901},(_,n)=>{
  let k=1;while(levels[k]<n)k++
@@ -46,10 +54,17 @@ function setup(m){
   for(const i of [260,262,264,342,344,258])roles[i]=roles[i+1]=warm
   for(const i of [240,350])roles[i]=roles[i+1]=cool
   let previous=''
-  function colors(mode,study,i){
+  function colors(mode,study,i,signals){
     for(const [tag,o] of Object.entries(m.meshes))o.visible=mode!=='bones'||tag==='bones'
     if(mode==='bones'||(mode===previous&&mode==='pair'))return
     let map=roles
+    if(mode==='activity'){
+      map=Array(512).fill(grey)
+      for(const m of muscles){
+        const c=activityColor(signals.pred[m.key][i])
+        for(const cell of m.cells)map[cell]=c
+      }
+    }
     if(mode==='force'){
       map=Array(512).fill(grey)
       const peak=new Float32Array(512).fill(-1)
@@ -81,6 +96,8 @@ async function load(){
 async function init(){
   const {data,bytes}=await load()
   const {study,profile,allocation}=data,ik=study.ik
+  const signals=channels(study)
+  const updateSignal=setupActivity(signals,seek,()=>video.pause())
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true})
   renderer.setPixelRatio(Math.min(1.75,window.devicePixelRatio));renderer.autoClear=false;renderer.setScissorTest(true)
   const [orig,improved]=await Promise.all([false,true].map(async v=>setup(await makeModel(bytes,data,v))))
@@ -98,9 +115,9 @@ async function init(){
   function draw(){
     const w=canvas.clientWidth,h=canvas.clientHeight,half=w/2
     if(!w||!h)return
-    const separate=mode==='shape'||mode==='delta'||mode==='force'
+    const separate=mode==='activity'||mode==='shape'||mode==='delta'||mode==='force'
     const a=separate?improved:orig,b=improved
-    const r1=a.pose(i,mode==='force'?1:0)
+    const r1=a.pose(i,mode==='force'||mode==='activity'?1:0)
     const point=view==='hand'?new T.Vector3(...r1.neck).add(new T.Vector3(.12,-.01,0)):
       view==='leg'?new T.Vector3(...r1.hip).lerp(new T.Vector3(...r1.knee),.5).add(new T.Vector3(0,.045,0)):new T.Vector3(0,.79,-.02)
     const height=(view==='hand'?.96:view==='leg'?.93:Math.max(2.06,1.68*h/half))/zoom
@@ -110,27 +127,32 @@ async function init(){
       cam.position.copy(point).add(dir);cam.lookAt(point)
       cam.top=height/2;cam.bottom=-cam.top;cam.right=cam.top*half/h;cam.left=-cam.right
       cam.updateProjectionMatrix()
-      m.colors(palette,study,i)
+      m.colors(palette,study,i,signals)
       renderer.setViewport(right?half:0,0,half,h);renderer.setScissor(right?half:0,0,half,h)
       renderer.clear();renderer.render(m.scene,cam)
     }
-    panel(a,false,mode==='bones'?'bones':mode==='pair'||mode==='force'?'pair':'plain')
+    panel(a,false,mode==='activity'?'activity':mode==='bones'?'bones':mode==='pair'||mode==='force'?'pair':'plain')
     const r2=b.pose(i)
-    panel(b,true,mode==='shape'?'plain':mode)
+    panel(b,true,mode==='activity'?'force':mode==='shape'?'plain':mode)
+    if(mode==='activity'){updateSignal(i);dirty=false;return}
     const muscle=mode==='shape'||mode==='delta'
     put('oldstat',muscle?'仅蒙皮':mode==='force'?'橙色股四头肌 · 青色臀大肌':'腕偏角 '+round(r1.wrist)+'°')
     put('newstat',muscle?'最大位移 '+r2.peak.toFixed(2)+' mm':mode==='force'?'假设负重 20 kg':'腕偏角 '+round(r2.wrist)+'°')
     dirty=false
   }
   function select(k){
+    const show=k==='activity'
+    $('signals').hidden=!show;$('cards').hidden=show
+    $('newstat').classList.remove('atCap')
+    document.body.classList.toggle('activityView',show)
     mode=k;active('mode',k)
     const [a,b,c,d]=modes[k];put('oldlabel',a);put('newlabel',b);put('caption',c);put('comment',d)
-    $('key').innerHTML=k==='bones'?'同一时刻 · 两版骨骼均按双侧支撑约束':
+    $('key').innerHTML=show?'左 · 相对值　0<span class="emgkey"></span>1+　　右 · 拉力　0<span class="forcekey"></span>1900 N+':k==='bones'?'同一时刻 · 两版骨骼均按双侧支撑约束':
       k==='delta'?'<span style="display:inline-block;width:105px;background:linear-gradient(90deg,#415571,#17c5c1,#ffda50,#ff482b);height:8px;border-radius:5px"></span>　0 – 7.5+ mm　肌肉表面附加位移':
       k==='shape'?'肌腹轮廓对照 · 形变按原幅度显示':
       k==='force'?'<span style="display:inline-block;width:100px;background:linear-gradient(90deg,#365575,#2cc3d0,#6ae8b4,#ffcf58,#ff7433,#ee3650);height:8px;border-radius:5px"></span>　0 / 50 / 200 / 500 / 1000 / 1900 N':
       '<i style="background:#ff7950"></i>股四头肌　<i style="background:#28d6c7"></i>臀大肌　·　颜色标位置'
-    look(k==='shape'||k==='delta'?'leg':'source')
+    look(show?'front':k==='shape'||k==='delta'?'leg':'source')
   }
   function update(j){
     i=clamp(j,0,145);dirty=true
@@ -180,7 +202,7 @@ async function init(){
     if(dirty)draw()
     requestAnimationFrame(loop)
   }
-  select('pair')
+  select(location.hash==='#activity'||document.body.dataset.start==='activity'?'activity':'pair')
   if(video.error)throw Error('视频解码失败')
   if(video.readyState<1)await new Promise((ok,no)=>{video.onloadedmetadata=ok;video.onerror=no})
   seek(32);loop();$('busy').hidden=true

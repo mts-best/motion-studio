@@ -21,7 +21,10 @@
 <div id="library"><button data-id="squat" class="on"><svg><use href="#sq"/></svg><span>自重深蹲<small>下肢 · Moco</small></span></button>
 <button data-id="curl"><svg><use href="#cu"/></svg><span>双臂弯举<small>上臂 · 教学</small></span></button>
 <button data-id="raise"><svg><use href="#ra"/></svg><span>侧平举<small>肩部 · 教学</small></span></button></div>
-<div id="realList"><div class="eyebrow">真人对照 <span>03</span></div></div><a href="./squat-v2.html" target="_blank" rel="noopener" style="font-size:12px;margin:5px 0 0 9px;color:#b7f678;text-decoration:none">深蹲 · 新旧模型对照 ↗</a><div class="records"><div class="eyebrow">动作记录 <button id="reopen" title="打开已导出的动作 JSON 文件">打开</button></div><div id="clips"></div><p id="empty">导入视频后，在这里切换动作记录。</p></div>
+<div id="realList"><div class="eyebrow">真人对照 <span>03</span></div></div>
+<a class="comparisonLink" href="./squat-v2.html" target="_blank" rel="noopener">深蹲 · 新旧模型对照 ↗</a>
+<a class="comparisonLink" href="./squat-v2.html#activity" target="_blank" rel="noopener">V3 · 深蹲肌电对照 ↗</a>
+<div class="records"><div class="eyebrow">动作记录 <button id="reopen" title="打开已导出的动作 JSON 文件">打开</button></div><div id="clips"></div><p id="empty">导入视频后，在这里切换动作记录。</p></div>
 <button id="tryVideo">重新识别示例 <span>↗</span></button>
 <input type="file" id="openJSON" accept=".json,application/json" hidden>
 </nav>
@@ -39,7 +42,7 @@
 </section>
 <aside>
 <div class="coach"><div class="line"><h2>动作要点</h2><span id="phase"></span></div><div id="phases"></div><p id="tip"></p></div>
-<div class="muscles"><div class="line"><h2>肌肉分布</h2><div class="seg" id="mode"><button id="roles" class="on">作用</button><button id="forces">拉力</button></div></div>
+<div class="muscles"><div class="line"><h2>肌肉分布</h2><div class="seg" id="mode"><button id="roles" class="on">作用</button><button id="forces">拉力</button><button id="semg" hidden>肌电估计</button></div></div>
 <div id="weight" hidden><label>假设负重</label><div class="seg"><button data-kg="0">0 kg</button><button class="on" data-kg="20">20 kg</button><button data-kg="40">40 kg</button></div></div><div id="legend"></div><div id="limitsIK" hidden></div><div id="muscleRows"></div><div id="explain"></div></div>
 </aside>
 </main>
@@ -53,9 +56,10 @@
 <div class="muted" id="limits">每段最长 60 秒。类型由你指定，用于选择观察角度和教学肌群。</div><progress id="progress" hidden max="1"></progress><div id="message" role="status"></div>
 <button id="run" class="primary wide" disabled>开始识别</button>
 </dialog>
-<dialog id="save"><div class="line"><h2>导出当前动作</h2><button class="x" data-close="save">×</button></div><p id="saveText"></p><button class="wide" id="still">导出当前对照图 · PNG</button><button id="csv" class="wide">导出逐帧数据 · CSV</button><button id="json" class="primary wide">导出动作记录 · JSON</button></dialog>
+<dialog id="save"><div class="line"><h2>导出当前动作</h2><button class="x" data-close="save">×</button></div><p id="saveText"></p><button class="wide" id="still">导出当前对照图 · PNG</button><button id="semgCSV" class="wide" hidden>导出逐帧相对肌电估计 · CSV</button><button id="csv" class="wide">导出逐帧数据 · CSV</button><button id="json" class="primary wide">导出动作记录 · JSON</button></dialog>
 <dialog id="about"><div class="line"><h2>使用说明与边界</h2><button class="x" data-close="about">×</button></div>
 <p><b>看动作</b>　选择动作，拖动曲线逐帧查看，点肌肉名称突出显示。作用色来自该动作的教学分类，同类肌肉始终同色，与个人发力大小无关。</p>
+<p><b>肌电估计</b>　选择深蹲或杠铃背蹲后，模型依据膝屈曲角随时间的变化，估计股外侧肌（VL）和股内侧肌（VM）的相对表面肌电包络。两侧显示同一估计，未计入杠铃重量。训练时每块肌肉在各次试验中分别以第 95 百分位数为 1。读数可超过 1，颜色在 1 处封顶。适合观察同一肌肉随动作的变化，不能据此比较绝对力量或推断最大随意收缩百分比。动作类型由你指定，关键点缺失、可见度低或膝角变化不足时不显示估计。</p>
 <p><b>看仿真</b>　深蹲示例的拉力来自 OpenSim Moco 对九个等效单元的优化。矢状面、固定足、刚性肌腱、忽略激活延迟。左右镜像，读数属同一条支链，不可叠加。上肢补全姿态。每个力值均对应模型，非人体实测。</p>
 <p><b>真人背蹲与 OpenSim</b>　仅内置杠铃视频接入预计算分析。RTMW 133 点和 MediaPipe 33 点用于估计姿态，结合两处杠铃跟踪特征重建 13 个虚拟标记。IK 按 Gait2392 通用模型拟合，使用双足支撑、左右对称和固定躯干等假设。背面看不到的脸和手也可能被推测出来。切换“133 点”只改变原片叠加。</p>
 <p><b>拉力估计</b>　假设 75.16 kg 人体，两侧平分支撑。杠铃质量未知，三档负重均使用相同动作。逆动力学结合有界静态优化估计 92 条主动拉力，忽略被动张力与力长速度效应。每行显示右侧数值，左右近似对称。共用分区显示其中最大单束，单选可分辨。灰色也可能表示无网格或残差超标。力矩残差超过 1 N·m 的帧隐藏拉力，此阈值只服务本例。<a href="./assets/analysis.json" download>下载求解及点位数据</a></p>
