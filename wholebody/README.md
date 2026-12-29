@@ -1,5 +1,7 @@
 # RTMW 全身 133 点，真人杠铃深蹲
 
+此页是最初的内置深蹲实验。批量试验见[61 段对照结果](../docs/dense-results.md)、[实验设计](../docs/dense-method.md)和[本地回放打包](viewer/README.md)。
+
 [逐帧坐标 dense.json](dense.json) · [6 帧叠加预览](review.jpg) · [原画抽帧](review-init.jpg) · [推理脚本](run.py)
 
 输入为项目自带的 [squat.mp4](../public/assets/squat.mp4)，来源是 Goulart 在 wger 发布的 [Squats 145](https://wger.de/api/v2/video/145/)，署名和原文件见 [来源记录](https://wger.de/api/v2/exerciseinfo/615/)。样本由原片剪短、裁切和转码，预览另做抽帧、缩放及点位叠加。视频衍生素材按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans) 提供。

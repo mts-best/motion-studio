@@ -36,7 +36,7 @@
 
 ### [M2 · 全身关键点与个体化骨架](https://github.com/mts-best/motion-studio/milestone/2)
 
-- **并行准备**　需求与架构已整理[分组复测协议](pose-pipeline.md)。主线先在 [#1](https://github.com/mts-best/motion-studio/issues/1) 标注内置深蹲，[#13](https://github.com/mts-best/motion-studio/issues/13) 复用原片解码时间。当前 40 段均为 33 点，133 点二维观察只跑过内置深蹲。
+- **独立位置对照已跑完**　[61 段实验](dense-results.md)的两路计次均 20/45，计时均 4/10，保留 33 点默认。主代理已整合双体型、本地回放与验证。需求与架构交付融合、配对指标和[单片入口](dense-single.md)，开发负责模型与投影测试，对话与派工完成二维抽检。协作者 lh912 在 [#13](https://github.com/mts-best/motion-studio/issues/13) 独立复查锁定片段。对照不替代[分组复测协议](pose-pipeline.md)。
 - **M1 算法固定后**　在 40 段同一批帧分别比较时序与侧别修正、133 点辅助的增量。主线 [#3](https://github.com/mts-best/motion-studio/issues/3) 检查足底、握杠和关节角。缺独立校准时保留未验证标记。交付同帧叠图、误差表、耗时和降级数，再决定网页默认模型。
 - **肌肉显示单独验收**　[#5](https://github.com/mts-best/motion-studio/issues/5) / PR [#7](https://github.com/mts-best/motion-studio/pull/7) 已完成离线复算，视频肘角仍待同步验证。弯举保留教学着色。负重与地面反力敏感性 [#2](https://github.com/mts-best/motion-studio/issues/2)、俯卧撑完整示例 [#4](https://github.com/mts-best/motion-studio/issues/4) 均列候选，暂不占用首轮复核。
 

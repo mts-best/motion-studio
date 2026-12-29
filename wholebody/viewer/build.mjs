@@ -1,0 +1,60 @@
+// Private offline replay. Bundle the viewer and drill into one clip at a time.
+import {mkdirSync,readFileSync,writeFileSync,copyFileSync} from 'node:fs'
+import {resolve,join,dirname,relative,isAbsolute} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {gzipSync} from 'node:zlib'
+import {createHash} from 'node:crypto'
+import {buildSync} from 'esbuild'
+import {cohort} from '../compare.mjs'
+import {PHYSIQUES} from '../../src/physique.js'
+
+const here=dirname(fileURLToPath(import.meta.url))
+const root=resolve(here,'../..')
+const data=resolve(process.argv[2]||'build/dense61')
+const out=resolve(process.argv[3]||'../outputs/motion-studio-v6')
+const r=relative(root,out)
+if(!isAbsolute(r)&&!r.startsWith('..'))throw Error('Keep camera recordings and poses outside the repository')
+const read=f=>readFileSync(f,'utf8')
+const json=f=>JSON.parse(read(f))
+const hash=b=>createHash('sha256').update(b).digest('hex')
+const summary=json(join(data,'summary.json'))
+if(!summary.complete&&!process.argv.includes('--partial'))throw Error('Finish all 61 comparisons first')
+if(!summary.baselineConsistent || summary.baselineMismatches.length)throw Error('Verify baseline')
+const meta=new Map(cohort().map(s=>[s.id,s]))
+const write=(name,content)=>writeFileSync(join(out,name),content)
+for(const folder of ['data','clips'])mkdirSync(join(out,folder),{recursive:true})
+const local=(key,buf)=>write('data/'+key+'.js','window.localMotion['+JSON.stringify(key)+']="'+buf.toString('base64')+'";\n')
+const rows=summary.rows.map(row=>{
+  const m=meta.get(row.id)
+  const v=join(dirname(m.path),'../../input',row.id+'.mp4')
+  const raw=readFileSync(m.path),dense=readFileSync(join(data,'tracks',row.id+'.json'))
+  const side=JSON.parse(dense)
+  if(side.videoSHA256!==hash(readFileSync(v))||side.recordSHA256!==hash(raw))throw Error(row.id+' source changed')
+  local(row.id,gzipSync('{"raw":'+raw+',"dense":'+dense+'}',{level:3}))
+  copyFileSync(v,join(out,'clips',row.id+'.mp4'))
+  const credit=m.author?m.author+' · '+m.license:m.source
+  return {...row,offset:m.offset,stop:m.stop,note:m.note,url:m.url,source:m.source,credit}
+})
+const first=rows.findIndex(r=>r.id==='raise')
+if(first>0)rows.unshift(...rows.splice(first,1))
+for(const [kind,path] of Object.entries(PHYSIQUES)){
+  local('model-'+kind,readFileSync(join(root,'public',path)))
+}
+write('catalog.js','window.localMotion=Object.create(null);window.motionPairs='+JSON.stringify(rows)+';\n')
+const label={positive:'正例',review:'单列',negative:'负例'}
+const fmt=v=>typeof v==='string'?'"'+(/^[=+@-]/.test(v)?"'":'')+v.replaceAll('"','""')+'"':v??''
+const csv=[['片段','动作','素材','角色','单位','目测','33 点','133 点辅助','33 相符','133 相符','整段判定变化','总帧','纠偏帧','纠偏关节点次','起始秒','终止秒','出处']]
+for(const r of rows)csv.push([r.id,r.title,r.source,label[r.role],r.mode==='hold'?'秒':'次',r.expected,r.baseline,r.enhanced,r.baselineMatch,r.enhancedMatch,r.change,r.frames,r.fusion.changedFrames,r.fusion.changedJoints,r.offset,r.stop,r.url])
+write('results.csv','\ufeff'+csv.map(r=>r.map(fmt).join(',')).join('\r\n')+'\r\n')
+const docs=['本地对照实验 · 样片经过截取、去声或画面裁切，请勿转发私有回放包。','',
+  'human-muscle-rig 1.2.0 / Robin Neubauer / BodyParts3D (DBCLS) · CC BY 4.0',
+  'https://github.com/robin38n/human-muscle-rig/releases/tag/v1.2.0',
+  'https://creativecommons.org/licenses/by/4.0/',
+  '模型采用原作者的两套网格与蒙皮，运行时重定向、着色。女性教学体型来自同源重塑。',
+  'The appearance of U.S. Department of Defense (DoD) visual information does not imply or constitute DoD endorsement.',
+  ...rows.map(r=>[r.id,r.credit,r.url,meta.get(r.id).licenseUrl||''].join(' · ')),
+  '',read(join(root,'public/assets/three-LICENSE.txt'))]
+write('credits.txt',docs.join('\n')+'\n')
+for(const file of ['index.html','style.css'])copyFileSync(join(here,file),join(out,file))
+buildSync({entryPoints:[join(here,'viewer.js')],bundle:true,minify:true,format:'iife',target:'es2022',legalComments:'eof',outfile:join(out,'viewer.js')})
+console.log('Offline viewer built:',rows.length,'clips',rows.reduce((n,r)=>n+r.frames,0),'samples')

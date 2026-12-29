@@ -4,6 +4,8 @@
 
 在浏览器中导入单人健身视频，对照原片与三维肌骨人体，逐帧查看关节角、动作阶段和参与肌群。内置杠铃背蹲还可以比较不同负重假设下的 OpenSim 肌肉拉力估计。
 
+**三维人体和点位对照**　[男性体型](http://127.0.0.1:8787/?physique=male) · [女性体型](http://127.0.0.1:8787/?physique=female) · [模型来源和边界](docs/physiques.md) · [61 段配对结果](docs/dense-results.md) · [离线复测方法](docs/dense-method.md)。在同一动作的同一帧切换体型。浏览器导入仍用 33 点，133 点辅助通过离线批处理和本地回放包体验。
+
 **健身与拉伸**　[新增 11 个动作及 18 段实拍结果](docs/fitness-validation.md) · [31 个模板与拍摄条件](docs/movements.md)。导入时选「拉伸与动态活动」，静态按保持区间计时，摆腿按同侧往返计次。教学颜色显示目标区域，无法推算拉力。
 
 **首批真人试测**　[20 个动作逐项结果和原片时间](docs/real-video-validation.md) · [中英名称与动作说明](docs/movement-glossary.md) · [戴夫健身选段](docs/dave-candidates.md) · [本地复测与回放](test/real-video/README.md)。40 个片段中，19 段的程序计次或计时与 AI 抽帧目测相符。尚无独立教练标注，跨人准确率待验证。

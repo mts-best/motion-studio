@@ -33,6 +33,9 @@ jobs:
           node test/catalog.mjs
           node test/movements.mjs
           node test/stretch.mjs
+          node test/wholebody.mjs
+          node test/dense-viewer.mjs
+          node test/physique.mjs
           node test/alignment.mjs
           node test/review.mjs
           node test/real-video/check.mjs

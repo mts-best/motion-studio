@@ -40,6 +40,10 @@ function highlight(dir){
   for(let b of lookButtons)b.classList.toggle('on',b.dataset.view===dir)
 }
 function look(dir){view=dir;body.look(dir,d?.azimuth||0);highlight(dir)}
+function setPhysique(kind){
+  body.setPhysique(kind)
+  for(const b of all('#physique button'))b.setAttribute('aria-pressed',String(b.dataset.physique===kind))
+}
 function scaleColor(f,s){
   if(f<=0)return s[0][1]
   for(let j=1;j<s.length;j++){
@@ -343,7 +347,7 @@ function syncSupport(){
 }
 function toggleSupport(changeBar=false){
   if(changeBar){d.bar=!(d.bar&&d.support);d.support=true}else d.support=!d.support
-  d.rig=body.fromFrames(d.frames,d.support?d.param:null,d.bar)
+  d.rig=body.fromFrames(d.frames,d.support?d.param:null,d.bar,null,d.exercise)
   body.set(d.rig,d.exercise==='raise'||!d.support||d.bar,d.bar&&d.support)
   body.pose(frame)
   look(d.support?'source':'front')
@@ -358,7 +362,7 @@ function addRecording(data){
   const canSupport=['squat','curl','raise'].includes(exercise)&&stats.angle.some(Number.isFinite)
   const param=exercise==='squat'?stats.angle:'standing'
   let rig
-  try{rig=body.fromFrames(frames,canSupport?param:null,data.bar,data.study?.ik)}
+  try{rig=body.fromFrames(frames,canSupport?param:null,data.bar,data.study?.ik,exercise)}
   catch(e){if(d)body.pose(frame);throw e}
   let x=0,z=0
   for(const {w} of frames)if(w){
@@ -557,6 +561,7 @@ function controls(){
   }
   for(const b of choices)b.onclick=()=>load(library[b.dataset.id])
   for(const b of lookButtons)b.onclick=()=>look(b.dataset.view)
+  for(const b of all('#physique button'))b.onclick=()=>setPhysique(b.dataset.physique)
   for(const b of all('[data-close]'))b.onclick=()=>$(b.dataset.close).close()
   $('support').onclick=()=>toggleSupport()
   $('bar').onclick=()=>toggleSupport(true)
@@ -617,9 +622,10 @@ function controls(){
     $('still').disabled=true
     try{
       const caption=!d.support?'未启用支撑约束':d.bar?'双足固定，双腿对称，背杠握姿由模型补全':d.exercise==='squat'?'双足固定，双腿对称':'下肢为站姿补全，遮挡侧可能由对侧近似'
-      const img=await comparison(d,frame,body.capture,!$('overlay').hidden,caption)
+      const figure=body.physique==='female'?'女性教学体型':'男性教学体型'
+      const img=await comparison(d,frame,body.capture,!$('overlay').hidden,figure+' · '+caption)
       const a=elt('a'),url=URL.createObjectURL(img)
-      a.download='Motion-'+d.exercise+'-'+frame+'-compare.png';a.href=url
+      a.download='Motion-'+d.exercise+'-'+body.physique+'-'+frame+'-compare.png';a.href=url
       document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
     }catch(e){toast(e.message)}finally{$('still').disabled=false;$('save').close()}
   }
@@ -652,6 +658,7 @@ async function start(){
   controls();load(library.squat);$('loading').hidden=true
   requestAnimationFrame(tick)
   const args=new URLSearchParams(location.search),demo=args.get('demo'),template=args.get('import')
+  if(args.get('physique')==='female')setPhysique('female')
   if(args.get('compare')==='1')review.open()
   else if(support.some(m=>m.id===template))openImport(false,template)
   else if(demo)previewDemo(samples.find(s=>s.exercise===demo))

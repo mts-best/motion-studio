@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动作研究室 · 真人骨架与肌肉回放</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><b class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x=".75" y=".75" width="30.5" height="30.5" rx="10" fill="#153434" stroke="#28665f"/><path d="M4 17h6l3-9 5 16 3-10 2 3h5" stroke="#70edcd" stroke-width="2.5" stroke-linejoin="round"/></svg>Motion Studio</b><span class="crumb">骨架与肌肉回放</span><span class="file">本地分析 · 15 Hz</span></header>
+<main>
+<div class="totals"><div><small>真人片段</small><b id="size">—</b></div><div><small>33 点相符</small><b id="s33">—</b></div><div><small>133 点辅助相符</small><b id="s133">—</b></div><div><small>由错转对</small><b id="up">—</b></div><div><small>由对转错</small><b id="down">—</b></div><div class="explain">同一视频、时间和动作模板<br>按 AI 抽帧目测对照，计时容差 ±0.20 s<br><a href="results.csv">下载逐段对照表 ↓</a></div></div>
+<div class="workspace">
+<aside>
+<div class="query">
+<div class="row"><h2>实拍样本</h2><span id="count"></span></div>
+<input id="search" placeholder="搜索动作、素材" aria-label="搜索">
+<select id="filter" aria-label="筛选"><option value="">全部片段</option><option value="stretch">拉伸与动态活动</option><option value="diff">读数有变化</option><option value="improved">由错转对</option><option value="regressed">由对转错</option><option value="extra">负例与单列复核</option></select>
+</div>
+<div id="list"></div>
+</aside>
+<section>
+<div class="heading"><div><h1 id="title">正在加载</h1><span class="sub" id="source"></span></div><div class="group" id="branch"><button data-v="a">33 点</button><button data-v="b" aria-pressed="true">133 点辅助</button></div></div>
+<div class="pair">
+<div class="panel"><div class="bar"><b>真人原片</b><div class="group" id="dots"><button data-v="off">原片</button><button data-v="body">共同关节</button><button data-v="all" aria-pressed="true">全身点</button></div></div>
+<div class="visual" id="vidBox"><video id="video" playsinline muted preload="auto"></video><canvas id="landmarks"></canvas><span class="tag" id="clock"></span></div>
+<div class="bar"><span id="visible"></span><a id="origin" target="_blank" rel="noopener noreferrer">素材出处 ↗</a></div></div>
+<div class="panel"><div class="bar"><b>三维肌骨</b><div class="group" id="sex"><button data-v="male" aria-pressed="true">男</button><button data-v="female">女</button></div><button id="bones" aria-pressed="false">骨骼</button></div>
+<div class="visual" id="scene"><canvas id="model" aria-label="三维人体，拖动旋转，滚轮缩放"></canvas><span class="tag" id="phase"></span><p id="error" hidden></p></div>
+<div class="bar"><span>拖动旋转 · 滚轮缩放</span><div class="group" id="camera"><button data-v="front" aria-pressed="true">正面</button><button data-v="side">侧面</button><button data-v="back">背面</button></div></div></div>
+</div>
+<div class="transport"><button id="play" class="accent">播放</button><button id="prev" aria-label="前一帧">‹</button><button id="next" aria-label="后一帧">›</button><input type="range" id="seek" min="0" value="0" step="1" aria-label="按采样帧定位"><span id="time">—</span><select id="speed" aria-label="播放速率"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></div>
+<div class="summary"><div><small>AI 目测</small><b id="expected">—</b></div><div><small>33 点</small><b id="original">—</b></div><div><small>133 点辅助</small><b id="enhanced">—</b></div><div><small id="nowLabel">当前累计</small><b id="now">—</b></div><div class="trace"><div class="line"><span id="joint"></span><b id="aVal"></b><b id="bVal"></b></div><canvas id="plot" aria-label="双轨关节角曲线，单击跳转"></canvas></div></div>
+<div class="muscles"><div class="row"><h2>目标肌群</h2><span id="roleHint">教学示意</span></div><div id="zones"></div><p id="why"></p></div>
+<div class="notes"><b id="flag"></b><span id="note"></span><div id="credit"></div></div>
+</section>
+</div>
+<footer>133 点模式叠加 RTMW 二维原始观测，三维人体保留 33 点深度并校正共同关节。低可信点可隐藏或回退。转动模型不会改变角度与统计。体型由用户选择，两者共用动作分析。颜色用于讲解动作阶段与肌群角色，无法测量肌电或肌肉力。<br>
+<a href="https://github.com/robin38n/human-muscle-rig/releases/tag/v1.2.0" target="_blank" rel="noopener">human-muscle-rig 1.2.0</a> · Robin Neubauer / BodyParts3D · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="credits.txt">素材与许可</a> · 仅在获准的本地环境查看</footer>
+</main>
+<script src="catalog.js"></script><script src="viewer.js"></script>
+</body></html>
