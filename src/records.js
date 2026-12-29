@@ -1,9 +1,10 @@
+import {support} from './movements.js'
 import {validForce} from './study.js'
 // Motion Studio v1 contains the detected landmarks, never a video or URL.
 // Preserve original timestamps so a recording can be compared with its source.
 const KIND = 'motion-studio'
 const VERSION = 1
-const EXERCISES = ['squat', 'curl', 'raise', 'free']
+const EXERCISES = [...support.map(m=>m.id),'free']
 const RATES = [8, 15, 24]
 const MAX_FRAMES = 1441
 const MAX_SECONDS = 60
@@ -85,6 +86,10 @@ export function csv(d) {
     const { frames, stats, sim } = d
     requireValid(Array.isArray(frames) && frames.length, '当前没有可导出的动作帧。')
     const columns = ['序号', '原片时间_s', '关节角度_deg', '动作阶段', '已完成次数', '关键点可见度']
+    if (stats?.seconds) columns[4]='累计保持_s'
+    if (stats?.continuous) columns.push('本段持续_s')
+    if (stats?.legs) columns.push('左腿已完成次数','右腿已完成次数')
+    if (stats?.activeSide) columns.push('活动臂')
     if (d.ik) columns.push('假设负重_kg','髋屈曲_deg','踝关节_deg','躯干前倾_deg','最大力矩残差_Nm','最大容量占比','通过残差筛选')
     const forces = Object.entries(sim?.force ?? {})
     const groups = []
@@ -106,8 +111,11 @@ export function csv(d) {
         const phase = typeof stage === 'string' ? stage : stats?.phases?.[stage]
         const row = [
             i + 1, number(frame.t), number(stats?.angle?.[i]), textField(phase),
-            number(stats?.reps?.[i]), number(stats?.quality?.[i]),
+            number(stats?.seconds?.[i]??stats?.reps?.[i]), number(stats?.quality?.[i]),
         ]
+        if (stats?.continuous) row.push(number(stats.continuous[i]))
+        if (stats?.legs) row.push(...stats.legs.map(leg=>number(leg[i])))
+        if (stats?.activeSide) row.push(textField(stats.activeSide))
         const ok = !d.ik || validForce(sim,i)
         if (d.ik) row.push(d.kg, number(d.ik.hip[i]), number(d.ik.ankleJoint[i]), number(d.ik.trunk[i]),
             number(sim.residual[i]), number(sim.capacity[i]), ok ? 1 : 0)

@@ -1,0 +1,48 @@
+/* Paired video inspection shares the application's design tokens. */
+.catalogLink,#pairBtn{font-size:13px;text-decoration:none;color:var(--a);padding:7px 9px;border:1px solid var(--bd);border-radius:8px;white-space:nowrap}
+.catalogLink:hover,#pairBtn:hover{background:#1b2c36}
+#templateHint{border-inline-start:2px solid var(--a);padding:3px 9px;color:#c0e4df;margin-bottom:8px}
+#review{width:min(1060px,96vw);padding:19px 24px;max-height:94dvh;overscroll-behavior:contain}
+#review .line{justify-content:space-between}
+#review h2{font-size:21px}
+#review h3{font-size:14px;margin:0 0 7px}
+#review small,#review summary,#pairIntro{color:var(--m);font-size:12px}
+#review summary{margin-top:10px}
+#pairNote{font-size:13px;color:#ffce90;line-height:1.6;margin:9px 0}
+.pairCols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#pairInputs{margin:13px 0 7px}
+#pairInputs label{font-weight:600;color:#7ce9d8;font-size:13px}
+#pairInputs>div:nth-child(2) label{color:#ffd4a1}
+#pairInputs>div>div{display:flex;margin-top:5px;gap:6px}
+#pairInputs select{flex:1;text-overflow:ellipsis}
+#pairInputs button,#pairCsv,#pairPeak{border-color:#34495f;background:#1c2b3b}
+#evidence article{background:#0a101b;border:1px solid #293b4e;border-radius:10px;overflow:hidden}
+#evidence .line{padding:5px 9px;background:#152130}
+#evidence select{border:0;background:#1b2b3e;padding:4px 5px}
+#evidence button{color:#b2dad9;font-size:12px;padding:4px 6px}
+.pairView{position:relative;height:clamp(180px,32vh,382px)}
+.pairView video,.pairView canvas{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;display:block}
+.pairView b{position:absolute;left:9px;bottom:8px;font:12px/1.5 Consolas,monospace;padding:2px 7px;background:#07101ddd;border-radius:6px}
+#pairPlaybar{margin:11px 0 15px;gap:9px}
+#pairFrame{flex:1;min-width:20px;padding:0;accent-color:var(--a)}
+#pairStage{font-size:13px}
+#pairAnalysis{border-top:1px solid var(--bd);padding-top:12px}
+#findings button{display:block;text-align:left;padding:6px 9px;width:100%;font-size:13px;color:#d5e2ee;background:#1c2a39;margin:5px 0;white-space:normal}
+#findings button:hover{background:#293c50}
+#findings button:first-child{color:var(--a)}
+#review table{border-collapse:collapse;width:100%;font-size:13px}
+#review td,#review th{text-align:right;padding:4px;border-bottom:1px solid #2c3c4e}
+#review th{font-weight:400;color:var(--m)}
+#review td:first-child,#review th:first-child{text-align:left}
+#review td:last-child{color:#ffd4a1}
+#pairCsv{margin:8px 0 0;font-size:12px;padding:5px 8px}
+@media(max-width:1120px){header .local,header .logo small{display:none}}
+@media(max-width:760px){
+header .logo strong{display:none}header .nav{gap:3px}.catalogLink,#pairBtn,.nav button{font-size:12px;padding:6px}
+#review{padding:14px}#pairInputs,#pairAnalysis{grid-template-columns:1fr;gap:9px}
+#evidence .line{flex-wrap:wrap;padding:3px}#evidence{gap:6px}#evidence select{max-width:100%;font-size:12px}
+.pairView{height:clamp(145px,30vh,250px)}
+#pairStage{font-size:11px}#pairPlaybar button{font-size:12px;padding:5px}
+}
+@media(max-width:520px){header .logo{display:none}header .nav{width:100%;justify-content:space-between}header .nav button svg{display:none}header .nav #help{font-size:12px}header .nav #help:empty{display:none}}
+@media(max-width:380px){header .nav #help{display:none}}

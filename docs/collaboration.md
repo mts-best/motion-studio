@@ -2,6 +2,8 @@
 
 [项目主页](https://github.com/mts-best/motion-studio) · [协作者管理，仅管理员可操作](https://github.com/mts-best/motion-studio/settings/access) · [任务列表](https://github.com/mts-best/motion-studio/issues) · [代码评审](https://github.com/mts-best/motion-studio/pulls)
 
+[任务看板](work-board.md) · [需求与架构](requirements.md) · [AI 协作方式](ai-collaboration.md) · [复测与验收](verification.md)
+
 ## 给项目负责人
 
 这是个人账号下的公开仓库。根据合作方式选择入口。

@@ -1,3 +1,6 @@
+import {createReview} from './review.js'
+let review
+import {support} from './movements.js'
 import {drawDetails} from './detail.js'
 import {loadCase,validForce,visibleRegions} from './study.js'
 import {comparison} from './comparison.js'
@@ -106,6 +109,7 @@ function describe(){
   else msg=(d.record?d.support?(d.exercise==='squat'?'双腿按对称支撑重建，遮挡时可用对侧手臂补全。肌肉仅为教学标注。':'下肢采用站立姿势补全，遮挡时可能镜像手臂。肌肉仅为教学标注。'):'肌肉按所选动作标注，无法从视频测得个人肌力。':'颜色表示肌肉在动作中的典型作用。')+'点击肌肉可单独查看。'
   if(!showActivity&&!force&&d.bar&&d.support&&!bones&&solo<0)msg='双腿按对称支撑重建。背杠握姿由模型补全，重量未知。颜色仅表示典型肌肉作用。'
   if(!prediction&&d.record&&d.exercise==='squat'&&!force&&!bones&&solo<0)msg+='\n膝角轨迹不足以估计肌电，请选取双腿清晰、动作完整的片段。'
+  if(d.ex.experimental&&!bones&&solo<0)msg='实验模板 · 仅用合成轨迹测试。三维姿态未约束器械或地面接触，肌肉按教学角色着色。'
   put('explain',msg)
 }
 function isolate(i){
@@ -202,9 +206,12 @@ function drawFrame(i){
   if(force||showActivity)paint()
   const {angle,phases,phase,quality,reps}=d.stats,missing=angle[i]==null
   put('metricVal',missing?'—':angle[i].toFixed(1)+'°')
-  put('count',d.exercise==='free'?'':'完成 '+reps[i]+' / '+reps.at(-1)+' 次')
+  const {seconds,continuous,legs}=d.stats
+  put('count',d.exercise==='free'?'':seconds?'已累计 '+seconds[i].toFixed(1)+' s':
+    legs?'左 '+legs[0][i]+' · 右 '+legs[1][i]+' · 共 '+reps[i]+' 次':'完成 '+reps[i]+' / '+reps.at(-1)+' 次')
   put('confidence',!d.record?'':missing?'关键点不足':'可见度 '+Math.round(quality[i]*100)+'%')
-  put('phase',missing?'估计姿态':phases[phase[i]])
+  const duration=continuous&&phase[i]?' '+continuous[i].toFixed(1)+' s':''
+  put('phase',missing?'估计姿态':phases[phase[i]]+duration)
   put('tip',missing?'当前帧的关节估计不可靠。曲线保留缺口，三维回放可能使用相邻姿态补全。':d.ex.tips[phase[i]])
   for(const [j,b] of Array.from($('phases').children).entries())b.classList.toggle('on',!missing&&j===phase[i])
   $('cursor').style.left=100*i/last()+'%';$('scrub').value=i
@@ -266,14 +273,17 @@ function load(clip){
   for(const s of samples)s.btn?.classList.toggle('on',s.clip===d)
   for(const b of choices)b.classList.toggle('on',library[b.dataset.id]===d)
   for(const [b,r] of recordings)b.classList.toggle('on',r===d)
-  put('title',d.bar?'杠铃背蹲':d.record?({squat:'深蹲',curl:'弯举',raise:'侧平举',free:'自由动作'})[d.exercise]:d.ex.title)
+  put('title',d.bar?'杠铃背蹲':d.record?(support.find(m=>m.id===d.exercise)?.name||d.ex.title):d.ex.title)
   put('source',d.record?(video()?'视频估计':'动作记录')+' · '+d.name:d.sim?'OpenSim Moco · 纯仿真':'教学演示 · 合成动作')
   $('source').title=$('source').textContent
   syncSupport()
   put('screenCredit',d.example?.credit||'')
   put('metric',d.ex.joint)
   const st=d.stats
-  peak=st.angle.indexOf(Math.max(...st.angle.filter(Number.isFinite)))
+  const series=st.seconds?st.continuous:st.angle
+  peak=series.indexOf(Math.max(...series.filter(Number.isFinite)))
+  if(st.seconds&&!st.seconds.at(-1))peak=-1
+  put('peak',st.seconds?'最长保持':'最大角度')
   $('peak').disabled=peak<0
   const strip=$('phases');strip.replaceChildren();strip.hidden=d.exercise==='free'
   st.phases.forEach((label,j)=>{
@@ -308,8 +318,12 @@ function syncSupport(){
   $('support').classList.toggle('on',!!d.support)
   $('support').setAttribute('aria-pressed',String(!!d.support))
   if(d.record){
-    put('title',d.bar&&d.support?'杠铃背蹲':({squat:'深蹲',curl:'弯举',raise:'侧平举',free:'自由动作'})[d.exercise])
+    put('title',d.bar&&d.support?'杠铃背蹲':(support.find(m=>m.id===d.exercise)?.name||d.ex.title))
     put('source',d.ik?'OpenSim IK · Gait2392 · 视频估计':(video()?'视频估计':'动作记录')+(d.support?(d.exercise==='squat'?' · 双脚固定，左右对称':' · 下肢为站姿示意'):'')+' · '+d.name)
+    if(d.ex.experimental){
+      const side=d.stats.activeSide?' · '+d.stats.activeSide+'臂':''
+      put('source','实验模板 · '+(d.stats.seconds?'按姿势计时':'按角度计次')+side+' · '+d.name)
+    }
     $('source').title=$('source').textContent
   }
 }
@@ -327,7 +341,7 @@ function addRecording(data){
   const {frames,aspect,exercise}=data
   for(let f of frames)f.aspect=aspect
   const stats=analyze(frames,exercise)
-  const canSupport=exercise!=='free'&&stats.angle.some(Number.isFinite)
+  const canSupport=['squat','curl','raise'].includes(exercise)&&stats.angle.some(Number.isFinite)
   const param=exercise==='squat'?stats.angle:'standing'
   let rig
   try{rig=body.fromFrames(frames,canSupport?param:null,data.bar,data.study?.ik)}
@@ -354,11 +368,12 @@ function addRecording(data){
   del.onclick=()=>{
     if(!r.saved&&!window.confirm('此记录尚未导出，移除后将无法恢复。确定移除？'))return
     if(d===r)load(library[exercise]||library.squat)
-    recordings.delete(b);row.remove();release(r.video);$('empty').hidden=!!recordings.size
+    review?.forget(r);recordings.delete(b);row.remove();release(r.video);$('empty').hidden=!!recordings.size
   }
   recordings.set(b,r);row.append(b,del);$('clips').prepend(row);$('empty').hidden=true
   load(r)
   toast('已复刻 '+frames.length+' 帧，检测到人体 '+frames.filter(f=>f.p).length+' 帧')
+  return r
 }
 
 let pending=null,job=null,resume=false
@@ -381,12 +396,18 @@ function closeImport(){
   if(pending){const v=pending.v;pending=null;release(v)}
   upload.close()
   if(resume)play(true)
+  review?.resume(null)
 }
-function openImport(sample){
+function showImportHint(){
+  const id=$('activity').value
+  const m=support.find(x=>x.id===(id==='backSquat'?'squat':id))
+  put('templateHint',m?(m.demo?'':m.mode==='hold'?'实验计时 · ':'实验计次 · ')+m.hint:'自由回放只显示膝角，不计次。')
+}
+function openImport(sample,template){
   if(!d)return
   resume=playing;play(false)
   put('message','');put('filename','也可以拖入 MP4 或 WebM')
-  $('activity').value=d.exercise;$('start').value='0';$('end').value=''
+  $('activity').value=template||(d.bar?'backSquat':d.exercise);showImportHint();$('start').value='0';$('end').value=''
   put('credit','');for(const b of all('#examples button'))b.classList.remove('on')
   setBusy(false);upload.showModal()
   if(sample)prepare(null,sample===true?samples[0]:sample)
@@ -397,6 +418,7 @@ function prepare(file,example){
   const v=elt('video'),name=file?.name??example?.name??'深蹲动画 · 测试片'
   pending={v,name,example};setBusy(false)
   if(!file)$('activity').value=example?.bar?'backSquat':example?.exercise||'squat'
+  showImportHint()
   put('credit',example?example.credit:'')
   for(const btn of all('#examples button'))btn.classList.toggle('on',btn.textContent===name)
   put('message','正在读取视频…');put('filename',name)
@@ -429,9 +451,9 @@ async function run(){
   try{
     const {frames}=await detectVideo(v,{start,end,fps,onProgress,signal:controller.signal})
     if(job!==controller)return
-    addRecording({frames,name,exercise,aspect,fps,end,video:v,example,bar})
+    const clip=addRecording({frames,name,exercise,aspect,fps,end,video:v,example,bar})
     v.onerror=v.onloadedmetadata=null
-    resume=false;pending=null;job=null;upload.close()
+    resume=false;pending=null;job=null;upload.close();review?.resume(clip)
   }catch(e){
     if(job!==controller)return
     console.error(e,e.cause)
@@ -493,6 +515,18 @@ function pointOptions(){
   $('face').classList.toggle('on',!!d.face)
 }
 function controls(){
+  const selector=$('activity')
+  for(const mode of ['reps','hold']){
+    const group=document.createElement('optgroup')
+    group.label=mode==='hold'?'实验 · 保持计时':'实验 · 动作计次'
+    for(const item of support.filter(m=>!m.demo&&m.mode===mode)){
+      const option=elt('option',item.name)
+      option.value=item.id
+      group.append(option)
+    }
+    selector.insertBefore(group,selector.querySelector('[value="free"]'))
+  }
+  selector.onchange=showImportHint
   $('solve').onclick=()=>{
     const i=frame,on=playing
     d.ik=d.ik?null:d.study.ik
@@ -590,9 +624,22 @@ async function start(){
     const frames=makeDemo(exercise)
     library[exercise]={exercise,frames,stats:analyze(frames,exercise),rig:body.fromFrames(frames),fps:30}
   }
+  review=createReview({
+    currentClip:()=>d,pause:()=>play(false),entries:()=>[...recordings.values()].reverse(),demos:()=>samples,openImport,
+    async inspect(entry,i){
+      if(entry.demo){
+        await previewDemo(entry.demo)
+        if(!entry.demo.clip||d!==entry.demo.clip)return
+        if(d.ik)$('solve').click()
+      }else load(entry)
+      jump(i)
+    }
+  })
   controls();load(library.squat);$('loading').hidden=true
   requestAnimationFrame(tick)
-  const demo=new URLSearchParams(location.search).get('demo')
-  if(demo)previewDemo(samples.find(s=>s.exercise===demo))
+  const args=new URLSearchParams(location.search),demo=args.get('demo'),template=args.get('import')
+  if(args.get('compare')==='1')review.open()
+  else if(support.some(m=>m.id===template))openImport(false,template)
+  else if(demo)previewDemo(samples.find(s=>s.exercise===demo))
 }
 start().catch(e=>{console.error(e);put('loading','无法启动三维场景。请用 Start.cmd 打开，确认浏览器支持 WebGL 2。')})

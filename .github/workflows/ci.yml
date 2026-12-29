@@ -28,6 +28,12 @@ jobs:
         run: npm run build
       - name: Check angles, repetitions and muscle atlas
         run: node test/exercises/check.mjs --atlas
+      - name: Check the movement catalogue, supported profiles and paired replays
+        run: |
+          node test/catalog.mjs
+          node test/movements.mjs
+          node test/alignment.mjs
+          node test/review.mjs
       - name: Check skeleton retargeting
         run: node test/retarget/check.cjs
       - name: Check JSON records and CSV export

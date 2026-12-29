@@ -2,6 +2,8 @@
 
 [回到项目](../README.md) · [协作指南](collaboration.md) · [认领任务](https://github.com/mts-best/motion-studio/issues)
 
+[七个开源项目的选型与许可](reference-projects.md) · [动作目录数据来源](../catalog/README.md) · [戴夫健身视频选材](video-sources.md) · [双视频对比设计](paired-video.md)
+
 先按动作找入口。**已接入**表示本仓库已有数据、处理代码或回放。**独立演示**表示在相关实验中用过，当前应用没有集成。**候选**表示查阅过或做过初筛，未用于当前模型训练。浏览内置示例无需另下训练集、RTMW 权重或 OpenSim 模型。
 
 | 想研究的动作 | 仓库现有结果 | 下一步可用的资料 |

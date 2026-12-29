@@ -4,6 +4,11 @@
 
 在浏览器中导入单人健身视频，对照原片与三维肌骨人体，逐帧查看关节角、动作阶段和参与肌群。内置杠铃背蹲还可以比较不同负重假设下的 OpenSim 肌肉拉力估计。
 
+**双视频试用**　启动本地服务后打开 [动作目录](http://127.0.0.1:8787/catalog.html) 或 [双视频对比](http://127.0.0.1:8787/?compare=1)。897 项可检索，20 个手选模板支持单片分析，其中 9 种可做逐次对照。内置 3 段真人记录。跨人精度和两段独立视频的浏览器同步仍待验证。
+
+- [动作清单和拍摄条件](docs/movements.md) · [双视频操作](docs/paired-video.md) · [候选视频](docs/video-sources.md) · [参考项目评估](docs/reference-projects.md)
+- [项目协作看板](docs/work-board.md) · [需求和架构](docs/requirements.md) · [验收标准](docs/acceptance.md) · [验证记录](docs/verification.md) · [AI 分工与远程协作](docs/ai-collaboration.md)
+
 ![真人背蹲关键点和 OpenSim 估计拉力](docs/opensim-squat.png)
 
 上图为原片 7.27 秒的背蹲，按 **20 kg 假设负重** 着色。关节接近模型限位，部分肌束已达到设定上限。[基础姿态对照](docs/squat.png) · [全部任务](https://github.com/mts-best/motion-studio/issues)。原片来自 Goulart / [wger](https://wger.de/api/v2/video/145/)，画面经节选、裁切和标注，按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 分享。
