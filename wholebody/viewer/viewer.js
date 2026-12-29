@@ -8,6 +8,7 @@ const $=id=>document.getElementById(id)
 const text=(id,value)=>{$(id).textContent=value}
 const video=$('video'),seek=$('seek')
 const rows=window.motionPairs
+let grip=false
 const format=(r,v)=>v==null?'—':r.mode==='hold'?v.toFixed(2)+' s':v+' 次'
 const deltaColor=r=>r.role!=='positive'?'':r.change
 const status=r=>r.role==='negative'?'负例':r.role==='review'?'单列复查':r.change==='improved'?'由错转对':
@@ -190,8 +191,14 @@ function setup(reset=false){
   try{
     const poses=branch==='b'?pack.fused.frames:pack.raw.frames
     for(const x of poses)x.aspect=pack.raw.aspect
-    tracks=body.fromFrames(poses,null,false,null,current.exercise)
-    body.set(tracks,true)
+    const angles=stats[branch].angle
+    const locked=grip&&current.exercise==='squat'&&angles.some(Number.isFinite)
+    tracks=body.fromFrames(poses,locked?angles:null,locked,null,current.exercise)
+    body.set(tracks,true,locked)
+    $('grip').setAttribute('aria-pressed',String(locked))
+    $('grip').disabled=!angles.some(Number.isFinite)
+    $('gripHint').hidden=$('grip').hidden
+    text('gripHint',locked?'握杠与支撑 · 模型推断':'原始重建 · 无约束')
     if(reset){body.look('front');mark('camera','front')}
     body.pose(Math.max(frame,0))
     $('model').style.visibility='visible'
@@ -240,9 +247,14 @@ function toggle(){
     video.play().catch(()=>text('visible','无法播放本地视频'))
   }else video.pause()
 }
-async function open(r){
+async function open(r,startFrame=0){
   const index=++seq
   current=r;frame=solo=-1;pack=tracks=pinned=null
+  grip=r.exercise==='squat'&&r.equipment==='backBar'
+  $('grip').hidden=!grip
+  $('grip').disabled=true
+  $('gripHint').hidden=true
+  $('orbitHint').hidden=grip
   $('zones').replaceChildren()
   const plot=$('plot')
   plot.getContext('2d').clearRect(0,0,plot.width,plot.height)
@@ -283,6 +295,7 @@ async function open(r){
     $('landmarks').width=dense.width;$('landmarks').height=dense.height
     zones()
     setup(true)
+    step(Number.isInteger(startFrame)&&startFrame>=0&&startFrame<raw.frames.length?startFrame:0)
     $('model').style.visibility=tracks?'visible':'hidden'
     refresh(true)
   }catch(e){if(index===seq)error(e.message)}
@@ -291,6 +304,12 @@ bind('branch',value=>{branch=value;setup();refresh(true)})
 bind('dots',value=>{overlay=value;refresh(true)})
 bind('sex',value=>{sex=value;if(body){body.setPhysique(value);refresh(true)}})
 bind('camera',value=>body?.look(value))
+$('grip').onclick=()=>{
+  if(!pack||!body||$('grip').hidden||$('grip').disabled)return
+  step(Math.max(0,frame))
+  grip=!grip
+  setup()
+}
 $('bones').onclick=()=>{bones=!bones;$('bones').setAttribute('aria-pressed',String(bones));refresh(true)}
 seek.oninput=()=>step(+seek.value)
 $('speed').onchange=()=>video.playbackRate=Number($('speed').value)
@@ -301,6 +320,10 @@ $('plot').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();step(Math.
 video.onclick=toggle
 video.onpause=()=>text('play','播放')
 video.onplay=()=>text('play','暂停')
+video.onloadedmetadata=()=>{
+  // Browsers can load the video header after the pose archive has already opened.
+  if(pack&&pinned!=null)video.currentTime=imageTime(pinned)+.0001
+}
 video.onseeked=video.onloadeddata=()=>refresh(true,video.currentTime)
 video.onended=()=>refresh(true,video.currentTime)
 video.onerror=()=>text('visible','找不到视频，请保留 clips 文件夹')
@@ -319,4 +342,9 @@ sync()
 models()
 const params=new URLSearchParams(location.search)
 if(params.get('model')==='female')$('sex').children[1].click()
-open(rows.find(r=>r.id===params.get('clip'))||rows[0])
+const preset=document.body?.dataset??{}
+const clipId=params.get('clip')??preset.clip
+const dots=params.get('dots')??preset.dots
+if(dots)Array.from($('dots').children).find(b=>b.dataset.v===dots)?.click()
+const initial=rows.find(r=>r.id===clipId)
+open(initial||rows[0],initial?Number(params.get('frame')??preset.frame??0):0)

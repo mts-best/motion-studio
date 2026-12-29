@@ -21,7 +21,7 @@ export function milestones(tree){
       ['骨架重定向','真人视频驱动三维人体','docs/retarget.md'],
       ['骨长标定','关节约束与肌肉形变','calibration/README.md'],
       ['男女肌骨模型','同帧切换 · 118 个关节','docs/physiques.md'],
-      ['支撑与接触','待修复悬空与倒置','#3',2]],
+      ['背杠与支撑','双手约束 · 其余接触待验','wholebody/viewer/README.md',1]],
     ['#7FB9FF','肌肉分析',
       ['OpenSim 逆解','杠铃背蹲 · 三档负重','biomechanics/README.md'],
       ['深蹲肌电预测','按受试者留一验证','activity/README.md'],

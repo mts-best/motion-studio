@@ -101,8 +101,8 @@ async function main(){
   // Missing or incomplete angle channel falls back to the original mode.
   const subset=frames.slice(0,4),orig=angles.slice(0,4)
   assert.deepEqual(retarget(scene,subset,orig,true,{knee:orig}),retarget(scene,subset,orig,true))
-  assert.deepEqual(barOffset({knee:orig},subset.length).toArray(),[0,.009,-.107])
+  assert.deepEqual(barOffset({knee:orig},subset.length).toArray(),[0,-.055,-.112])
   assert.deepEqual(retarget(scene,subset,null,true,ik),retarget(scene,subset,null,true))
-  assert.deepEqual(barOffset(ik,subset.length).toArray(),[0,.009,-.107])
+  assert.deepEqual(barOffset(ik,subset.length).toArray(),barOffset(false).toArray())
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

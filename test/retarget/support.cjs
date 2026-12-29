@@ -60,9 +60,12 @@ async function main(){
         errors.push(Math.abs((angles[0]+angles[1])/2-stats.angle[i]))
       }
       if(bar&&track===rig)for(const [name,sign] of [['l',1],['r',-1]]){
-        const grip=scene.getObjectByName('spine_05').localToWorld(scene.getObjectByName('neck_01').position.clone().add(V(.36*sign,.009,-.107)))
+        const grip=scene.getObjectByName('spine_05').localToWorld(scene.getObjectByName('neck_01').position.clone().add(V(.36*sign,-.055,-.112)))
         const joint=p('hand_'+name)
-        const center=p('middle_01_'+name).sub(joint).setLength(.061).add(joint)
+        const palm=p('middle_01_'+name).sub(joint).normalize()
+        const forward=V(1,0,0).applyQuaternion(scene.getObjectByName('spine_05').getWorldQuaternion(new T.Quaternion()))
+        const normal=forward.cross(palm).normalize()
+        const center=joint.clone().addScaledVector(palm,.074).addScaledVector(normal,.034)
         assert(center.distanceTo(grip)<.001,'bar grip lost')
       }
       let a=p('foot_l'),b=p('foot_r')

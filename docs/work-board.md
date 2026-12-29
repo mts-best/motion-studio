@@ -4,6 +4,10 @@
 
 **当前要解决的问题**　用户选定一次参考动作后，能否看出自己第几次、哪个阶段、哪个关节相差多少，并回到两段原片核实？看板按交接节点更新，实时分支、评审和测试状态见 GitHub。
 
+## 背杠深蹲回放 · [#3](https://github.com/mts-best/motion-studio/issues/3)
+
+主线已修复两条已标注背杠样片的双手脱杠和双脚漂移，保留[同帧原始重建](../wholebody/viewer/README.md)。模型测试覆盖两套体型、两路输入、局部遮挡与手腕深度跳变。后续独立复核要对照实际杠轴、手部关键点和脚部接触，分别验证站位不对称、松手和非背杠变式。在此之前不根据模型约束给真人打分。其他动作的支撑问题继续跟踪。
+
 ## 录像计次、动作复核与多机位验证
 
 [候选 539069b](recorded-review.md) 已完成[独立计次复验](https://github.com/mts-best/motion-studio/issues/8#issuecomment-8178677640)，原方法 3/5、候选 5/5，裁尾和三帧缺失仍有风险。动作复核跟踪 [#17](https://github.com/mts-best/motion-studio/issues/17)。新方法和对照留在[探索分支科技树](https://github.com/mts-best/motion-studio/blob/explore/docs/development-tree.md)，不替换默认值。

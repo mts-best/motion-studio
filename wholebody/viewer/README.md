@@ -15,6 +15,25 @@ node test/dense-viewer.mjs ../outputs/motion-studio-v6
 - 男、女模型可在同一时刻切换。拖动旋转，滚轮缩放。点肌群标签或人体着色区可突出相应部位。肌群按模板作用着色，角度或侧别无效时会隐藏部分提示。姿态可能使用相邻帧补全。低可信二维观测不参与纠偏，33 点深度原样保留。
 - 可在地址末尾加 `?clip=pullup&model=female`。来源、采样条件和限制见 [61 段结果](../../docs/dense-results.md) 与[体型说明](../../docs/physiques.md)。
 
+## 背杠握姿与足底支撑
+
+打开输出目录中的 `grip.html`，或访问 `index.html?clip=squat__d&frame=57&dots=body`。默认显示原片采样时刻 73.16 秒、133 点辅助和二维共同关节。点三维面板下方的「握杠约束」可在同一帧切换约束前后。切回原始重建可以看到被遮挡或深度跳变的手臂。左侧二维观测、曲线、计次和肌群着色依据始终不变。
+
+仅 `squat__d` 和 `squat` 两条背杠片段由素材标注开启该选项。未识别杠轴、真实握距和握力。固定 72 cm 握距、对称站姿、预设握姿和上背杠位都属于模型假设。不能用它判断真人是否松手、杠倾斜或单侧抬脚。见[重定向说明](../../docs/retarget.md)和[验证记录](../../docs/verification.md)。
+
+```powershell
+node test/retarget/recorded-grip.mjs
+# 已备齐本地数据时追加两段视频回归和同帧对照
+node test/retarget/recorded-grip.mjs --local
+node wholebody/viewer/grip-bake.mjs
+$OutputEncoding = [Text.UTF8Encoding]::new($false)
+$scene = Get-Content -Raw -Encoding utf8 wholebody/viewer/grip-render.py
+$scene | blender -b --factory-startup --python-exit-code 1 --python-expr "import sys;exec(sys.stdin.buffer.read().decode('utf-8-sig'))"
+$scene | blender -b --factory-startup --python-exit-code 1 --python-expr "import sys;exec(sys.stdin.buffer.read().decode('utf-8-sig'))" -- --views
+```
+
+两次渲染生成 `grip-comparison.png` 和 `grip-views.png`。三视图中侧面隐藏杠铃片，便于查看握姿。图像仅使用模型，保存在本地输出目录。
+
 ## 可选静帧
 
 `node wholebody/viewer/bake.mjs build/dense61 raise 46` 调用实际三维重定向与蒙皮，输出两套网格。下列命令用 Blender 5.3 渲染带角色图例的同帧侧平举预览。默认中文字体为 Windows 微软雅黑。其他系统请先在脚本中指定可用的中文字体。

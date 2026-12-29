@@ -16,7 +16,7 @@ const html=read(new URL('index.html',dir))
 const source=read(new URL('viewer.js',dir)).replace(/^import .+$/gm,'')
 const raw=decodeRecord(read(new URL('../public/assets/squat-record.json',import.meta.url)))
 const dense=JSON.parse(read(new URL('../wholebody/dense.json',import.meta.url)))
-const sample={id:'squat',exercise:'squat',title:'深蹲',role:'positive',mode:'reps',source:'test',offset:0,stop:10,
+const sample={id:'squat',equipment:'backBar',exercise:'squat',title:'深蹲',role:'positive',mode:'reps',source:'test',offset:0,stop:10,
   expected:2,baseline:2,enhanced:analyze(fuse(raw,dense).record.frames,'squat').reps.at(-1),note:'',credit:''}
 const payload=gzipSync(JSON.stringify({raw,dense})).toString('base64')
 const noop=()=>{}
@@ -45,12 +45,16 @@ let onFrame
 ui.video.requestVideoFrameCallback=cb=>{onFrame=cb}
 let window={motionPairs:[sample],localMotion:{},addEventListener:noop}
 const document={
+  body:{dataset:{clip:'squat',frame:'57',dots:'body'}},
   head:{append(script){window.localMotion.squat=payload;script.onload()}},
   getElementById:id=>ui[id],createElement:()=>new Element()
 }
 let index=0,bodyShape='male',poseCount=0,layers=[],skel=false,geometry=[]
+const rigs=[],equipment=[]
 const body={
-  draw:noop,look:noop,set:noop,fromFrames(frames){geometry.push(frames);return {}},
+  draw:noop,look:noop,set:(data,wide,bar)=>equipment.push(bar),fromFrames(frames,angles,bar){
+    geometry.push(frames);rigs.push({angles,bar});return {}
+  },
   pose(i){index=i;poseCount++},setPhysique(k){bodyShape=k},
   color(a,selected,bones){layers=a;skel=bones}
 }
@@ -61,7 +65,13 @@ runInNewContext(source,{
 for(let n=0;!poseCount&&n<100;n++)await new Promise(resolve=>setTimeout(resolve,10))
 assert(ui.error.hidden,ui.error.textContent)
 assert.equal(bodyShape,'female')
-assert.equal(index,0)
+assert.equal(index,57)
+assert.equal(ui.dots.children[1].attrs['aria-pressed'],'true')
+ui.video.currentTime=0
+ui.video.onloadedmetadata()
+assert.equal(ui.video.currentTime,(dense.frames[57].ptsTime??raw.frames[57].t)+.0001)
+ui.video.onseeked()
+assert.equal(index,57)
 assert.equal(layers.length,exercises.squat.muscles.length)
 ui.seek.value=45;ui.seek.oninput();assert.equal(index,45)
 ui.sex.children[0].click();assert.equal(index,45);assert.equal(bodyShape,'male')
@@ -71,6 +81,17 @@ assert.equal(index,45)
 assert.equal(geometry.length,2)
 assert.equal(geometry[1][45].w[25].x,raw.frames[45].w[25].x)
 assert.equal(geometry[0][45].w[25].x,fuse(raw,dense).record.frames[45].w[25].x)
+assert.deepEqual(equipment,[true,true])
+assert.deepEqual(rigs[1].angles,analyze(raw.frames,'squat').angle)
+assert.equal(ui.grip.attrs['aria-pressed'],'true')
+ui.grip.click()
+assert.equal(index,45)
+assert.equal(rigs.at(-1).angles,null)
+assert(!equipment.at(-1)&&!rigs.at(-1).bar)
+assert.equal(ui.grip.attrs['aria-pressed'],'false')
+ui.grip.click()
+assert.equal(index,45)
+assert(equipment.at(-1)&&rigs.at(-1).bar)
 ui.bones.click();assert(skel)
 ui.zones.children[0].click();assert(!skel)
 ui.play.click();assert(!ui.video.paused);ui.play.click();assert(ui.video.paused)
@@ -86,10 +107,13 @@ assert.match(ui.visible.textContent,/\/ 12 点/)
 assert.match(ui.s33.textContent,/计次.*\n计时/)
 ui.dots.children[0].click();assert.equal(ui.visible.textContent,'仅显示原视频')
 const oldZone=ui.zones.children[0]
+sample.equipment=null
 const switching=ui.list.children[0].click()
 assert.equal(ui.zones.children.length,0)
 oldZone.click()
 await switching
+assert.equal(index,0)
+assert(ui.grip.hidden&&!equipment.at(-1)&&!rigs.at(-1).bar)
 assert.equal(ui.zones.children.length,layers.length)
 ui.filter.value='extra';ui.filter.onchange();assert.equal(ui.list.children.length,0)
 console.log('Offline comparison controller: pose, physique, filters, playback, overlays and muscles passed')
@@ -97,6 +121,8 @@ const out=process.argv[2]
 if(out){
   const rows=JSON.parse(read(join(out,'catalog.js')).split('window.motionPairs=')[1].trim().slice(0,-1))
   assert.equal(rows.length,61)
+  assert.deepEqual(rows.filter(r=>r.equipment==='backBar').map(r=>r.id).sort(),['squat','squat__d'])
+  assert(read(join(out,'grip.html')).includes('data-clip="squat__d" data-frame="57"'))
   let n=0
   for(const r of rows){
     assert(/^[A-Za-z0-9_]+$/.test(r.id))

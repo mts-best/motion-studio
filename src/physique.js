@@ -156,7 +156,7 @@ export function createPhysiques(roots,initial='male'){
   function fromFrames(frames,angles=null,bar=false,ik=null,exercise=null){
     // retarget reads the immutable inverse bind matrices, never the last pose.
     const track=retarget(models.male.root,frames,angles,bar,ik)
-    paired.set(track,{female:retarget(models.female.root,frames,angles,bar,ik),
+    paired.set(track,{female:retarget(models.female.root,frames,angles,bar,ik,'female'),
       anchor:overheadMoves.has(exercise)?'thigh':floorAnchors.get(exercise),overhead:overheadMoves.has(exercise)})
     return track
   }

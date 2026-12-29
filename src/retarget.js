@@ -245,6 +245,9 @@ function supportedPose(frames,dirs,angles){
       }
       return local(d(a,b))
     }
+    // Only a visible, same-side upper arm may guide the elbow pole. Do not
+    // steer a loaded grip using a mirrored limb or a stale wrist depth.
+    get.elbows=[0,1].map(j=>confidence(frames[i],[11+j,13+j])>=.55?local(d(11+j,13+j)):null)
     get.dt=d.dt;get.support={bend,tibia}
     return get
   })
@@ -321,18 +324,21 @@ function supportedLeg(rig,support,suffix,sign,abs){
   abs('foot',axis(Y,correction))
 }
 
-// Shaft centre relative to neck_01, in spine_05 coordinates. The optional IK
-// posture uses the upper trapezius surface plus the 16 mm shaft radius.
-export function barOffset(ik,n=ik?.knee?.length){
-  return ik===true||validIK(ik,n)?V(0,-.009,-.091):V(0,.009,-.107)
+// Shaft centre relative to neck_01, in spine_05 coordinates. Preserve the
+// fitted IK reference. For video-only playback each pinned GLB uses its own
+// upper-back surface and a 16 mm shaft radius (see recorded-grip.mjs).
+export function barOffset(ik,n=ik?.knee?.length,kind='male'){
+  if(ik===true||validIK(ik,n))return V(0,-.009,-.091)
+  return kind==='female'?V(0,-.046,-.0975):V(0,-.055,-.112)
 }
 
 // Both hands close on the bar attached to spine_05 in body.js. Solve the
 // two-link arm for a wrist target *behind* the bar, leaving room for the
 // palm. Put axial rotation on the radius rather than rolling the entire ulna.
-function backGrip(rig,trunk,bend,suffix,sign,abs,rel){
+function backGrip(rig,trunk,d,suffix,sign,abs,rel,previous,i){
+  const {bend,lean}=d.support, ik=Number.isFinite(lean)
   const {rest,offset}=rig
-  const grip=rest.neck_01.clone().add(barOffset(true)).addScaledVector(X,sign*.36)
+  const grip=rest.neck_01.clone().add(d.bar).addScaledVector(X,sign*.36)
   const depth=T.MathUtils.smoothstep(bend,8,118)
   const palmAxis=apply(axis(X,12-6*depth),Y)
   const palmNormal=unit(Z.clone().projectOnPlane(palmAxis))
@@ -342,6 +348,21 @@ function backGrip(rig,trunk,bend,suffix,sign,abs,rel){
   const a=humerus.length(),b=ulna.length()
   const along=(a*a-b*b+length*length)/(2*length)
   const pole=unit(V(.14*sign,-1,-.38+.18*depth).projectOnPlane(line))
+  if(!ik){
+    // The wrist target fixes a circle of possible elbows. Follow only a small,
+    // rate-limited excursion about the nominal pole, fading back on occlusion.
+    const measured=d.elbows?.[i]
+    // Blend before projecting onto the elbow plane. A unit prior plus a
+    // perturbation of length sin(15°) has a maximum turn of 15°, without
+    // clipping all stronger observations to an identical arm pose.
+    const goal=pole.clone()
+    if(measured)goal.addScaledVector(apply(trunk.clone().invert(),measured),Math.sin(Math.PI/12))
+    const alpha=shortestAngle(pole,goal,line)
+    const key='elbow'+suffix, last=previous[key]??0
+    const delta=(alpha-last)*(1-Math.exp(-d.dt/.12))
+    const twist=previous[key]=last+clamp(delta,-55*d.dt,55*d.dt)
+    pole.applyQuaternion(axis(line,twist))
+  }
   const upperVec=line.multiplyScalar(along).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-along*along)))
   const foreVec=reach.sub(upperVec),f=unit(foreVec)
   const upper=swing(humerus,upperVec)
@@ -402,31 +423,8 @@ function pose(rig,d,previous){
     const suffix='_'+s;
     const rel=(k,q)=>{local[k+suffix]=q};
     const abs=(k,q)=>{target[k+suffix]=q};
-    if(d.bar&&useIK){
-      backGrip(rig,trunk,d.support.bend,suffix,sign,abs,rel)
-    }else if(d.bar){
-      // Both hands are fixed on a bar behind the neck. The elbow lies on the
-      // intersection of the upper-arm and forearm reach spheres in trunk space.
-      const shoulder=rest['upper_arm'+suffix]
-      const grip=rest.neck_01.clone().add(barOffset(false)).addScaledVector(X,sign*.36)
-      const toGrip=grip.sub(shoulder),axisGrip=unit(toGrip),span=toGrip.length()
-      const humerus=offset['forearm'+suffix],ulna=diff(rest['hand'+suffix],rest['forearm'+suffix])
-      const a=humerus.length(),b=ulna.length()+.061,reach=(a*a-b*b+span*span)/(2*span)
-      const pole=unit(V(.2*sign,-1,-.65).projectOnPlane(axisGrip))
-      const u=axisGrip.multiplyScalar(reach).addScaledVector(pole,Math.sqrt(Math.max(0,a*a-reach*reach)))
-      const f=unit(toGrip.sub(u)),elbowAxis=unit(u)
-      const upper=swing(humerus,u)
-      upper.premultiply(axis(elbowAxis,shortestAngle(apply(upper,Z),f,elbowAxis)))
-      const fore=align(upper,ulna,f)
-      const palm=align(fore,offset['middle_01'+suffix],f)
-      const roll=shortestAngle(apply(palm,diff(rest['index_01'+suffix],rest['little_01'+suffix])),V(-sign,0,0),f)
-      const turn=axis(f,roll)
-      abs('upper_arm',trunk.clone().multiply(upper))
-      abs('forearm',trunk.clone().multiply(turn).multiply(fore))
-      abs('radius',trunk.clone().multiply(turn).multiply(fore))
-      abs('hand',trunk.clone().multiply(turn).multiply(palm))
-      for(const digit of ['little','ring','middle','index'])for(let k=1;k<=3;k++)
-        rel(digit+'_0'+k,axis(V(-1,0,-sign*.16),[0,65,72,42][k]))
+    if(d.bar){
+      backGrip(rig,trunk,d,suffix,sign,abs,rel,previous,i)
     }else{
     const u=d(11+i,13+i), f=d(13+i,15+i);
     // Keep the IK torso's shoulder midpoint fixed when hiding the bar.
@@ -540,7 +538,7 @@ function pose(rig,d,previous){
   return {local,root};
 }
 
-export function retarget(root,frames,squatAngles=null,bar=false,ik=null){
+export function retarget(root,frames,squatAngles=null,bar=false,ik=null,kind='male'){
   if(!Array.isArray(frames)||!frames.length)throw Error('没有可用于动作重建的帧');
   const rig=readBind(root),raw=prepare(frames);
   const hasIK=squatAngles!=='standing'&&validIK(ik,frames.length)
@@ -549,8 +547,9 @@ export function retarget(root,frames,squatAngles=null,bar=false,ik=null){
   if(hasIK&&dirs!==raw)applyIK(dirs,ik,rig)
   const rot=Object.fromEntries(rig.names.map(k=>[k,[]])),pos={root:[]};
   const previous={};
+  const shaft=bar?barOffset(hasIK,frames.length,kind):null
   for(const d of dirs){
-    d.bar=bar&&!!d.support;
+    d.bar=d.support?shaft:null
     const frame=pose(rig,d,previous);pos.root.push(frame.root.toArray());
     for(const k of rig.names){
       const arr=rot[k],q=frame.local[k].normalize().toArray(),last=arr[arr.length-1];

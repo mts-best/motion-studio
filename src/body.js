@@ -66,11 +66,11 @@ export async function createBody(el,pick,rotated,{initial='male',loadModel=readM
   scene.add(roots.male,roots.female)
   // The bar is a visual reference for the grip. Its mass is unspecified.
   const bar=new T.Group()
-  const offset=new T.Vector3()
+  let barFit=null,barFrames=0
   function mountBar(){
     const {bones}=people.current
     bones.get('spine_05').add(bar)
-    bar.position.copy(bones.get('neck_01').position).add(offset)
+    bar.position.copy(bones.get('neck_01').position).add(barOffset(barFit,barFrames,people.kind))
   }
   function barrel(x,r,len,c){
     const piece=new T.Mesh(new T.CylinderGeometry(r,r,len,48),new T.MeshStandardMaterial({color:c,roughness:.44,metalness:.32}))
@@ -92,7 +92,7 @@ export async function createBody(el,pick,rotated,{initial='male',loadModel=readM
   }
   function set(data,wide,equipment=false,ik=null){
     people.set(data)
-    offset.copy(barOffset(ik,data.pos.root.length))
+    barFit=ik;barFrames=data.pos.root.length
     mountBar()
     bar.visible=equipment
     shoulder=wide

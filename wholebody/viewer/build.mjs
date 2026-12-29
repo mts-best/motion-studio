@@ -26,6 +26,9 @@ const meta=new Map(cohort().map(s=>[s.id,s]))
 const write=(name,content)=>writeFileSync(join(out,name),content)
 for(const folder of ['data','clips'])mkdirSync(join(out,folder),{recursive:true})
 const local=(key,buf)=>write('data/'+key+'.js','window.localMotion['+JSON.stringify(key)+']="'+buf.toString('base64')+'";\n')
+// Reviewed equipment labels for these source recordings only. Never infer a bar
+// from the squat exercise template, the number of visible wrists or the clip title.
+const backSquats=new Set(['squat__d','squat'])
 const rows=summary.rows.map(row=>{
   const m=meta.get(row.id)
   const v=join(dirname(m.path),'../../input',row.id+'.mp4')
@@ -35,7 +38,7 @@ const rows=summary.rows.map(row=>{
   local(row.id,gzipSync('{"raw":'+raw+',"dense":'+dense+'}',{level:3}))
   copyFileSync(v,join(out,'clips',row.id+'.mp4'))
   const credit=m.author?m.author+' · '+m.license:m.source
-  return {...row,offset:m.offset,stop:m.stop,note:m.note,url:m.url,source:m.source,credit}
+  return {...row,equipment:row.exercise==='squat'&&backSquats.has(row.id)?'backBar':null,offset:m.offset,stop:m.stop,note:m.note,url:m.url,source:m.source,credit}
 })
 const first=rows.findIndex(r=>r.id==='raise')
 if(first>0)rows.unshift(...rows.splice(first,1))
@@ -59,5 +62,8 @@ const docs=['本地对照实验 · 样片经过截取、去声或画面裁切，
 write('development.html',renderHTML(evaluate(loadRegistry()).tree))
 write('credits.txt',docs.join('\n')+'\n')
 for(const file of ['index.html','style.css'])copyFileSync(join(here,file),join(out,file))
+if(rows.some(r=>r.id==='squat__d'&&r.equipment==='backBar')){
+  write('grip.html',read(join(here,'index.html')).replace('<body>','<body data-clip="squat__d" data-frame="57" data-dots="body">'))
+}
 buildSync({entryPoints:[join(here,'viewer.js')],bundle:true,minify:true,format:'iife',target:'es2022',legalComments:'eof',outfile:join(out,'viewer.js')})
 console.log('Offline viewer built:',rows.length,'clips',rows.reduce((n,r)=>n+r.frames,0),'samples')
