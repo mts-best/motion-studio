@@ -1,3 +1,4 @@
+import {extraRules,extraExercises,activeArm,isIncludedAngle,holdObservation,timeHold} from './movements.js'
 // The body atlas uses adjacent texture cells for the right and left sides.
 // These are anatomical teaching labels, never EMG or predictions of force.
 function muscle(name, rightCells, role, note) {
@@ -55,6 +56,7 @@ export const exercises = {
             '沿原路径慢慢放下双臂，控制下落速度。',
         ],
     },
+    ...extraExercises,
     free: {
         title: '自由动作',
         joint: '膝关节屈曲',
@@ -68,6 +70,7 @@ const rules = {
     squat: { ids: [23, 25, 27], rest: 26, target: 60, phases: ['站立', '下蹲', '蹲底', '起立'] },
     curl: { ids: [11, 13, 15], rest: 34, target: 75, phases: ['准备', '弯举', '顶点', '放下'] },
     raise: { ids: [23, 11, 13], rest: 28, target: 55, phases: ['准备', '侧举', '顶点', '放下'] },
+    ...extraRules,
     free: { ids: [23, 25, 27], phases: Array(4).fill('自由动作') },
 }
 
@@ -129,16 +132,58 @@ function despike(raw, t, i) {
  */
 export function analyze(frames, name = 'free', fittedAngle = null) {
     if (!Object.hasOwn(rules, name)) name = 'free'
-    const { ids, rest, target, phases } = rules[name]
+    const { ids, phases } = rules[name]
     const t = frames.map(f => f?.t)
-    const obs = frames.map(f => measure(f, ids, name === 'raise'))
+    const included = isIncludedAngle(name)
+    const tracks = () => [0,1].map(offset=>frames.map(f=>side(f,ids,offset,included)))
+    if (name==='climber') {
+        // Independent per-leg cycles allow one knee to advance before the other
+        // leg has fully returned. A missing side never becomes a zero-degree knee.
+        const sides=tracks().map(series=>segment(series.map(s=>s||empty),t,rules[name]))
+        const out={angle:[],quality:[],phase:[],reps:[],phases:phases.slice(),legs:sides.map(s=>s.reps)}
+        for(let i=0;i<t.length;i++){
+            const leg=(sides[1].angle[i]??-1)>(sides[0].angle[i]??-1)?1:0
+            for(const key of ['angle','quality','phase'])out[key].push(sides[leg][key][i])
+            out.reps.push(sides[0].reps[i]+sides[1].reps[i])
+        }
+        return out
+    }
+    if (rules[name].mode==='hold'){
+        const obs=frames.map(f=>[0,1].map(j=>holdObservation(f,name,j,side(f,ids,j,included)))
+            .filter(Boolean).sort((a,b)=>b.quality-a.quality)[0]||empty)
+        return timeHold({angle:obs.map(a=>a.angle==null?null:+a.angle.toFixed(1)),quality:obs.map(a=>a.quality),
+            phase:[],reps:[],phases:phases.slice()},obs,t)
+    }
+    if (name==='oneRow'){
+        const arms=tracks(),active=activeArm(arms)
+        const obs=frames.map((_,i)=>arms[active]?.[i]||empty)
+        return {...segment(obs,t,rules[name]),activeSide:['左','右'][active]||''}
+    }
+    let obs = frames.map(f => measure(f, ids, included))
+    if (name==='crunch'){
+        const start=obs.filter((s,i)=>s.angle!=null&&t[i]-t[0]<=.4).map(s=>s.angle).sort((a,b)=>a-b)
+        const base=start[Math.floor(start.length/2)]
+        obs=obs.map(s=>s.angle==null||start.length<2?empty:{...s,angle:Math.max(0,s.angle-base)})
+    }
+    if(name==='tyson'){
+        // Start and finish at the bent-hip rock-back. A straight-body
+        // push-up alone cannot arm or complete this distinct profile.
+        const hips=frames.map(f=>measure(f,[11,23,25],false))
+        obs=obs.map((s,i)=>hips[i].angle==null?empty:s)
+        return segment(obs,t,rules[name],null,(i)=>hips[i].angle>=45,(i)=>hips[i].angle<45)
+    }
+    return segment(obs,t,rules[name],fittedAngle)
+}
+
+function segment(obs,t,rule,fittedAngle=null,restAllowed=()=>true,targetAllowed=()=>true) {
+    const {rest,target,phases}=rule
     const raw = obs.map(o => o.angle)
     const quality = obs.map(o => Math.round(o.quality * 1000) / 1000)
     const angle = fittedAngle ?? raw.map((a, i) => a === null ? null : Math.round(despike(raw, t, i) * 10) / 10)
-    const phase = Array(frames.length).fill(0)
-    const reps = Array(frames.length).fill(0)
+    const phase = Array(obs.length).fill(0)
+    const reps = Array(obs.length).fill(0)
     const result = { angle, phase, reps, quality, phases: phases.slice() }
-    if (name === 'free') return result
+    if (target==null) return result
 
     let armed = false, moving = false, count = 0, current = 0
     let last = -Infinity, start = 0, high = 0, peakIndex = 0, above = 0
@@ -158,7 +203,7 @@ export function analyze(frames, name = 'free', fittedAngle = null) {
         }
         if (x !== null && Number.isFinite(now)) {
             last = now
-            if (x <= rest) {
+            if (x <= rest && restAllowed(i)) {
                 labelTurn(i)
                 if (moving && armed && above >= 2 && now - start >= 0.30) count++
                 current = 0
@@ -173,7 +218,7 @@ export function analyze(frames, name = 'free', fittedAngle = null) {
                     moving = true
                 }
                 if (x > high) { high = x; peakIndex = i }
-                if (x >= target) above++
+                if (x >= target && targetAllowed(i)) above++
                 if (x <= high - 8) current = 3
                 else if (high >= target && (current === 2 || now - t[peakIndex] >= 0.07)) current = 2
                 else current = 1

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>动作目录 · Motion Studio</title>
+  <link rel="stylesheet" href="./catalog.css">
+  <link rel="icon" href="data:,">
+  <script type="module" src="./catalog.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M2 26 11 9l6 12 6-12 10 17M10 26l3-6m8 6 3-6" stroke-width="3.5"/><circle fill="currentColor" stroke="none" cx="17" cy="7" r="2.3"/></svg>
+      动作研究室 <small>MOTION STUDIO</small>
+    </a>
+    <a class="back" href="./">返回工作台 <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>动作目录</h1>
+      <div style="display:flex;gap:15px;flex-wrap:wrap;margin:8px 0;font-size:13px">
+        <a style="color:#72efd4" href="./?compare=1">双视频动作对比 ↗</a>
+        <a style="color:#72efd4" href="https://github.com/mts-best/motion-studio/blob/main/docs/video-sources.md" rel="noopener noreferrer" target="_blank">戴夫健身 · 18 条候选来源 ↗</a>
+      </div>
+      <p id="coverage" aria-live="polite">正在读取本地目录…</p>
+    </div>
+    <noscript>请启用 JavaScript 后重新打开目录。</noscript>
+    <div id="layout" hidden>
+      <aside>
+        <details id="tools" open>
+          <summary>视频分析模板 <span id="preset-count"></span></summary>
+          <p class="muted">选择动作导入视频，或打开真人示例查看教学分区。实验模板仅用合成轨迹测试。</p>
+          <ul id="templates"></ul>
+          <p class="muted" id="no-template" hidden>当前筛选下没有可分析的模板。</p>
+          <p class="boundary">相对肌电估计仅适用于深蹲。内置杠铃深蹲另有 OpenSim 拉力估计。</p>
+        </details>
+      </aside>
+      <section aria-label="动作资料查询">
+        <form id="filters" role="search">
+          <div class="find">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" id="search" aria-label="搜索动作、肌群或器械" placeholder="搜动作、肌群、器械，如 卧推 / bench press" autocomplete="off">
+          </div>
+          <div id="quick-gear" role="group" aria-label="按器械快速筛选"></div>
+          <div class="choices">
+            <label>肌群<select id="muscle"><option value="">全部肌群</option></select></label>
+            <label>器械<select id="equipment"><option value="">所有器械</option></select></label>
+            <label>类别<select id="category"><option value="">全部类别</option></select></label>
+            <label>功能<select id="feature">
+              <option value="">全部功能</option>
+              <option value="analysis">可导入分析</option>
+              <option value="reps">动作计次</option>
+              <option value="hold">保持计时</option>
+              <option value="demo">有真人教学示例</option>
+              <option value="emg">支持肌电估计</option>
+              <option value="info">仅资料</option>
+            </select></label>
+          </div>
+        </form>
+        <div id="standalone" hidden></div>
+        <div class="line">
+          <p id="results" role="status"></p>
+          <button id="reset" type="button">清除筛选</button>
+        </div>
+        <p class="explain">肌群筛选包含主要和辅助肌群。同一模板可用于多个器械变式。实验模板仅用合成轨迹测试。</p>
+        <div class="table" id="table">
+          <div class="row headings" aria-hidden="true">
+            <span>动作与器械</span><span>主要肌群</span><span>辅助肌群</span><span>可用功能</span>
+          </div>
+          <ul id="rows"></ul>
+          <p id="empty" hidden>没有匹配的动作。试试更短的关键词，或清除部分筛选。</p>
+        </div>
+        <nav id="pages" aria-label="结果翻页">
+          <button type="button" id="prev">上一页</button>
+          <span id="page"></span>
+          <button type="button" id="next">下一页</button>
+        </nav>
+      </section>
+    </div>
+    <footer>
+      资料取自 <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">Free Exercise DB ↗</a>（Unlicense）。
+      英文名称保留原有区分，支持常用中文关键词。仅精确匹配到模板的条目可直接分析。
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,327 @@
+[
+  {
+    "id": "squat",
+    "name": "深蹲",
+    "aliases": [
+      "徒手深蹲",
+      "杠铃背蹲",
+      "杯式深蹲",
+      "squat"
+    ],
+    "catalogIds": [
+      "Bodyweight_Squat",
+      "Barbell_Squat",
+      "Goblet_Squat"
+    ],
+    "hint": "关节侧面清晰，完整拍到脚和髋。杠铃背蹲可在下拉框单独选择。",
+    "demo": true,
+    "emg": true,
+    "mode": "reps"
+  },
+  {
+    "id": "curl",
+    "name": "弯举",
+    "aliases": [
+      "哑铃弯举",
+      "杠铃弯举",
+      "biceps curl"
+    ],
+    "catalogIds": [
+      "Dumbbell_Bicep_Curl",
+      "Barbell_Curl"
+    ],
+    "hint": "双臂同步，画面保留肩、肘和手腕。",
+    "demo": true,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "raise",
+    "name": "侧平举",
+    "aliases": [
+      "哑铃侧平举",
+      "lateral raise"
+    ],
+    "catalogIds": [
+      "Side_Lateral_Raise"
+    ],
+    "hint": "正面拍摄，双臂同时抬起和放下。",
+    "demo": true,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "pushup",
+    "name": "俯卧撑",
+    "aliases": [
+      "标准俯卧撑",
+      "push-up",
+      "pushup"
+    ],
+    "catalogIds": [
+      "Pushups"
+    ],
+    "hint": "建议侧面拍摄，从直臂开始，屈肘再伸直。",
+    "demo": false,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "tyson",
+    "name": "泰森俯卧撑",
+    "aliases": [
+      "迈克·泰森俯卧撑",
+      "Mike Tyson push-up"
+    ],
+    "catalogIds": [],
+    "hint": "侧面拍到肩、肘、腕、髋、膝。从屈髋后坐开始，前移屈肘再回到后坐。",
+    "demo": false,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "climber",
+    "name": "登山跑",
+    "aliases": [
+      "登山者",
+      "mountain climbers"
+    ],
+    "catalogIds": [
+      "Mountain_Climbers"
+    ],
+    "hint": "侧面或斜侧面拍摄全身。单腿提膝再伸回记一次，左右分开累计。",
+    "demo": false,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "bridge",
+    "name": "臀桥",
+    "aliases": [
+      "仰卧臀桥",
+      "glute bridge"
+    ],
+    "catalogIds": [
+      "Butt_Lift_Bridge",
+      "Barbell_Glute_Bridge"
+    ],
+    "hint": "侧面拍到肩、髋、膝。髋部从低位抬起再回落。",
+    "demo": false,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "crunch",
+    "name": "卷腹",
+    "aliases": [
+      "仰卧卷腹",
+      "crunches"
+    ],
+    "catalogIds": [
+      "Crunches"
+    ],
+    "hint": "侧面拍摄，先在平躺起始位停留半秒。显示肩髋膝夹角相对起始的变化。",
+    "demo": false,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "deadlift",
+    "name": "硬拉",
+    "aliases": [
+      "杠铃硬拉",
+      "deadlift"
+    ],
+    "catalogIds": [
+      "Barbell_Deadlift"
+    ],
+    "hint": "侧面全身，按站立、屈髋、再站立计次。从地面开始的首次起身不单独计数。",
+    "demo": false,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "barRow",
+    "name": "俯身杠铃划船",
+    "aliases": [
+      "杠铃划船",
+      "bent over barbell row"
+    ],
+    "catalogIds": [
+      "Bent_Over_Barbell_Row"
+    ],
+    "hint": "斜侧面拍摄。从双臂下垂开始，以屈肘和回落为一轮。",
+    "demo": false,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "oneRow",
+    "name": "单臂哑铃划船",
+    "aliases": [
+      "哑铃划船",
+      "one arm dumbbell row"
+    ],
+    "catalogIds": [
+      "One-Arm_Dumbbell_Row"
+    ],
+    "hint": "只拍一侧的完整一组。按有效帧内屈肘幅度选定活动臂，不要中途换手。",
+    "demo": false,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "pullup",
+    "name": "引体向上",
+    "aliases": [
+      "正握引体",
+      "pull-up",
+      "pullup"
+    ],
+    "catalogIds": [
+      "Pullups"
+    ],
+    "hint": "保留双臂全程，直臂悬垂到屈肘再返回。只按肘角计次，无法确认过杠。",
+    "demo": false,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "benchPress",
+    "name": "卧推",
+    "aliases": [
+      "杠铃卧推",
+      "哑铃卧推",
+      "平板卧推",
+      "bench press"
+    ],
+    "catalogIds": [
+      "Barbell_Bench_Press_-_Medium_Grip",
+      "Dumbbell_Bench_Press"
+    ],
+    "hint": "平凳侧面或斜侧拍到肩、肘、腕。杠铃或双哑铃同步，直臂开始，下放屈肘后推回。肘角无法判断触胸。",
+    "demo": false,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "shoulderPress",
+    "name": "肩上推举",
+    "aliases": [
+      "杠铃推举",
+      "哑铃推举",
+      "站姿推举",
+      "坐姿推举",
+      "推肩",
+      "shoulder press",
+      "military press"
+    ],
+    "catalogIds": [
+      "Dumbbell_Shoulder_Press",
+      "Barbell_Shoulder_Press",
+      "Seated_Barbell_Military_Press",
+      "Standing_Military_Press",
+      "Seated_Dumbbell_Press",
+      "Standing_Dumbbell_Press"
+    ],
+    "hint": "正面或斜前方拍到头顶和双腕。坐姿或站姿，杠铃或双哑铃从屈肘低位上推再回落。交替推举不适用。",
+    "demo": false,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "latPulldown",
+    "name": "高位下拉",
+    "aliases": [
+      "宽握高位下拉",
+      "窄握高位下拉",
+      "lat pulldown"
+    ],
+    "catalogIds": [
+      "Wide-Grip_Lat_Pulldown",
+      "Close-Grip_Front_Lat_Pulldown"
+    ],
+    "hint": "斜前方拍到肩、肘、腕。双手握绳索下拉杆，从上方伸臂位屈肘下拉再回位。无法确认握距和杆的位置。",
+    "demo": false,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "cableRow",
+    "name": "坐姿绳索划船",
+    "aliases": [
+      "坐姿划船",
+      "坐姿拉力器划船",
+      "seated cable row"
+    ],
+    "catalogIds": [
+      "Seated_Cable_Rows"
+    ],
+    "hint": "侧面或斜侧拍到肩、肘、腕。双手使用坐姿拉力器，向前伸臂、屈肘后拉、再伸回。与俯身杠铃划船分开记录。",
+    "demo": false,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "legExtension",
+    "name": "坐姿腿屈伸",
+    "aliases": [
+      "腿屈伸",
+      "器械腿屈伸",
+      "坐姿伸膝",
+      "leg extension"
+    ],
+    "catalogIds": [
+      "Leg_Extensions"
+    ],
+    "hint": "侧面拍到髋、膝、踝。坐姿使用腿屈伸机，从屈膝低位双腿同步伸膝再回落。单腿交替不适用。",
+    "demo": false,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "legCurl",
+    "name": "腿弯举",
+    "aliases": [
+      "坐姿腿弯举",
+      "俯卧腿弯举",
+      "leg curl"
+    ],
+    "catalogIds": [
+      "Seated_Leg_Curl",
+      "Lying_Leg_Curls"
+    ],
+    "hint": "侧面拍到髋、膝、踝。用坐姿或俯卧腿弯举机，双腿从接近伸直开始屈膝再伸回。站姿单腿不适用。",
+    "demo": false,
+    "emg": false,
+    "mode": "reps"
+  },
+  {
+    "id": "plank",
+    "name": "平板支撑",
+    "aliases": [
+      "前臂平板",
+      "plank"
+    ],
+    "catalogIds": [
+      "Plank"
+    ],
+    "hint": "正侧面平拍全身，按肩髋踝近直线且接近水平的可见时间累计。",
+    "demo": false,
+    "emg": false,
+    "mode": "hold"
+  },
+  {
+    "id": "wallSit",
+    "name": "靠墙静蹲",
+    "aliases": [
+      "静蹲",
+      "wall sit"
+    ],
+    "catalogIds": [],
+    "hint": "侧面平拍，按屈膝、躯干和大腿方向估计保持时长，无法确认接触墙面。",
+    "demo": false,
+    "emg": false,
+    "mode": "hold"
+  }
+]
