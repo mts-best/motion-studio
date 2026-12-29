@@ -10,7 +10,7 @@
 
 | 路线 | 起点 | 扩展 | 分支一 | 分支二 |
 | --- | --- | --- | --- | --- |
-| 人体重建 | [骨架重定向](../docs/retarget.md) | [骨长标定](../calibration/README.md) | [男女肌骨模型](../docs/physiques.md) | [器材与分侧观察](../docs/equipment.md) |
+| 人体重建 | [骨架重定向](../docs/retarget.md) | [骨长标定](../calibration/README.md) | [男女肌骨模型](../docs/physiques.md) | [器材识别与分侧观察](../equipment/README.md) |
 | 肌肉分析 | [OpenSim 逆解](../biomechanics/README.md) | [深蹲肌电预测](../activity/README.md) | [曲线同步](../docs/verification.md) | [弯举肌电](https://github.com/mts-best/motion-studio/issues/7) |
 | 动作解析 | [20 个动作模板](../docs/paired-video.md) | [31 个动作模板](../docs/movements.md) | [Repchek](../lab/repchek/README.md) | [MotionCoach](../lab/motioncoach/README.md) |
 | 真人复测 | [43 段实拍](../docs/real-video-validation.md) | [61 段实拍](../docs/dense-results.md) | [RTMW 133 点](../docs/dense-results.md) | [Sports2D](../lab/sports2d/README.md) |
@@ -52,6 +52,7 @@
     - **recorded-v1** · 实验 · 录像计次 · 同侧校准与完整回位 · [`da967ea8d8`](https://github.com/mts-best/motion-studio/commit/da967ea8d83ab82fc09d0949a3d6a45bc40662c1) · 派生自 mp33-v1
     - **form-v1** · 实验 · 同片动作复核 · 阶段与角度偏差 · [`539069b096`](https://github.com/mts-best/motion-studio/commit/539069b0960a7f963c739942f363e1a29138e0bd) · 派生自 mp33-v1
     - **virtual-v1** · 实验 · Pose2Sim · 虚拟机位几何验证 · [`da967ea8d8`](https://github.com/mts-best/motion-studio/commit/da967ea8d83ab82fc09d0949a3d6a45bc40662c1) · 派生自 mp33-v1
+    - **equipment-v1** · 实验 · 器材候选与同侧握杆复核 · [`b0f043b190`](https://github.com/mts-best/motion-studio/commit/b0f043b190e596c10c70ec70891413efa31342b7) · 派生自 mp33-v1
 
 ## 同一数据集上的算法对比
 
@@ -108,6 +109,7 @@
 - 算法 **recorded-v1** · [`da967ea8d8`](https://github.com/mts-best/motion-studio/commit/da967ea8d83ab82fc09d0949a3d6a45bc40662c1)<br>Git da967ea8d83ab82fc09d0949a3d6a45bc40662c1<br>SHA-256 bbc772b4e6136b18aa697eddf5fcd365755c52bac7ef59442348d779cd073f41
 - 算法 **form-v1** · [`539069b096`](https://github.com/mts-best/motion-studio/commit/539069b0960a7f963c739942f363e1a29138e0bd)<br>Git 539069b0960a7f963c739942f363e1a29138e0bd<br>SHA-256 608febd66ba5aea691b3303baf90184a0b8bac7807bd4fa82c5244fd31184940
 - 算法 **virtual-v1** · [`da967ea8d8`](https://github.com/mts-best/motion-studio/commit/da967ea8d83ab82fc09d0949a3d6a45bc40662c1)<br>Git da967ea8d83ab82fc09d0949a3d6a45bc40662c1<br>SHA-256 9deb5924310b891f428ebfb434cd58e09b5bb28609455286b5364762c6a33801
+- 算法 **equipment-v1** · [`b0f043b190`](https://github.com/mts-best/motion-studio/commit/b0f043b190e596c10c70ec70891413efa31342b7)<br>Git b0f043b190e596c10c70ec70891413efa31342b7<br>SHA-256 1e7f1fc7637bd59ea97a69defe425a6889caf3131ca9b7a81e8a92a02d990e07
 - 运行 **r43-mp33** · [`d56a696073`](https://github.com/mts-best/motion-studio/commit/d56a6960732e14743f3d619a828a5de7899c28d6)<br>Git d56a6960732e14743f3d619a828a5de7899c28d6<br>SHA-256 6087ef588825d108b711ea0c612b2ccd36d7fc3e463e363496f8b185028cf855
 - 运行 **r61-mp33** · [`cefeb06c07`](https://github.com/mts-best/motion-studio/commit/cefeb06c071ddfb6c87057de68e5c013b31d5c32)<br>Git cefeb06c071ddfb6c87057de68e5c013b31d5c32<br>SHA-256 889ef816c1afe5cecd7c8d27d3f566c315b11f03fb3f7e3f87b518bae446428c
 - 运行 **r61-rtmw** · [`cefeb06c07`](https://github.com/mts-best/motion-studio/commit/cefeb06c071ddfb6c87057de68e5c013b31d5c32)<br>Git cefeb06c071ddfb6c87057de68e5c013b31d5c32<br>SHA-256 80c367794ee86c94756167a270ca04adc99ba4fa62013b915e249822020501d3

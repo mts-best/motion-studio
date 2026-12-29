@@ -21,7 +21,8 @@ export function milestones(tree){
       ['骨架重定向','真人视频驱动三维人体','docs/retarget.md'],
       ['骨长标定','关节约束与肌肉形变','calibration/README.md'],
       ['男女肌骨模型','同帧切换 · 118 个关节','docs/physiques.md'],
-      ['器材与分侧观察','背杠约束 · 膝点投影 · 左右侧','docs/equipment.md',1]],
+      has('equipment-v1')?['器材识别与分侧观察','61 段复测 · 2 段背蹲启用杆线','equipment/README.md',1]:
+        ['器材与分侧观察','背杠约束 · 膝点投影 · 左右侧','docs/equipment.md',1]],
     ['#7FB9FF','肌肉分析',
       ['OpenSim 逆解','杠铃背蹲 · 三档负重','biomechanics/README.md'],
       ['深蹲肌电预测','按受试者留一验证','activity/README.md'],

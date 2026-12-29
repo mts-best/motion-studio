@@ -235,6 +235,38 @@
       "title": "Pose2Sim · 虚拟机位几何验证",
       "status": "experiment",
       "digest": "9deb5924310b891f428ebfb434cd58e09b5bb28609455286b5364762c6a33801"
+    },
+    {
+      "id": "equipment-v1",
+      "parent": "mp33-v1",
+      "sha": "b0f043b190e596c10c70ec70891413efa31342b7",
+      "files": [
+        "src/exercises.js",
+        "src/movements.js",
+        "src/records.js",
+        "test/real-video/batch.py",
+        "test/real-video/analyze.mjs",
+        "test/real-video/requirements.txt",
+        "public/vendor/vision/pose_landmarker_full.task",
+        "src/stretch.js",
+        "src/arm-quality.js",
+        "src/bar-contact.js",
+        "src/bar-vision.js",
+        "src/equipment-sampler.js",
+        "src/equipment-view.js",
+        "src/gear-clip.js",
+        "equipment/recognize.py",
+        "equipment/requirements.txt",
+        "equipment/extract.py",
+        "equipment/run.mjs",
+        "equipment/score.mjs",
+        "equipment/setup-web.mjs",
+        "test/automatic-contact.mjs",
+        "wholebody/fusion.mjs"
+      ],
+      "title": "器材候选与同侧握杆复核",
+      "status": "experiment",
+      "digest": "1e7f1fc7637bd59ea97a69defe425a6889caf3131ca9b7a81e8a92a02d990e07"
     }
   ],
   "runs": [

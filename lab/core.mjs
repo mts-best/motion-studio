@@ -20,6 +20,8 @@ function exact(x,keys){
   assert.deepEqual(Object.keys(x).sort(),keys.split(' ').sort(),'Unexpected registry fields')
 }
 function safePath(file){
+  if(typeof file==='string'&&/^equipment\/(?:recognize\.py|extract\.py|requirements\.txt|run\.mjs|score\.mjs|setup-web\.mjs)$/.test(file))return
+  if(file==='test/automatic-contact.mjs')return
   assert(typeof file==='string' && /^(src|public\/vendor|test\/real-video|wholebody|docs|lab\/(?:results|sports2d|motioncoach|repchek|bench|retime|counting|form|multiview))\/[a-zA-Z0-9_.\/-]+$/.test(file)
     && !file.split('/').some(s=>!s||s.startsWith('.')),'Use a public, repository-relative path')
 }
