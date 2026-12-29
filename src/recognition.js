@@ -15,24 +15,26 @@ export function recognizeMotion(frames,aspect,visual=null){
     return unavailable('可用人体姿态过少。请让全身入镜，或手动选择动作。')
   const useImage=Number.isInteger(visual?.n)&&visual.n>=4&&visual.n<=7&&
     ids.every(id=>Number.isFinite(visual.scores?.[id])&&Math.abs(visual.scores[id])<=1)
-  const mean=useImage?ids.reduce((t,id)=>t+visual.scores[id],0)/ids.length:0
-  // A full geometric match adds 0.022 cosine units. Fixed before replay.
-  // The score presented to callers is bounded for convenience, not calibrated.
-  const ranked=ids.map(id=>{
-    const pose=Number.isFinite(scores[id])?clamp(scores[id]):0
-    const evidence=useImage?visual.scores[id]-mean+.022*pose:pose
-    return {id,pose,evidence}
-  }).sort((a,b)=>b.evidence-a.evidence||a.id.localeCompare(b.id))
-  const [first,next]=ranked
-  if(!useImage&&first.pose<.10)
+  // Keep the pose shortlist intact. Background objects must never insert
+  // a new exercise, or produce a suggestion on an otherwise empty clip.
+  const ranked=ids.map(id=>({id,pose:Number.isFinite(scores[id])?clamp(scores[id]):0}))
+    .sort((a,b)=>b.pose-a.pose||a.id.localeCompare(b.id))
+  const primary=ranked[0]
+  if(primary.pose<.10)
     return unavailable('没有找到匹配的动作特征。请检查选段或手动选择。')
-  const candidates=ranked.filter(r=>useImage||r.pose>.02).slice(0,3).map(r=>({
-    id:r.id,score:useImage?clamp(.5+r.evidence/.2):r.pose
-  }))
-  const lead=first.evidence-next.evidence
-  const clear=usable>=.6&&(useImage?
-    first.pose>=.35&&lead>=.006&&first.evidence>=.025:
-    first.pose>=.53&&lead>=.14)
+  const short=ranked.filter(r=>r.pose>.02).slice(0,3)
+  const visualDelta=id=>visual.scores[id]-visual.scores[primary.id]
+  const ordered=short.map(({id,pose})=>{
+    // A weak or ambiguous pose can be re-ranked within the shortlist.
+    // Compare directly to the geometric leader and bound visual influence.
+    const bonus=useImage&&primary.pose<.80 ? .38*Math.tanh(visualDelta(id)/.018):0
+    return {id,pose,evidence:pose+bonus}
+  }).sort((a,b)=>b.evidence-a.evidence)
+  const [first,second]=ordered
+  const lead=first.evidence-(second?.evidence??0)
+  const agrees=!useImage||short.every(x=>visualDelta(x.id)<.008)
+  const clear=usable>=.6&&first.id===primary.id&&primary.pose>=.53&&lead>=.14&&agrees
+  const candidates=ordered.map(({id,evidence})=>({id,score:clamp(evidence)}))
   const mode=useImage?'姿态与画面':'仅姿态'
   return {status:clear?'suggest':'uncertain',candidates,
     reason:mode+(clear?' · 请确认练法后分析。':' · 证据不足以确定练法，请核对候选或手动选择。')}

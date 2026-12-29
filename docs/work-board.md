@@ -6,7 +6,7 @@
 
 ## [单片自动识别与独立复测 #19](https://github.com/mts-best/motion-studio/issues/19)
 
-优先覆盖 31 类训练，用户确认候选后再进入分析。分工为姿态规则、单片入口和评测复算，主线整合视觉及版本。已请 lh912 独立检查未见来源、未知动作、混合动作和导入状态，等待外部验收。
+优先覆盖 31 类训练，用户确认候选后再进入分析。分工为姿态规则、单片入口和评测复算，主线整合视觉及版本。已请 lh912 独立检查未见来源、未知动作、混合动作和导入状态，[lh912 已接手](https://github.com/mts-best/motion-studio/issues/19#issuecomment-8181002162)，分支 `test/motion-recognition-31`，等待外部验收。已接入[单视频候选确认与 61 段回放](../lab/recognition/README.md)，默认采用 33 点规则，画面重排可切换。当前重点为未知动作、少样本练法与遮挡。
 
 ## [器材自动识别与握杆复验 #18](https://github.com/mts-best/motion-studio/issues/18)
 

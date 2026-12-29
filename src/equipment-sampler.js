@@ -1,5 +1,5 @@
 import {scanBar,trackBar} from './bar-vision.js'
-import {classifyEquipment} from './gear-clip.js'
+import {classifyFrameSet} from './gear-clip.js'
 
 function canvas(width,height){
   const surface=document.createElement('canvas')
@@ -22,7 +22,7 @@ export function equipmentSampler(video,total){
       if(indices.has(i)){
         image.drawImage(video,Math.floor((w-side)/2),Math.floor((h-side)/2),side,side,0,0,224,224)
         samples.push(image.getImageData(0,0,224,224))
-        if(samples.length===indices.size)decision=classifyEquipment(samples)
+        if(samples.length===indices.size)decision=classifyFrameSet(samples)
       }
       small.drawImage(video,0,0,width,height)
       const {data}=small.getImageData(0,0,width,height)
@@ -30,7 +30,8 @@ export function equipmentSampler(video,total){
       scans.push(scanBar(gray,width,height,frame))
     },
     async finish(frames){
-      return trackBar(frames,scans,width,height,await decision)
+      const result=await decision
+      return {...trackBar(frames,scans,width,height,result?.category??null),motionVisual:result?.motionVisual??null}
     }
   }
 }

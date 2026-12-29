@@ -23,6 +23,8 @@ const summary=json(join(data,'summary.json'))
 if(!summary.complete&&!process.argv.includes('--partial'))throw Error('Finish all 61 comparisons first')
 if(!summary.baselineConsistent || summary.baselineMismatches.length)throw Error('Verify baseline')
 const meta=new Map(cohort().map(s=>[s.id,s]))
+const visualFile=join(root,'build/recognition/visual.json')
+const visuals=existsSync(visualFile)?json(visualFile):{}
 const write=(name,content)=>writeFileSync(join(out,name),content)
 for(const folder of ['data','clips'])mkdirSync(join(out,folder),{recursive:true})
 const local=(key,buf)=>write('data/'+key+'.js','window.localMotion['+JSON.stringify(key)+']="'+buf.toString('base64')+'";\n')
@@ -43,7 +45,8 @@ const rows=summary.rows.map(row=>{
   const file=join(root,'build/equip/tracks',row.id+'.json')
   const auto=existsSync(file)?json(file):null
   if(auto&&(auto.id!==row.id||auto.frames.length!==row.frames||auto.videoSHA256!==side.videoSHA256||auto.recordSHA256!==side.recordSHA256))throw Error(row.id+' stale equipment data')
-  local(row.id,gzipSync('{"raw":'+raw+',"dense":'+dense+',"auto":'+JSON.stringify(auto)+'}',{level:3}))
+  const visual=visuals[row.id]??null
+  local(row.id,gzipSync('{"raw":'+raw+',"dense":'+dense+',"auto":'+JSON.stringify(auto)+',"visual":'+JSON.stringify(visual)+'}',{level:3}))
   copyFileSync(v,join(out,'clips',row.id+'.mp4'))
   const credit=m.author?m.author+' · '+m.license:m.source
   return {...row,equipment:devices.get(row.id)??null,offset:m.offset,stop:m.stop,note:row.id==='benchPress__d'?'双哑铃卧推，两手使用独立器材。':m.note,url:m.url,source:m.source,credit}
@@ -72,6 +75,7 @@ write('credits.txt',docs.join('\n')+'\n')
 copyFileSync(join(root,'public/observation.css'),join(out,'observation.css'))
 for(const file of ['index.html','style.css'])copyFileSync(join(here,file),join(out,file))
 const bookmarks=[
+  ['recognition','benchPress__d',46,'a'],
   ['grip','squat__d',57,'b'],['equipment','squat__d',12,'b'],['side','oneRow__b',74,'a'],['alternate','climber',27,'a'],
   ['hidden-arm','curl',70,'a'],['single-leg','lyingLegRaise__negative',143,'a'],
   ['seat','legExtension__d',25,'a']

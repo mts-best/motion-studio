@@ -29,7 +29,25 @@ function observe(f,j,aspect){
   const other=point(f,12-j),feet=point(f,28-j)
   const bend=180-angle(s,e,w),knee=180-angle(h,k,a)
   if(!Number.isFinite(bend)&&!Number.isFinite(knee))return
+  // A person can hold the forefoot instead of the ankle. Keep the same
+  // wrist and ankle visibility gates, then test the visible extremities.
+  let nearFoot=NaN
+  if(w&&a&&scale>.035){
+    const distance=(u,v)=>Math.hypot((u.x-v.x)*aspect,u.y-v.y)/scale
+    nearFoot=distance(tw,p[27+j])
+    for(const hand of [17,19,21])for(const foot of [29,31]){
+      if(point(f,hand+j)&&point(f,foot+j))
+        nearFoot=Math.min(nearFoot,distance(p[hand+j],p[foot+j]))
+    }
+  }
   return {
+    // Same-side position tests survive camera translation. A hanging wrist
+    // below the pelvis separates a hinge with straight arms from a back squat.
+    belowPelvis:w&&scale>.035?(tw.y-th.y)/scale:NaN,
+    reach:w&&scale>.035?Math.hypot((tw.x-ts.x)*aspect,tw.y-ts.y)/scale:NaN,
+    nearFoot,
+    folded:w&&a&&k?+(knee>95&&k.y>h.y&&a.y<k.y):NaN,
+    kneeling:w&&a&&k?+(knee>95&&angle(s,h,k)<75&&angle(h,s,e)>110):NaN,
     bend,knee,hip:180-angle(s,h,k),arm:angle(h,s,e),
     vertical:(h.y-s.y)/unit,
     hand:(w?.y-s.y)/unit,ankle:(a?.y-h.y)/unit,
@@ -107,41 +125,55 @@ export function geometryScores(frames,aspect=1){
   const elbowOnly=arms*upright*down(arm.mid,24,61)
   const horizontal=flat*up(hand.mid,.12,.58)
   const elevated=up(-foot.lo,.22,.82)
-  const row=press*lean
+  // Second pass, informed by development-set pose diagnostics. No video
+  // identity, device label or repetition count is an input to these rules.
+  const hanging=up(strongest('belowPelvis','hi').hi,.12,.52)*down(el.mid,20,54)
+  const row=press*lean*moving
+  const stillLegs=down(leg.range,12,30)
+  const bentOver=up(body.range,.13,.48)*up(body.hi,.5,.87)
+  const raisedFeet=up(-foot.mid,.04,.35)
+  const closer=down(strongest('reach').lo,.18,.65)
+  const kneeHold=Math.max(...[l,r].map(s=>s.folded?.mid
+    ?Math.max(down(s.grip?.mid,.3,.78),down(s.nearFoot?.mid,.16,.46)):0))
+  const kneeling=strongest('kneeling','mid').mid||0
+  const activeUpper=up(el.range,25,62)*up(-hand.lo,.51,.84)
   const bridge=up(hip.range,7,25)*bent*down(body.mid,.46,.75)
+  // An actively pressing arm above a horizontal trunk contradicts a prone
+  // leg curl. A static hand overhead alone need not exclude the movement.
+  const prone=flat*down(hip.mid,34,69)*(1-activeUpper*up(-hand.mid,.1,.55))
   const score=agreement
   const scores={
-    squat:score(knees*hinge,up(leg.hi,55,95),up(pelvis,.17,.5),up(body.hi,.64,.93),stand,quietArm),
-    deadlift:score(hinge*up(body.range,.13,.48),down(leg.hi,48,95),up(body.hi,.66,.9),stand,quietArm,low),
-    curl:score(elbowOnly,up(el.hi,91,126),down(el.start,37,96),down(hand.lo,-.15,.5),quietHip,moving),
-    pushdown:score(elbowOnly,up(el.start,35,85),down(el.hi,98,136),up(hand.lo,.02,.58),quietHip,moving),
+    squat:score(knees*hinge*(1-.66*hanging*bentOver),up(leg.hi,55,95),up(pelvis,.17,.5),up(body.hi,.64,.93),stand,quietArm),
+    deadlift:score(hinge*bentOver,down(leg.hi,48,95),up(body.hi,.66,.9),stand,down(el.mid,20,48),hanging,low),
+    curl:score(elbowOnly,up(el.hi,82,118),down(el.start,37,96),closer,quietHip,moving,down(arm.range,20,53)),
+    pushdown:score(elbowOnly,up(el.start,35,85),down(el.hi,91,126),up(hand.lo,.02,.58),quietHip,moving,1-closer),
     raise:score(lift*upright,band(arm.hi,45,74,109,148),down(arm.lo,24,60),quietArm,quietHip,quietKnee,moving),
-    jumpingJack:score(lift*up(spread.range,.26,.88),up(arm.hi,80,135),upright,up(spread.hi,.62,1.1),quietHip),
+    jumpingJack:score(lift*up(spread.range,.26,.88)*up(foot.mid,.3,.94),up(arm.hi,80,135),upright,up(spread.hi,.62,1.1),quietHip),
     pushup:score(arms*horizontal,straight,quietHip,quietKnee,fixed,loaded),
-    tyson:score(arms*hips*low,knees,up(hip.hi,45,92),down(body.lo,.27,.52),fixed,loaded),
+    tyson:score(arms*hips*low*fixed,knees,up(hip.hi,45,92),down(body.lo,.27,.52),fixed,loaded),
     climber:score(hinge*horizontal,knees,quietArm,fixed,still,down(leg.lo,20,50)),
-    benchPress:score(arms*flat*up(-hand.mid,.18,.55),moving,high,still,stable,quietKnee),
-    barRow:score(row,paired,paired,moving,stable,quietKnee,low),
-    oneRow:score(row,single,single,moving,stable,quietKnee,low),
-    pullup:score(overhead,fixed,loaded,up(pelvis,.18,.65),up(-hand.mid,.22,.55),still),
+    benchPress:score(activeUpper*flat*up(-hand.mid,.04,.35),moving,high,up(hand.range,.25,.58),still,stable,quietKnee),
+    barRow:score(row,paired,paired,moving,stable,quietKnee,low,up(hand.range,.25,.55),up(thigh.mid,.1,.5)),
+    oneRow:score(row,single,single,moving,stable,quietKnee,low,up(hand.range,.25,.55),up(thigh.mid,.1,.5)),
+    pullup:score(overhead*fixed,fixed,loaded,up(pelvis,.18,.65),up(-hand.mid,.22,.55),still),
     shoulderPress:score(overhead,stable,moving,down(hand.hi,-.07,.42),up(el.start,32,84),up(arm.lo,25,65)),
-    latPulldown:score(overhead,stable,moving,up(hand.hi,-.22,.24),down(el.start,24,75),seat),
+    latPulldown:score(overhead*moving,stable,moving,up(hand.hi,-.4,.08),down(el.start,24,75),seat,up(arm.range,52,92),up(el.hi,64,90)),
     cableRow:score(arms*upright*seat,stable,up(arm.range,23,60),down(Math.abs(hand.mid),.5,.84),quietKnee,down(high,0,.8)),
     dip:score(press*upright,loaded,fixed,up(pelvis,.15,.45),low,quietKnee),
     legExtension:score(knees*upright*seat,up(leg.start,36,79),quietHip,stable,quietArm,up(foot.range,.3,.68)),
-    legCurl:score(knees*Math.max(upright*seat,flat),down(leg.start,25,73),quietHip,stable,quietArm,up(foot.range,.3,.68)),
-    legPress:score(knees*hips*down(foot.mid,.28,.82),stable,quietArm,still,up(thigh.range,.24,.55)),
+    legCurl:score(knees*Math.max(upright*seat,prone),down(leg.start,25,73),quietHip,stable,quietArm,up(foot.range,.3,.68),down(body.mid,-.05,.33),up(foot.mid,.19,.58)),
+    legPress:score(knees*Math.max(hips,raisedFeet)*down(foot.mid,.28,.82),stable,quietArm,still,up(thigh.range,.24,.55),raisedFeet,up(-thigh.mid,.08,.36),up(hip.mid,24,60)),
     bridge:score(bridge,down(body.mid,-.12,.22),up(pelvis,.12,.44),down(shoulder,.09,.36),quietArm,down(foot.hi,.6,1.1)),
     hipThrust:score(bridge,up(body.mid,.03,.33),up(pelvis,.12,.44),down(shoulder,.12,.37),quietArm,up(foot.hi,.48,.86)),
-    crunch:score(up(body.range,.08,.32)*down(body.lo,.15,.48),loaded,stable,quietKnee,up(hip.mid,17,46),down(foot.range,.13,.43)),
+    crunch:score(up(body.range,.08,.32)*down(body.lo,.15,.48)*down(thigh.mid,-.22,.18)*quietKnee,loaded,stable,quietKnee,up(hip.mid,17,46),down(foot.range,.13,.43)),
     lyingLegRaise:score(hips*flat*elevated,straight,up(foot.range,.46,1),stable,still,quietKnee),
     legSwing:score(hips*upright*up(thigh.range,.16,.45),straight,stable,down(ratio('hip'),.28,.64),stand,quietArm),
     plank:score(leg.n&&hip.n?flat*down(hip.mid,13,32)*straight:0,quietArm,quietKnee,still,stable,low,quietHip),
-    wallSit:score(upright*seat*band(leg.mid,47,72,108,132),quietKnee,stable,quietHip,still),
-    quadStretch:score(upright*up(strongest('knee','mid').mid,83,122),down(Math.min(l.grip?.mid??2,r.grip?.mid??2),.3,.73),quietKnee,quietHip,still),
+    wallSit:score(upright*seat*stillLegs*band(leg.mid,47,72,108,132),quietKnee,stable,quietHip,still),
+    quadStretch:score(upright*kneeHold,up(strongest('knee','mid').mid,83,122),quietKnee,quietHip,still),
     hamstringStretch:score(flat*up(-Math.min(l.ankle?.mid??2,r.ankle?.mid??2),.44,1),straight,quietHip,up(Math.max(l.ankle?.mid??-2,r.ankle?.mid??-2),-.48,-.1),still),
     shoulderStretch:score(upright*up(strongest('cross','mid').mid,.64,1.12),quietArm,down(arm.range,13,35),still,quietHip),
-    childPose:score(flat*up(hip.mid,68,112)*up(leg.mid,72,122),up(strongest('arm','mid').mid,95,145),quietArm,quietHip,quietKnee)
+    childPose:score(flat*kneeling,up(strongest('arm','mid').mid,95,145),quietArm,quietHip,quietKnee)
   }
   // Minimal temporal evidence even for holds. Missing frames never imply rest.
   if(valid<3)for(const key in scores)scores[key]=0

@@ -35,7 +35,7 @@
   ],
   "visualFrames": 7,
   "notes": [
-    "在全部 31 类中比较骨架规则、零样本图文排序和融合。未用本批录像训练权重，开发片回放不代表新用户准确率。",
+    "31 类同时竞争。第二轮规则参考了开发片的错误样例，视觉只重排候选。未用本批录像训练权重，回放结果不能代表新用户准确率。",
     "仅正例计分。复核片和反例保留原模板以供核查，不当作未知类别或识别真值。",
     "首选和前三以全部正例为分母，缺候选算未命中。覆盖率是明确建议占比，拒判率含存疑和证据不足。建议正确率只统计明确建议，纯视觉只排序。",
     "宏平均按类别等权，来源宏平均按发布来源等权。多来源按同一动作的正例分组，没有按来源训练或留出，与三类近邻小试分开。"
@@ -45,24 +45,24 @@
     "classes": 31,
     "sources": 10,
     "skeleton": {
-      "top1": 36,
-      "top3": 51,
-      "top1Rate": 0.654545,
-      "top3Rate": 0.927273,
-      "macroTop1": 0.677419,
-      "macroTop3": 0.935484,
-      "publisherMacroTop1": 0.844327,
-      "publisherMacroTop3": 0.929474,
+      "top1": 51,
+      "top3": 52,
+      "top1Rate": 0.927273,
+      "top3Rate": 0.945455,
+      "macroTop1": 0.935484,
+      "macroTop3": 0.951613,
+      "publisherMacroTop1": 0.929474,
+      "publisherMacroTop3": 0.934737,
       "withCandidates": 52,
       "empty": 3,
       "candidateCoverage": 0.945455,
-      "suggested": 32,
-      "uncertain": 20,
+      "suggested": 28,
+      "uncertain": 24,
       "insufficient": 3,
-      "coverage": 0.581818,
-      "refusalRate": 0.418182,
-      "correctSuggested": 26,
-      "suggestionAccuracy": 0.8125
+      "coverage": 0.509091,
+      "refusalRate": 0.490909,
+      "correctSuggested": 28,
+      "suggestionAccuracy": 1
     },
     "visual": {
       "top1": 20,
@@ -79,24 +79,24 @@
       "ranked": 55
     },
     "fusion": {
-      "top1": 37,
-      "top3": 44,
-      "top1Rate": 0.672727,
-      "top3Rate": 0.8,
-      "macroTop1": 0.66129,
-      "macroTop3": 0.774194,
-      "publisherMacroTop1": 0.655673,
-      "publisherMacroTop3": 0.693392,
-      "withCandidates": 54,
-      "empty": 1,
-      "candidateCoverage": 0.981818,
-      "suggested": 22,
-      "uncertain": 32,
-      "insufficient": 1,
-      "coverage": 0.4,
-      "refusalRate": 0.6,
-      "correctSuggested": 20,
-      "suggestionAccuracy": 0.909091
+      "top1": 46,
+      "top3": 52,
+      "top1Rate": 0.836364,
+      "top3Rate": 0.945455,
+      "macroTop1": 0.83871,
+      "macroTop3": 0.951613,
+      "publisherMacroTop1": 0.803392,
+      "publisherMacroTop3": 0.934737,
+      "withCandidates": 52,
+      "empty": 3,
+      "candidateCoverage": 0.945455,
+      "suggested": 24,
+      "uncertain": 28,
+      "insufficient": 3,
+      "coverage": 0.436364,
+      "refusalRate": 0.563636,
+      "correctSuggested": 24,
+      "suggestionAccuracy": 1
     }
   },
   "strata": {
@@ -105,24 +105,24 @@
       "classes": 7,
       "sources": 3,
       "skeleton": {
-        "top1": 6,
+        "top1": 7,
         "top3": 7,
-        "top1Rate": 0.857143,
+        "top1Rate": 1,
         "top3Rate": 1,
-        "macroTop1": 0.857143,
+        "macroTop1": 1,
         "macroTop3": 1,
-        "publisherMacroTop1": 0.916667,
+        "publisherMacroTop1": 1,
         "publisherMacroTop3": 1,
         "withCandidates": 7,
         "empty": 0,
         "candidateCoverage": 1,
-        "suggested": 6,
-        "uncertain": 1,
+        "suggested": 5,
+        "uncertain": 2,
         "insufficient": 0,
-        "coverage": 0.857143,
-        "refusalRate": 0.142857,
+        "coverage": 0.714286,
+        "refusalRate": 0.285714,
         "correctSuggested": 5,
-        "suggestionAccuracy": 0.833333
+        "suggestionAccuracy": 1
       },
       "visual": {
         "top1": 1,
@@ -139,24 +139,24 @@
         "ranked": 7
       },
       "fusion": {
-        "top1": 4,
-        "top3": 4,
-        "top1Rate": 0.571429,
-        "top3Rate": 0.571429,
-        "macroTop1": 0.571429,
-        "macroTop3": 0.571429,
-        "publisherMacroTop1": 0.416667,
-        "publisherMacroTop3": 0.416667,
+        "top1": 6,
+        "top3": 7,
+        "top1Rate": 0.857143,
+        "top3Rate": 1,
+        "macroTop1": 0.857143,
+        "macroTop3": 1,
+        "publisherMacroTop1": 0.916667,
+        "publisherMacroTop3": 1,
         "withCandidates": 7,
         "empty": 0,
         "candidateCoverage": 1,
-        "suggested": 3,
-        "uncertain": 4,
+        "suggested": 4,
+        "uncertain": 3,
         "insufficient": 0,
-        "coverage": 0.428571,
-        "refusalRate": 0.571429,
-        "correctSuggested": 2,
-        "suggestionAccuracy": 0.666667
+        "coverage": 0.571429,
+        "refusalRate": 0.428571,
+        "correctSuggested": 4,
+        "suggestionAccuracy": 1
       }
     },
     "samePublisher": {
@@ -164,24 +164,24 @@
       "classes": 8,
       "sources": 4,
       "skeleton": {
-        "top1": 9,
-        "top3": 13,
-        "top1Rate": 0.5625,
-        "top3Rate": 0.8125,
-        "macroTop1": 0.5625,
-        "macroTop3": 0.8125,
-        "publisherMacroTop1": 0.583333,
-        "publisherMacroTop3": 0.770833,
+        "top1": 14,
+        "top3": 14,
+        "top1Rate": 0.875,
+        "top3Rate": 0.875,
+        "macroTop1": 0.875,
+        "macroTop3": 0.875,
+        "publisherMacroTop1": 0.8125,
+        "publisherMacroTop3": 0.8125,
         "withCandidates": 14,
         "empty": 2,
         "candidateCoverage": 0.875,
-        "suggested": 7,
-        "uncertain": 7,
+        "suggested": 6,
+        "uncertain": 8,
         "insufficient": 2,
-        "coverage": 0.4375,
-        "refusalRate": 0.5625,
+        "coverage": 0.375,
+        "refusalRate": 0.625,
         "correctSuggested": 6,
-        "suggestionAccuracy": 0.857143
+        "suggestionAccuracy": 1
       },
       "visual": {
         "top1": 5,
@@ -198,24 +198,24 @@
         "ranked": 16
       },
       "fusion": {
-        "top1": 8,
-        "top3": 11,
-        "top1Rate": 0.5,
-        "top3Rate": 0.6875,
-        "macroTop1": 0.5,
-        "macroTop3": 0.6875,
-        "publisherMacroTop1": 0.5,
-        "publisherMacroTop3": 0.666667,
-        "withCandidates": 16,
-        "empty": 0,
-        "candidateCoverage": 1,
+        "top1": 11,
+        "top3": 14,
+        "top1Rate": 0.6875,
+        "top3Rate": 0.875,
+        "macroTop1": 0.6875,
+        "macroTop3": 0.875,
+        "publisherMacroTop1": 0.666667,
+        "publisherMacroTop3": 0.8125,
+        "withCandidates": 14,
+        "empty": 2,
+        "candidateCoverage": 0.875,
         "suggested": 4,
-        "uncertain": 12,
-        "insufficient": 0,
+        "uncertain": 10,
+        "insufficient": 2,
         "coverage": 0.25,
         "refusalRate": 0.75,
-        "correctSuggested": 3,
-        "suggestionAccuracy": 0.75
+        "correctSuggested": 4,
+        "suggestionAccuracy": 1
       }
     },
     "multiPublisher": {
@@ -223,24 +223,24 @@
       "classes": 16,
       "sources": 8,
       "skeleton": {
-        "top1": 21,
+        "top1": 30,
         "top3": 31,
-        "top1Rate": 0.65625,
+        "top1Rate": 0.9375,
         "top3Rate": 0.96875,
-        "macroTop1": 0.65625,
+        "macroTop1": 0.9375,
         "macroTop3": 0.96875,
-        "publisherMacroTop1": 0.88474,
+        "publisherMacroTop1": 0.977273,
         "publisherMacroTop3": 0.988636,
         "withCandidates": 31,
         "empty": 1,
         "candidateCoverage": 0.96875,
-        "suggested": 19,
-        "uncertain": 12,
+        "suggested": 17,
+        "uncertain": 14,
         "insufficient": 1,
-        "coverage": 0.59375,
-        "refusalRate": 0.40625,
-        "correctSuggested": 15,
-        "suggestionAccuracy": 0.789474
+        "coverage": 0.53125,
+        "refusalRate": 0.46875,
+        "correctSuggested": 17,
+        "suggestionAccuracy": 1
       },
       "visual": {
         "top1": 14,
@@ -257,23 +257,23 @@
         "ranked": 32
       },
       "fusion": {
-        "top1": 25,
-        "top3": 29,
-        "top1Rate": 0.78125,
-        "top3Rate": 0.90625,
-        "macroTop1": 0.78125,
-        "macroTop3": 0.90625,
-        "publisherMacroTop1": 0.811688,
-        "publisherMacroTop3": 0.854708,
+        "top1": 29,
+        "top3": 31,
+        "top1Rate": 0.90625,
+        "top3Rate": 0.96875,
+        "macroTop1": 0.90625,
+        "macroTop3": 0.96875,
+        "publisherMacroTop1": 0.852273,
+        "publisherMacroTop3": 0.988636,
         "withCandidates": 31,
         "empty": 1,
         "candidateCoverage": 0.96875,
-        "suggested": 15,
-        "uncertain": 16,
+        "suggested": 16,
+        "uncertain": 15,
         "insufficient": 1,
-        "coverage": 0.46875,
-        "refusalRate": 0.53125,
-        "correctSuggested": 15,
+        "coverage": 0.5,
+        "refusalRate": 0.5,
+        "correctSuggested": 16,
         "suggestionAccuracy": 1
       }
     }
@@ -323,11 +323,10 @@
         }
       },
       "fusion": {
-        "top1": 0,
-        "top3": 1,
+        "top1": 1,
+        "top3": 2,
         "errors": {
-          "deadlift": 1,
-          "latPulldown": 1
+          "pushdown": 1
         }
       }
     },
@@ -465,7 +464,7 @@
       },
       "fusion": {
         "top1": 1,
-        "top3": 1,
+        "top3": 2,
         "errors": {
           "bridge": 1
         }
@@ -477,11 +476,9 @@
       "publishers": 2,
       "stratum": "multiPublisher",
       "skeleton": {
-        "top1": 0,
+        "top1": 2,
         "top3": 2,
-        "errors": {
-          "squat": 2
-        }
+        "errors": {}
       },
       "visual": {
         "top1": 1,
@@ -502,11 +499,9 @@
       "publishers": 1,
       "stratum": "samePublisher",
       "skeleton": {
-        "top1": 0,
+        "top1": 2,
         "top3": 2,
-        "errors": {
-          "tyson": 2
-        }
+        "errors": {}
       },
       "visual": {
         "top1": 1,
@@ -516,11 +511,9 @@
         }
       },
       "fusion": {
-        "top1": 1,
+        "top1": 2,
         "top3": 2,
-        "errors": {
-          "deadlift": 1
-        }
+        "errors": {}
       }
     },
     {
@@ -529,11 +522,9 @@
       "publishers": 2,
       "stratum": "multiPublisher",
       "skeleton": {
-        "top1": 1,
+        "top1": 2,
         "top3": 2,
-        "errors": {
-          "tyson": 1
-        }
+        "errors": {}
       },
       "visual": {
         "top1": 2,
@@ -564,11 +555,9 @@
         }
       },
       "fusion": {
-        "top1": 1,
+        "top1": 2,
         "top3": 2,
-        "errors": {
-          "latPulldown": 1
-        }
+        "errors": {}
       }
     },
     {
@@ -577,12 +566,9 @@
       "publishers": 2,
       "stratum": "multiPublisher",
       "skeleton": {
-        "top1": 0,
+        "top1": 2,
         "top3": 2,
-        "errors": {
-          "crunch": 1,
-          "legCurl": 1
-        }
+        "errors": {}
       },
       "visual": {
         "top1": 2,
@@ -629,12 +615,9 @@
       "publishers": 2,
       "stratum": "multiPublisher",
       "skeleton": {
-        "top1": 0,
+        "top1": 2,
         "top3": 2,
-        "errors": {
-          "jumpingJack": 1,
-          "pullup": 1
-        }
+        "errors": {}
       },
       "visual": {
         "top1": 1,
@@ -644,11 +627,9 @@
         }
       },
       "fusion": {
-        "top1": 1,
+        "top1": 2,
         "top3": 2,
-        "errors": {
-          "shoulderPress": 1
-        }
+        "errors": {}
       }
     },
     {
@@ -657,11 +638,9 @@
       "publishers": 2,
       "stratum": "multiPublisher",
       "skeleton": {
-        "top1": 1,
+        "top1": 2,
         "top3": 2,
-        "errors": {
-          "deadlift": 1
-        }
+        "errors": {}
       },
       "visual": {
         "top1": 0,
@@ -672,11 +651,9 @@
         }
       },
       "fusion": {
-        "top1": 1,
+        "top1": 2,
         "top3": 2,
-        "errors": {
-          "legPress": 1
-        }
+        "errors": {}
       }
     },
     {
@@ -685,11 +662,9 @@
       "publishers": 1,
       "stratum": "samePublisher",
       "skeleton": {
-        "top1": 1,
+        "top1": 2,
         "top3": 2,
-        "errors": {
-          "wallSit": 1
-        }
+        "errors": {}
       },
       "visual": {
         "top1": 0,
@@ -699,10 +674,10 @@
         }
       },
       "fusion": {
-        "top1": 0,
+        "top1": 1,
         "top3": 2,
         "errors": {
-          "legCurl": 2
+          "legCurl": 1
         }
       }
     },
@@ -712,11 +687,9 @@
       "publishers": 2,
       "stratum": "multiPublisher",
       "skeleton": {
-        "top1": 1,
+        "top1": 2,
         "top3": 2,
-        "errors": {
-          "crunch": 1
-        }
+        "errors": {}
       },
       "visual": {
         "top1": 1,
@@ -749,11 +722,9 @@
         }
       },
       "fusion": {
-        "top1": 0,
-        "top3": 0,
-        "errors": {
-          "latPulldown": 1
-        }
+        "top1": 1,
+        "top3": 1,
+        "errors": {}
       }
     },
     {
@@ -774,11 +745,9 @@
         }
       },
       "fusion": {
-        "top1": 0,
-        "top3": 0,
-        "errors": {
-          "raise": 1
-        }
+        "top1": 1,
+        "top3": 1,
+        "errors": {}
       }
     },
     {
@@ -810,12 +779,9 @@
       "publishers": 1,
       "stratum": "samePublisher",
       "skeleton": {
-        "top1": 0,
-        "top3": 1,
-        "errors": {
-          "crunch": 1,
-          "barRow": 1
-        }
+        "top1": 2,
+        "top3": 2,
+        "errors": {}
       },
       "visual": {
         "top1": 2,
@@ -871,7 +837,7 @@
       },
       "fusion": {
         "top1": 0,
-        "top3": 0,
+        "top3": 2,
         "errors": {
           "curl": 1,
           "oneRow": 1
@@ -924,7 +890,7 @@
         "top1": 1,
         "top3": 1,
         "errors": {
-          "legExtension": 1
+          "noCandidate": 1
         }
       }
     },
@@ -952,7 +918,7 @@
         "top1": 1,
         "top3": 1,
         "errors": {
-          "legSwing": 1
+          "noCandidate": 1
         }
       }
     },
@@ -997,11 +963,9 @@
         }
       },
       "fusion": {
-        "top1": 1,
-        "top3": 1,
-        "errors": {
-          "squat": 1
-        }
+        "top1": 2,
+        "top3": 2,
+        "errors": {}
       }
     },
     {
@@ -1010,11 +974,9 @@
       "publishers": 1,
       "stratum": "singleClip",
       "skeleton": {
-        "top1": 0,
+        "top1": 1,
         "top3": 1,
-        "errors": {
-          "crunch": 1
-        }
+        "errors": {}
       },
       "visual": {
         "top1": 0,
@@ -1025,9 +987,9 @@
       },
       "fusion": {
         "top1": 0,
-        "top3": 0,
+        "top3": 1,
         "errors": {
-          "crunch": 1
+          "bridge": 1
         }
       }
     },
@@ -1063,7 +1025,7 @@
         "top": [
           "squat",
           "curl",
-          "pushdown"
+          "dip"
         ]
       },
       "visual": {
@@ -1078,8 +1040,8 @@
         "status": "suggest",
         "top": [
           "squat",
-          "deadlift",
-          "hipThrust"
+          "curl",
+          "dip"
         ]
       },
       "role": "positive"
@@ -1108,8 +1070,8 @@
         "status": "suggest",
         "top": [
           "squat",
-          "barRow",
-          "hipThrust"
+          "legSwing",
+          "legCurl"
         ]
       },
       "role": "positive"
@@ -1137,9 +1099,9 @@
       "fusion": {
         "status": "uncertain",
         "top": [
-          "deadlift",
-          "squat",
-          "barRow"
+          "curl",
+          "raise",
+          "pushdown"
         ]
       },
       "role": "positive"
@@ -1149,7 +1111,7 @@
       "template": "curl",
       "source": "S02",
       "skeleton": {
-        "status": "suggest",
+        "status": "uncertain",
         "top": [
           "pushdown",
           "curl",
@@ -1167,9 +1129,9 @@
       "fusion": {
         "status": "uncertain",
         "top": [
-          "latPulldown",
+          "pushdown",
           "curl",
-          "pushdown"
+          "cableRow"
         ]
       },
       "role": "positive"
@@ -1195,9 +1157,7 @@
       "fusion": {
         "status": "suggest",
         "top": [
-          "raise",
-          "oneRow",
-          "shoulderPress"
+          "raise"
         ]
       },
       "role": "positive"
@@ -1211,7 +1171,7 @@
         "top": [
           "raise",
           "dip",
-          "curl"
+          "pushdown"
         ]
       },
       "visual": {
@@ -1226,8 +1186,8 @@
         "status": "suggest",
         "top": [
           "raise",
-          "oneRow",
-          "curl"
+          "pushdown",
+          "dip"
         ]
       },
       "role": "positive"
@@ -1240,7 +1200,6 @@
         "status": "suggest",
         "top": [
           "pushup",
-          "barRow",
           "plank"
         ]
       },
@@ -1256,8 +1215,7 @@
         "status": "uncertain",
         "top": [
           "pushup",
-          "plank",
-          "climber"
+          "plank"
         ]
       },
       "role": "positive"
@@ -1270,8 +1228,8 @@
         "status": "suggest",
         "top": [
           "pushup",
-          "barRow",
-          "tyson"
+          "tyson",
+          "plank"
         ]
       },
       "visual": {
@@ -1287,7 +1245,7 @@
         "top": [
           "pushup",
           "tyson",
-          "bridge"
+          "plank"
         ]
       },
       "role": "positive"
@@ -1301,7 +1259,7 @@
         "top": [
           "tyson",
           "climber",
-          "legPress"
+          "squat"
         ]
       },
       "visual": {
@@ -1316,8 +1274,8 @@
         "status": "suggest",
         "top": [
           "tyson",
-          "pushup",
-          "climber"
+          "climber",
+          "squat"
         ]
       },
       "role": "positive"
@@ -1331,7 +1289,7 @@
         "top": [
           "tyson",
           "climber",
-          "crunch"
+          "squat"
         ]
       },
       "visual": {
@@ -1343,11 +1301,11 @@
         ]
       },
       "fusion": {
-        "status": "uncertain",
+        "status": "suggest",
         "top": [
           "tyson",
-          "pushup",
-          "bridge"
+          "climber",
+          "squat"
         ]
       },
       "role": "positive"
@@ -1376,8 +1334,8 @@
         "status": "suggest",
         "top": [
           "climber",
-          "plank",
-          "bridge"
+          "bridge",
+          "hipThrust"
         ]
       },
       "role": "positive"
@@ -1403,11 +1361,11 @@
         ]
       },
       "fusion": {
-        "status": "uncertain",
+        "status": "suggest",
         "top": [
           "climber",
-          "tyson",
-          "pushup"
+          "squat",
+          "legCurl"
         ]
       },
       "role": "positive"
@@ -1436,8 +1394,8 @@
         "status": "suggest",
         "top": [
           "bridge",
-          "pushup",
-          "tyson"
+          "hipThrust",
+          "crunch"
         ]
       },
       "role": "positive"
@@ -1465,8 +1423,7 @@
         "status": "suggest",
         "top": [
           "bridge",
-          "crunch",
-          "pushup"
+          "hipThrust"
         ]
       },
       "role": "positive"
@@ -1495,8 +1452,8 @@
         "status": "suggest",
         "top": [
           "crunch",
-          "plank",
-          "tyson"
+          "bridge",
+          "hipThrust"
         ]
       },
       "role": "positive"
@@ -1525,8 +1482,8 @@
         "status": "uncertain",
         "top": [
           "bridge",
-          "latPulldown",
-          "legCurl"
+          "crunch",
+          "hipThrust"
         ]
       },
       "role": "positive"
@@ -1538,8 +1495,8 @@
       "skeleton": {
         "status": "suggest",
         "top": [
-          "squat",
           "deadlift",
+          "squat",
           "raise"
         ]
       },
@@ -1552,11 +1509,11 @@
         ]
       },
       "fusion": {
-        "status": "uncertain",
+        "status": "suggest",
         "top": [
           "deadlift",
           "squat",
-          "barRow"
+          "raise"
         ]
       },
       "role": "positive"
@@ -1566,11 +1523,11 @@
       "template": "deadlift",
       "source": "S02",
       "skeleton": {
-        "status": "uncertain",
+        "status": "suggest",
         "top": [
-          "squat",
           "deadlift",
-          "crunch"
+          "squat",
+          "raise"
         ]
       },
       "visual": {
@@ -1582,11 +1539,11 @@
         ]
       },
       "fusion": {
-        "status": "uncertain",
+        "status": "suggest",
         "top": [
           "deadlift",
           "squat",
-          "barRow"
+          "raise"
         ]
       },
       "role": "positive"
@@ -1596,11 +1553,11 @@
       "template": "barRow",
       "source": "S02",
       "skeleton": {
-        "status": "suggest",
+        "status": "uncertain",
         "top": [
-          "tyson",
-          "hipThrust",
-          "barRow"
+          "barRow",
+          "oneRow",
+          "hipThrust"
         ]
       },
       "visual": {
@@ -1615,8 +1572,8 @@
         "status": "uncertain",
         "top": [
           "barRow",
-          "hipThrust",
-          "oneRow"
+          "oneRow",
+          "hipThrust"
         ]
       },
       "role": "positive"
@@ -1628,9 +1585,9 @@
       "skeleton": {
         "status": "uncertain",
         "top": [
-          "tyson",
-          "crunch",
-          "barRow"
+          "barRow",
+          "oneRow",
+          "squat"
         ]
       },
       "visual": {
@@ -1644,9 +1601,9 @@
       "fusion": {
         "status": "uncertain",
         "top": [
-          "deadlift",
           "barRow",
-          "oneRow"
+          "oneRow",
+          "squat"
         ]
       },
       "role": "positive"
@@ -1658,9 +1615,9 @@
       "skeleton": {
         "status": "uncertain",
         "top": [
-          "tyson",
+          "oneRow",
           "squat",
-          "oneRow"
+          "barRow"
         ]
       },
       "visual": {
@@ -1675,8 +1632,8 @@
         "status": "uncertain",
         "top": [
           "oneRow",
-          "latPulldown",
-          "benchPress"
+          "squat",
+          "barRow"
         ]
       },
       "role": "positive"
@@ -1690,7 +1647,7 @@
         "top": [
           "oneRow",
           "barRow",
-          "crunch"
+          "hipThrust"
         ]
       },
       "visual": {
@@ -1705,8 +1662,8 @@
         "status": "suggest",
         "top": [
           "oneRow",
-          "legCurl",
-          "curl"
+          "barRow",
+          "hipThrust"
         ]
       },
       "role": "positive"
@@ -1720,7 +1677,7 @@
         "top": [
           "pullup",
           "raise",
-          "latPulldown"
+          "shoulderPress"
         ]
       },
       "visual": {
@@ -1732,11 +1689,11 @@
         ]
       },
       "fusion": {
-        "status": "suggest",
+        "status": "uncertain",
         "top": [
           "pullup",
           "shoulderPress",
-          "latPulldown"
+          "raise"
         ]
       },
       "role": "positive"
@@ -1750,7 +1707,7 @@
         "top": [
           "pullup",
           "shoulderPress",
-          "latPulldown"
+          "cableRow"
         ]
       },
       "visual": {
@@ -1764,9 +1721,9 @@
       "fusion": {
         "status": "uncertain",
         "top": [
-          "latPulldown",
+          "pullup",
           "shoulderPress",
-          "pullup"
+          "cableRow"
         ]
       },
       "role": "positive"
@@ -1778,9 +1735,8 @@
       "skeleton": {
         "status": "uncertain",
         "top": [
-          "crunch",
           "benchPress",
-          "deadlift"
+          "crunch"
         ]
       },
       "visual": {
@@ -1795,8 +1751,7 @@
         "status": "uncertain",
         "top": [
           "benchPress",
-          "oneRow",
-          "latPulldown"
+          "crunch"
         ]
       },
       "role": "positive"
@@ -1808,9 +1763,9 @@
       "skeleton": {
         "status": "uncertain",
         "top": [
-          "legCurl",
+          "benchPress",
           "hipThrust",
-          "benchPress"
+          "bridge"
         ]
       },
       "visual": {
@@ -1825,8 +1780,8 @@
         "status": "uncertain",
         "top": [
           "benchPress",
-          "latPulldown",
-          "oneRow"
+          "hipThrust",
+          "bridge"
         ]
       },
       "role": "positive"
@@ -1852,11 +1807,11 @@
         ]
       },
       "fusion": {
-        "status": "suggest",
+        "status": "uncertain",
         "top": [
           "shoulderPress",
           "latPulldown",
-          "squat"
+          "cableRow"
         ]
       },
       "role": "positive"
@@ -1888,11 +1843,11 @@
       "template": "latPulldown",
       "source": "S01",
       "skeleton": {
-        "status": "suggest",
+        "status": "uncertain",
         "top": [
-          "jumpingJack",
+          "latPulldown",
           "squat",
-          "latPulldown"
+          "shoulderPress"
         ]
       },
       "visual": {
@@ -1906,9 +1861,9 @@
       "fusion": {
         "status": "uncertain",
         "top": [
-          "shoulderPress",
           "latPulldown",
-          "raise"
+          "shoulderPress",
+          "squat"
         ]
       },
       "role": "positive"
@@ -1918,11 +1873,11 @@
       "template": "latPulldown",
       "source": "S02",
       "skeleton": {
-        "status": "suggest",
+        "status": "uncertain",
         "top": [
-          "pullup",
+          "latPulldown",
           "shoulderPress",
-          "latPulldown"
+          "raise"
         ]
       },
       "visual": {
@@ -1967,8 +1922,8 @@
         "status": "suggest",
         "top": [
           "cableRow",
-          "legCurl",
-          "legPress"
+          "raise",
+          "tyson"
         ]
       },
       "role": "positive"
@@ -1980,8 +1935,8 @@
       "skeleton": {
         "status": "uncertain",
         "top": [
-          "deadlift",
           "cableRow",
+          "deadlift",
           "pushdown"
         ]
       },
@@ -1996,9 +1951,9 @@
       "fusion": {
         "status": "uncertain",
         "top": [
-          "legPress",
-          "latPulldown",
-          "cableRow"
+          "cableRow",
+          "pushdown",
+          "deadlift"
         ]
       },
       "role": "positive"
@@ -2010,9 +1965,9 @@
       "skeleton": {
         "status": "uncertain",
         "top": [
-          "wallSit",
           "legExtension",
-          "legCurl"
+          "legCurl",
+          "squat"
         ]
       },
       "visual": {
@@ -2027,8 +1982,8 @@
         "status": "uncertain",
         "top": [
           "legCurl",
-          "oneRow",
-          "legExtension"
+          "legExtension",
+          "squat"
         ]
       },
       "role": "positive"
@@ -2041,7 +1996,6 @@
         "status": "suggest",
         "top": [
           "legExtension",
-          "wallSit",
           "legCurl"
         ]
       },
@@ -2054,11 +2008,10 @@
         ]
       },
       "fusion": {
-        "status": "suggest",
+        "status": "uncertain",
         "top": [
-          "legCurl",
           "legExtension",
-          "cableRow"
+          "legCurl"
         ]
       },
       "role": "positive"
@@ -2070,9 +2023,9 @@
       "skeleton": {
         "status": "uncertain",
         "top": [
-          "crunch",
           "legCurl",
-          "bridge"
+          "bridge",
+          "legPress"
         ]
       },
       "visual": {
@@ -2087,8 +2040,8 @@
         "status": "uncertain",
         "top": [
           "legCurl",
-          "benchPress",
-          "legPress"
+          "legPress",
+          "bridge"
         ]
       },
       "role": "positive"
@@ -2114,11 +2067,11 @@
         ]
       },
       "fusion": {
-        "status": "suggest",
+        "status": "uncertain",
         "top": [
           "legCurl",
-          "legPress",
-          "cableRow"
+          "legExtension",
+          "dip"
         ]
       },
       "role": "positive"
@@ -2142,11 +2095,9 @@
         ]
       },
       "fusion": {
-        "status": "uncertain",
+        "status": "suggest",
         "top": [
-          "plank",
-          "pushup",
-          "bridge"
+          "plank"
         ]
       },
       "role": "positive"
@@ -2170,11 +2121,9 @@
         ]
       },
       "fusion": {
-        "status": "suggest",
+        "status": "uncertain",
         "top": [
-          "plank",
-          "climber",
-          "tyson"
+          "plank"
         ]
       },
       "role": "positive"
@@ -2186,8 +2135,7 @@
       "skeleton": {
         "status": "suggest",
         "top": [
-          "wallSit",
-          "quadStretch"
+          "wallSit"
         ]
       },
       "visual": {
@@ -2201,9 +2149,7 @@
       "fusion": {
         "status": "suggest",
         "top": [
-          "wallSit",
-          "squat",
-          "legExtension"
+          "wallSit"
         ]
       },
       "role": "positive"
@@ -2225,12 +2171,8 @@
         ]
       },
       "fusion": {
-        "status": "uncertain",
-        "top": [
-          "legExtension",
-          "legCurl",
-          "cableRow"
-        ]
+        "status": "insufficient",
+        "top": []
       },
       "role": "positive"
     },
@@ -2255,11 +2197,11 @@
         ]
       },
       "fusion": {
-        "status": "suggest",
+        "status": "uncertain",
         "top": [
+          "jumpingJack",
           "raise",
-          "latPulldown",
-          "shoulderPress"
+          "dip"
         ]
       },
       "role": "positive"
@@ -2289,7 +2231,7 @@
         "top": [
           "legSwing",
           "squat",
-          "hipThrust"
+          "shoulderStretch"
         ]
       },
       "role": "positive"
@@ -2311,12 +2253,8 @@
         ]
       },
       "fusion": {
-        "status": "uncertain",
-        "top": [
-          "legSwing",
-          "deadlift",
-          "squat"
-        ]
+        "status": "insufficient",
+        "top": []
       },
       "role": "positive"
     },
@@ -2341,9 +2279,7 @@
       "fusion": {
         "status": "suggest",
         "top": [
-          "quadStretch",
-          "deadlift",
-          "squat"
+          "quadStretch"
         ]
       },
       "role": "positive"
@@ -2371,9 +2307,9 @@
       "fusion": {
         "status": "uncertain",
         "top": [
-          "squat",
-          "deadlift",
-          "curl"
+          "shoulderStretch",
+          "curl",
+          "pushdown"
         ]
       },
       "role": "positive"
@@ -2397,11 +2333,9 @@
         ]
       },
       "fusion": {
-        "status": "uncertain",
+        "status": "suggest",
         "top": [
-          "shoulderStretch",
-          "squat",
-          "legSwing"
+          "shoulderStretch"
         ]
       },
       "role": "positive"
@@ -2411,11 +2345,11 @@
       "template": "childPose",
       "source": "S05",
       "skeleton": {
-        "status": "suggest",
+        "status": "uncertain",
         "top": [
-          "crunch",
           "childPose",
-          "bridge"
+          "bridge",
+          "hipThrust"
         ]
       },
       "visual": {
@@ -2429,9 +2363,9 @@
       "fusion": {
         "status": "uncertain",
         "top": [
-          "crunch",
           "bridge",
-          "pushup"
+          "childPose",
+          "hipThrust"
         ]
       },
       "role": "positive"
@@ -2456,10 +2390,9 @@
         ]
       },
       "fusion": {
-        "status": "uncertain",
+        "status": "suggest",
         "top": [
           "hamstringStretch",
-          "shoulderPress",
           "plank"
         ]
       },
@@ -2489,8 +2422,8 @@
         "status": "suggest",
         "top": [
           "lyingLegRaise",
-          "tyson",
-          "pushup"
+          "hamstringStretch",
+          "climber"
         ]
       },
       "role": "positive"
@@ -2516,11 +2449,11 @@
         ]
       },
       "fusion": {
-        "status": "uncertain",
+        "status": "suggest",
         "top": [
-          "latPulldown",
-          "hipThrust",
-          "curl"
+          "dip",
+          "tyson",
+          "deadlift"
         ]
       },
       "role": "positive"
@@ -2532,8 +2465,8 @@
       "skeleton": {
         "status": "uncertain",
         "top": [
-          "crunch",
           "legPress",
+          "lyingLegRaise",
           "benchPress"
         ]
       },
@@ -2550,7 +2483,7 @@
         "top": [
           "legPress",
           "benchPress",
-          "legCurl"
+          "lyingLegRaise"
         ]
       },
       "role": "positive"
@@ -2562,8 +2495,8 @@
       "skeleton": {
         "status": "uncertain",
         "top": [
+          "legPress",
           "barRow",
-          "oneRow",
           "pushdown"
         ]
       },
@@ -2579,8 +2512,8 @@
         "status": "uncertain",
         "top": [
           "legPress",
-          "cableRow",
-          "legCurl"
+          "barRow",
+          "pushdown"
         ]
       },
       "role": "positive"
@@ -2593,8 +2526,8 @@
         "status": "uncertain",
         "top": [
           "hipThrust",
-          "tyson",
-          "crunch"
+          "barRow",
+          "oneRow"
         ]
       },
       "visual": {
@@ -2610,7 +2543,7 @@
         "top": [
           "hipThrust",
           "oneRow",
-          "legPress"
+          "barRow"
         ]
       },
       "role": "positive"
@@ -2639,8 +2572,8 @@
         "status": "uncertain",
         "top": [
           "curl",
-          "latPulldown",
-          "hipThrust"
+          "pushdown",
+          "dip"
         ]
       },
       "role": "positive"
@@ -2669,8 +2602,8 @@
         "status": "uncertain",
         "top": [
           "oneRow",
-          "deadlift",
-          "barRow"
+          "barRow",
+          "pushdown"
         ]
       },
       "role": "positive"
@@ -2700,9 +2633,9 @@
       "fusion": {
         "status": "uncertain",
         "top": [
-          "tyson",
-          "pushup",
-          "climber"
+          "climber",
+          "bridge",
+          "hipThrust"
         ]
       },
       "role": "review"
@@ -2716,7 +2649,7 @@
         "top": [
           "raise",
           "latPulldown",
-          "pullup"
+          "shoulderPress"
         ]
       },
       "visual": {
@@ -2742,11 +2675,11 @@
       "template": "latPulldown",
       "source": "S01",
       "skeleton": {
-        "status": "suggest",
+        "status": "uncertain",
         "top": [
-          "jumpingJack",
-          "pullup",
-          "squat"
+          "latPulldown",
+          "squat",
+          "legPress"
         ]
       },
       "visual": {
@@ -2761,8 +2694,8 @@
         "status": "uncertain",
         "top": [
           "latPulldown",
-          "oneRow",
-          "shoulderPress"
+          "squat",
+          "legPress"
         ]
       },
       "role": "review"
@@ -2790,9 +2723,9 @@
       "fusion": {
         "status": "uncertain",
         "top": [
-          "latPulldown",
-          "oneRow",
-          "hipThrust"
+          "dip",
+          "pushdown",
+          "curl"
         ]
       },
       "role": "review"
@@ -2805,8 +2738,8 @@
         "status": "uncertain",
         "top": [
           "hipThrust",
-          "crunch",
-          "barRow"
+          "barRow",
+          "oneRow"
         ]
       },
       "visual": {
@@ -2821,8 +2754,8 @@
         "status": "uncertain",
         "top": [
           "hipThrust",
-          "benchPress",
-          "oneRow"
+          "oneRow",
+          "barRow"
         ]
       },
       "role": "review"
@@ -2852,9 +2785,9 @@
       "fusion": {
         "status": "uncertain",
         "top": [
+          "legCurl",
           "climber",
-          "tyson",
-          "bridge"
+          "legPress"
         ]
       },
       "role": "negative"

@@ -1,0 +1,1359 @@
+{
+  "protocol": "pose-input-pair-31-v1",
+  "classes": 31,
+  "frames": 10721,
+  "changedFrames": 10268,
+  "notes": [
+    "同一批开发片、相同 31 类几何规则、关闭画面语义。比较动作识别，不评估关节点定位精度或新用户泛化。",
+    "两路共用 MediaPipe 33 点三维骨架。RTMW 133 点仅在符合条件时校正肩肘腕、髋膝踝共 12 点的平面坐标，深度、可见度、空帧不变。未训练或比较独立三维骨架。",
+    "仅正例按原模板计分，首选及前三涵盖拒判，空候选按未命中计。改善、退化均为相对原始 33 点的命中变化。拒判含存疑和证据不足。",
+    "复核片及计次反例缺少可靠分类真值，templateFirst 和 templateInThree 只描述与原模板的一致性，不作为准确率。"
+  ],
+  "summary": {
+    "positive": {
+      "n": 55,
+      "scored": true,
+      "mp33": {
+        "top1": 51,
+        "top3": 52,
+        "top1Rate": 0.927273,
+        "top3Rate": 0.945455,
+        "correctSuggested": 28,
+        "suggestionAccuracy": 1,
+        "suggested": 28,
+        "refused": 27,
+        "coverage": 0.509091,
+        "refusalRate": 0.490909,
+        "uncertain": 24,
+        "insufficient": 3
+      },
+      "assisted133": {
+        "top1": 50,
+        "top3": 52,
+        "top1Rate": 0.909091,
+        "top3Rate": 0.945455,
+        "correctSuggested": 26,
+        "suggestionAccuracy": 1,
+        "suggested": 26,
+        "refused": 29,
+        "coverage": 0.472727,
+        "refusalRate": 0.527273,
+        "uncertain": 26,
+        "insufficient": 3
+      },
+      "changes": {
+        "top1": {
+          "improved": [],
+          "regressed": [
+            "climber__c"
+          ]
+        },
+        "top3": {
+          "improved": [],
+          "regressed": []
+        },
+        "changedFirst": [
+          "climber__c"
+        ],
+        "newlySuggested": [],
+        "newlyRefused": [
+          "climber__c",
+          "oneRow__b"
+        ]
+      }
+    },
+    "review": {
+      "n": 5,
+      "scored": false,
+      "mp33": {
+        "templateFirst": 3,
+        "templateInThree": 5,
+        "suggested": 0,
+        "refused": 5,
+        "coverage": 0,
+        "refusalRate": 1,
+        "uncertain": 5,
+        "insufficient": 0
+      },
+      "assisted133": {
+        "templateFirst": 3,
+        "templateInThree": 5,
+        "suggested": 1,
+        "refused": 4,
+        "coverage": 0.2,
+        "refusalRate": 0.8,
+        "uncertain": 4,
+        "insufficient": 0
+      },
+      "changes": {
+        "changedFirst": [],
+        "newlySuggested": [
+          "climber__b"
+        ],
+        "newlyRefused": []
+      }
+    },
+    "negative": {
+      "n": 1,
+      "scored": false,
+      "mp33": {
+        "templateFirst": 0,
+        "templateInThree": 0,
+        "suggested": 0,
+        "refused": 1,
+        "coverage": 0,
+        "refusalRate": 1,
+        "uncertain": 1,
+        "insufficient": 0
+      },
+      "assisted133": {
+        "templateFirst": 0,
+        "templateInThree": 0,
+        "suggested": 1,
+        "refused": 0,
+        "coverage": 1,
+        "refusalRate": 0,
+        "uncertain": 0,
+        "insufficient": 0
+      },
+      "changes": {
+        "changedFirst": [
+          "lyingLegRaise__negative"
+        ],
+        "newlySuggested": [
+          "lyingLegRaise__negative"
+        ],
+        "newlyRefused": []
+      }
+    }
+  },
+  "groups": {
+    "positive": [
+      {
+        "id": "squat__d",
+        "template": "squat",
+        "changedFrames": 217,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "squat",
+            "curl",
+            "dip"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "squat",
+            "curl",
+            "dip"
+          ]
+        }
+      },
+      {
+        "id": "squat",
+        "template": "squat",
+        "changedFrames": 331,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "squat",
+            "legSwing",
+            "legCurl"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "squat",
+            "legSwing"
+          ]
+        }
+      },
+      {
+        "id": "curl__d",
+        "template": "curl",
+        "changedFrames": 108,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "curl",
+            "raise",
+            "pushdown"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "curl",
+            "raise",
+            "pushdown"
+          ]
+        }
+      },
+      {
+        "id": "curl",
+        "template": "curl",
+        "changedFrames": 164,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "pushdown",
+            "curl",
+            "cableRow"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "pushdown",
+            "curl",
+            "cableRow"
+          ]
+        }
+      },
+      {
+        "id": "raise__d",
+        "template": "raise",
+        "changedFrames": 120,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "raise"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "raise"
+          ]
+        }
+      },
+      {
+        "id": "raise",
+        "template": "raise",
+        "changedFrames": 270,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "raise",
+            "dip",
+            "pushdown"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "raise",
+            "dip",
+            "pushdown"
+          ]
+        }
+      },
+      {
+        "id": "pushup",
+        "template": "pushup",
+        "changedFrames": 153,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "pushup",
+            "plank"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "pushup",
+            "plank"
+          ]
+        }
+      },
+      {
+        "id": "pushup__b",
+        "template": "pushup",
+        "changedFrames": 80,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "pushup",
+            "tyson",
+            "plank"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "pushup",
+            "plank",
+            "tyson"
+          ]
+        }
+      },
+      {
+        "id": "tyson",
+        "template": "tyson",
+        "changedFrames": 275,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "tyson",
+            "climber",
+            "squat"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "tyson",
+            "climber",
+            "squat"
+          ]
+        }
+      },
+      {
+        "id": "tyson__b",
+        "template": "tyson",
+        "changedFrames": 100,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "tyson",
+            "climber",
+            "squat"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "tyson",
+            "climber",
+            "squat"
+          ]
+        }
+      },
+      {
+        "id": "climber",
+        "template": "climber",
+        "changedFrames": 59,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "climber",
+            "hipThrust",
+            "bridge"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "climber",
+            "hipThrust",
+            "bridge"
+          ]
+        }
+      },
+      {
+        "id": "climber__c",
+        "template": "climber",
+        "changedFrames": 51,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "climber",
+            "squat",
+            "legCurl"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "hipThrust",
+            "climber",
+            "bridge"
+          ]
+        }
+      },
+      {
+        "id": "bridge",
+        "template": "bridge",
+        "changedFrames": 123,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "bridge",
+            "hipThrust",
+            "crunch"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "bridge",
+            "hipThrust",
+            "crunch"
+          ]
+        }
+      },
+      {
+        "id": "bridge__b",
+        "template": "bridge",
+        "changedFrames": 273,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "bridge",
+            "hipThrust"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "bridge",
+            "hipThrust"
+          ]
+        }
+      },
+      {
+        "id": "crunch",
+        "template": "crunch",
+        "changedFrames": 208,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "crunch",
+            "bridge",
+            "hipThrust"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "crunch",
+            "bridge",
+            "hipThrust"
+          ]
+        }
+      },
+      {
+        "id": "crunch__b",
+        "template": "crunch",
+        "changedFrames": 66,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "crunch",
+            "bridge",
+            "hipThrust"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "crunch",
+            "bridge",
+            "hipThrust"
+          ]
+        }
+      },
+      {
+        "id": "deadlift__d",
+        "template": "deadlift",
+        "changedFrames": 169,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "deadlift",
+            "squat",
+            "raise"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "deadlift",
+            "squat",
+            "raise"
+          ]
+        }
+      },
+      {
+        "id": "deadlift",
+        "template": "deadlift",
+        "changedFrames": 297,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "deadlift",
+            "squat",
+            "raise"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "deadlift",
+            "squat",
+            "raise"
+          ]
+        }
+      },
+      {
+        "id": "barRow",
+        "template": "barRow",
+        "changedFrames": 227,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "barRow",
+            "oneRow",
+            "hipThrust"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "barRow",
+            "oneRow",
+            "hipThrust"
+          ]
+        }
+      },
+      {
+        "id": "barRow__w2",
+        "template": "barRow",
+        "changedFrames": 163,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "barRow",
+            "oneRow",
+            "squat"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "barRow",
+            "oneRow",
+            "squat"
+          ]
+        }
+      },
+      {
+        "id": "oneRow",
+        "template": "oneRow",
+        "changedFrames": 321,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "oneRow",
+            "squat",
+            "barRow"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "oneRow",
+            "squat",
+            "barRow"
+          ]
+        }
+      },
+      {
+        "id": "oneRow__b",
+        "template": "oneRow",
+        "changedFrames": 159,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "oneRow",
+            "barRow",
+            "hipThrust"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "oneRow",
+            "barRow",
+            "hipThrust"
+          ]
+        }
+      },
+      {
+        "id": "pullup__d",
+        "template": "pullup",
+        "changedFrames": 160,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "pullup",
+            "raise",
+            "shoulderPress"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "pullup",
+            "raise",
+            "shoulderPress"
+          ]
+        }
+      },
+      {
+        "id": "pullup",
+        "template": "pullup",
+        "changedFrames": 279,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "pullup",
+            "shoulderPress",
+            "cableRow"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "pullup",
+            "shoulderPress",
+            "cableRow"
+          ]
+        }
+      },
+      {
+        "id": "benchPress__d",
+        "template": "benchPress",
+        "changedFrames": 79,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "benchPress",
+            "crunch"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "benchPress",
+            "crunch"
+          ]
+        }
+      },
+      {
+        "id": "benchPress",
+        "template": "benchPress",
+        "changedFrames": 257,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "benchPress",
+            "hipThrust",
+            "bridge"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "benchPress",
+            "hipThrust",
+            "bridge"
+          ]
+        }
+      },
+      {
+        "id": "shoulderPress__nv",
+        "template": "shoulderPress",
+        "changedFrames": 23,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "shoulderPress",
+            "latPulldown",
+            "cableRow"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "shoulderPress",
+            "latPulldown",
+            "cableRow"
+          ]
+        }
+      },
+      {
+        "id": "shoulderPress",
+        "template": "shoulderPress",
+        "changedFrames": 137,
+        "mp33": {
+          "status": "insufficient",
+          "top": []
+        },
+        "assisted133": {
+          "status": "insufficient",
+          "top": []
+        }
+      },
+      {
+        "id": "latPulldown__nv",
+        "template": "latPulldown",
+        "changedFrames": 28,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "latPulldown",
+            "squat",
+            "shoulderPress"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "latPulldown",
+            "squat",
+            "shoulderPress"
+          ]
+        }
+      },
+      {
+        "id": "latPulldown",
+        "template": "latPulldown",
+        "changedFrames": 276,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "latPulldown",
+            "shoulderPress",
+            "raise"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "latPulldown",
+            "shoulderPress",
+            "raise"
+          ]
+        }
+      },
+      {
+        "id": "cableRow__d",
+        "template": "cableRow",
+        "changedFrames": 149,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "cableRow",
+            "raise",
+            "tyson"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "cableRow",
+            "raise",
+            "tyson"
+          ]
+        }
+      },
+      {
+        "id": "cableRow",
+        "template": "cableRow",
+        "changedFrames": 182,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "cableRow",
+            "deadlift",
+            "pushdown"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "cableRow",
+            "pushdown",
+            "deadlift"
+          ]
+        }
+      },
+      {
+        "id": "legExtension",
+        "template": "legExtension",
+        "changedFrames": 107,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "legExtension",
+            "legCurl",
+            "squat"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "legExtension",
+            "legCurl",
+            "squat"
+          ]
+        }
+      },
+      {
+        "id": "legExtension__d",
+        "template": "legExtension",
+        "changedFrames": 90,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "legExtension",
+            "legCurl"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "legExtension",
+            "legCurl"
+          ]
+        }
+      },
+      {
+        "id": "legCurl__d",
+        "template": "legCurl",
+        "changedFrames": 72,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "legCurl",
+            "bridge",
+            "legPress"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "legCurl",
+            "bridge",
+            "legPress"
+          ]
+        }
+      },
+      {
+        "id": "legCurl",
+        "template": "legCurl",
+        "changedFrames": 374,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "legCurl",
+            "legExtension",
+            "dip"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "legCurl",
+            "squat",
+            "legExtension"
+          ]
+        }
+      },
+      {
+        "id": "plank",
+        "template": "plank",
+        "changedFrames": 83,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "plank"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "plank"
+          ]
+        }
+      },
+      {
+        "id": "plank__b",
+        "template": "plank",
+        "changedFrames": 100,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "plank"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "plank"
+          ]
+        }
+      },
+      {
+        "id": "wallSit__front",
+        "template": "wallSit",
+        "changedFrames": 105,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "wallSit"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "wallSit"
+          ]
+        }
+      },
+      {
+        "id": "wallSit__side",
+        "template": "wallSit",
+        "changedFrames": 3,
+        "mp33": {
+          "status": "insufficient",
+          "top": []
+        },
+        "assisted133": {
+          "status": "insufficient",
+          "top": []
+        }
+      },
+      {
+        "id": "jumpingJack__clip",
+        "template": "jumpingJack",
+        "changedFrames": 82,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "jumpingJack",
+            "raise",
+            "dip"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "jumpingJack",
+            "raise",
+            "dip"
+          ]
+        }
+      },
+      {
+        "id": "legSwing__clip",
+        "template": "legSwing",
+        "changedFrames": 126,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "legSwing",
+            "shoulderStretch",
+            "squat"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "legSwing",
+            "shoulderStretch",
+            "squat"
+          ]
+        }
+      },
+      {
+        "id": "quadStretch__clip",
+        "template": "quadStretch",
+        "changedFrames": 144,
+        "mp33": {
+          "status": "insufficient",
+          "top": []
+        },
+        "assisted133": {
+          "status": "insufficient",
+          "top": []
+        }
+      },
+      {
+        "id": "quadStretch__alternateClip",
+        "template": "quadStretch",
+        "changedFrames": 111,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "quadStretch"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "quadStretch"
+          ]
+        }
+      },
+      {
+        "id": "shoulderStretch__clip",
+        "template": "shoulderStretch",
+        "changedFrames": 122,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "shoulderStretch",
+            "pushdown",
+            "curl"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "shoulderStretch",
+            "pushdown",
+            "curl"
+          ]
+        }
+      },
+      {
+        "id": "shoulderStretch__alternateClip",
+        "template": "shoulderStretch",
+        "changedFrames": 131,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "shoulderStretch"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "shoulderStretch"
+          ]
+        }
+      },
+      {
+        "id": "childPose__clip",
+        "template": "childPose",
+        "changedFrames": 94,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "childPose",
+            "bridge",
+            "hipThrust"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "childPose",
+            "bridge",
+            "hipThrust"
+          ]
+        }
+      },
+      {
+        "id": "hamstringStretch__clip",
+        "template": "hamstringStretch",
+        "changedFrames": 209,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "hamstringStretch",
+            "plank"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "hamstringStretch"
+          ]
+        }
+      },
+      {
+        "id": "lyingLegRaise__clip",
+        "template": "lyingLegRaise",
+        "changedFrames": 95,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "lyingLegRaise",
+            "hamstringStretch",
+            "climber"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "lyingLegRaise",
+            "hamstringStretch",
+            "climber"
+          ]
+        }
+      },
+      {
+        "id": "dip__wg64",
+        "template": "dip",
+        "changedFrames": 161,
+        "mp33": {
+          "status": "suggest",
+          "top": [
+            "dip",
+            "tyson",
+            "deadlift"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "dip",
+            "tyson",
+            "deadlift"
+          ]
+        }
+      },
+      {
+        "id": "legPress__wg220",
+        "template": "legPress",
+        "changedFrames": 521,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "legPress",
+            "lyingLegRaise",
+            "benchPress"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "legPress",
+            "lyingLegRaise",
+            "benchPress"
+          ]
+        }
+      },
+      {
+        "id": "legPress__wg222",
+        "template": "legPress",
+        "changedFrames": 265,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "legPress",
+            "barRow",
+            "pushdown"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "legPress",
+            "barRow",
+            "oneRow"
+          ]
+        }
+      },
+      {
+        "id": "hipThrust__wg246",
+        "template": "hipThrust",
+        "changedFrames": 392,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "hipThrust",
+            "barRow",
+            "oneRow"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "hipThrust",
+            "barRow",
+            "oneRow"
+          ]
+        }
+      },
+      {
+        "id": "pushdown__wg136",
+        "template": "pushdown",
+        "changedFrames": 130,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "pushdown",
+            "curl",
+            "dip"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "pushdown",
+            "curl",
+            "raise"
+          ]
+        }
+      },
+      {
+        "id": "pushdown__wg137",
+        "template": "pushdown",
+        "changedFrames": 104,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "pushdown",
+            "barRow",
+            "oneRow"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "pushdown",
+            "barRow",
+            "oneRow"
+          ]
+        }
+      }
+    ],
+    "review": [
+      {
+        "id": "climber__b",
+        "template": "climber",
+        "changedFrames": 87,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "hipThrust",
+            "climber",
+            "bridge"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "hipThrust",
+            "bridge",
+            "climber"
+          ]
+        }
+      },
+      {
+        "id": "shoulderPress__d",
+        "template": "shoulderPress",
+        "changedFrames": 91,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "raise",
+            "latPulldown",
+            "shoulderPress"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "raise",
+            "latPulldown",
+            "shoulderPress"
+          ]
+        }
+      },
+      {
+        "id": "latPulldown__d",
+        "template": "latPulldown",
+        "changedFrames": 117,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "latPulldown",
+            "squat",
+            "legPress"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "latPulldown",
+            "squat",
+            "legPress"
+          ]
+        }
+      },
+      {
+        "id": "dip__wg239",
+        "template": "dip",
+        "changedFrames": 231,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "dip",
+            "pushdown",
+            "curl"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "dip",
+            "pushdown",
+            "curl"
+          ]
+        }
+      },
+      {
+        "id": "hipThrust__wg245",
+        "template": "hipThrust",
+        "changedFrames": 453,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "hipThrust",
+            "barRow",
+            "oneRow"
+          ]
+        },
+        "assisted133": {
+          "status": "uncertain",
+          "top": [
+            "hipThrust",
+            "barRow",
+            "oneRow"
+          ]
+        }
+      }
+    ],
+    "negative": [
+      {
+        "id": "lyingLegRaise__negative",
+        "template": "lyingLegRaise",
+        "changedFrames": 164,
+        "mp33": {
+          "status": "uncertain",
+          "top": [
+            "legPress",
+            "legCurl",
+            "climber"
+          ]
+        },
+        "assisted133": {
+          "status": "suggest",
+          "top": [
+            "bridge",
+            "legPress",
+            "hipThrust"
+          ]
+        }
+      }
+    ]
+  }
+}

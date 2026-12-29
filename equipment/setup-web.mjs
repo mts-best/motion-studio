@@ -2,7 +2,7 @@
 // No change to package.json, node_modules or the normal application build.
 import { execFileSync, execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { copyFileSync, mkdirSync, readFileSync, unlinkSync } from 'node:fs'
+import { existsSync, copyFileSync, mkdirSync, readFileSync, unlinkSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { validateClipText } from '../src/gear-clip.js'
 
@@ -34,4 +34,9 @@ try {
 }
 copyFileSync(model, new URL('vision.onnx', output))
 copyFileSync(text, new URL('text.json', output))
+const motion = new URL('motion.json',input)
+if(existsSync(motion)){
+  copyFileSync(motion,new URL('motion.json',output))
+  console.log('Installed 31 local exercise prompts.')
+}else console.log('Run python lab/recognition/visual.py before setup-web for optional motion classification.')
 console.log('Installed optional FP32 CLIP vision model and ONNX Runtime Web ' + version + ' under public/gear-local/.')

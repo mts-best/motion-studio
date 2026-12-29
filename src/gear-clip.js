@@ -64,6 +64,33 @@ export function classifyClipFeatures(features, { names, vectors }) {
     margin: Number(gap.toFixed(5)), votes, n }
 }
 
+// Optional exercise prompts share the same image embedding with equipment.
+// The older gear-only installation remains usable when this file is absent.
+export function motionFeatures(features,text){
+  const n=features.length/dim
+  if(text?.version!==1||!Array.isArray(text.names)||text.names.length!==31||
+    !Array.isArray(text.vectors)||text.vectors.length!==31||
+    !text.names.every(id=>typeof id==='string'&&/^[a-zA-Z]+$/.test(id))||
+    new Set(text.names).size!==31||!Number.isInteger(n)||n<4||n>7)return null
+  const scores=Object.fromEntries(text.names.map(id=>[id,0]))
+  for(let j=0;j<31;j++){
+    const v=text.vectors[j]
+    if(!Array.isArray(v)||v.length!==dim||!v.every(Number.isFinite)||Math.abs(Math.hypot(...v)-1)>.001)return null
+  }
+  for(let i=0;i<n;i++){
+    const row=features.subarray(i*dim,(i+1)*dim)
+    const norm=Math.hypot(...row)
+    if(!(norm>1e-9&&Number.isFinite(norm)))return null
+    for(const [j,id] of text.names.entries()){
+      const v=text.vectors[j]
+      let dot=0
+      for(let k=0;k<dim;k++)dot+=row[k]*v[k]
+      scores[id]+=dot/norm/n
+    }
+  }
+  return {scores,n}
+}
+
 let startup
 async function openClip() {
   const root = new URL('./gear-local/', location.href)
@@ -82,25 +109,26 @@ async function openClip() {
   // Reject stale quantized installations and incomplete downloads before WASM setup.
   if (bytes.byteLength !== 351685709) throw Error('Expected FP32 CLIP model')
   const session = await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'] })
-  return { session, text, ort }
+  const motion=await get('motion.json').then(response=>response.json()).catch(()=>null)
+  return { session, text, ort, motion }
 }
 
 async function infer(samples) {
-  const { session, text, ort } = await (startup ??= openClip().catch(error => {
+  const { session, text, ort, motion } = await (startup ??= openClip().catch(error => {
     startup = undefined
     throw error
   }))
   const pixels = new ort.Tensor('float32', clipPixels(samples), [samples.length, 3, width, width])
   const { image_embeds: features } = await session.run({ pixel_values: pixels })
   if (features.data.length !== samples.length * dim) throw Error('Unexpected CLIP shape')
-  return classifyClipFeatures(features.data, text)
+  return {category:classifyClipFeatures(features.data,text),motionVisual:motionFeatures(features.data,motion)}
 }
 
-export async function classifyEquipment(samples) {
+export async function classifyFrameSet(samples) {
   if (!Array.isArray(samples) || samples.length > 7) return null
-  if (samples.length < 4) return {
+  if (samples.length < 4) return {motionVisual:null,category:{
     label: 'unknown', top: 'unknown', runner: 'unknown', margin: 0, votes: 0, n: samples.length
-  }
+  }}
   let timer
   try {
     // A missing optional installation or stalled worker must not break pose analysis.
@@ -111,4 +139,8 @@ export async function classifyEquipment(samples) {
   } finally {
     clearTimeout(timer)
   }
+}
+
+export async function classifyEquipment(samples){
+  return (await classifyFrameSet(samples))?.category??null
 }

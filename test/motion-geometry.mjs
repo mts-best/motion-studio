@@ -67,3 +67,42 @@ assert.equal(fixed.scores.curl,0)
 assert.equal(fixed.scores.pushdown,0)
 assert(Object.values(check(alternating.slice(0,2)).scores).every(x=>x===0))
 console.log('Geometry checks passed, 31 templates, missing landmarks, 4 synthetic motions.')
+
+// A seated subject who repeatedly extends the knees is not a static hold.
+const extension=Array.from({length:61},(_,i)=>{
+  const f=pose('wallSit',0,i/15)
+  const t=(1-Math.cos(i*Math.PI/15))*.75
+  for(const j of [27,28]){
+    f.w[j].y=-.38+.38*Math.cos(t)
+    f.w[j].z=-.38-.38*Math.sin(t)
+    f.p[j].y=.9+f.w[j].y/2
+  }
+  return f
+})
+const sitting=check(extension).scores
+assert.equal(sitting.wallSit,0)
+assert(sitting.legExtension>sitting.legCurl&&sitting.legExtension>.5)
+
+// A bent knee alone cannot establish same-side hand-to-foot proximity.
+const stretch=Array.from({length:20},(_,i)=>{
+  const f=pose('stand',0,i/15)
+  f.w[27]={x:.12,y:-.64,z:.27,visibility:.99}
+  f.p[27]={x:.56,y:.58,visibility:.99}
+  f.w[15]={x:.15,y:-.68,z:.25,visibility:.99}
+  f.p[15]={x:.575,y:.56,visibility:.99}
+  return f
+})
+assert(check(stretch).scores.quadStretch>.8)
+// A hold near the toes remains plausible with a projected wrist-ankle gap.
+for(const f of stretch){
+  f.p[15].x=.29
+  f.w[15].x=-.54
+  f.p[19]={x:.41,y:.59,visibility:.96}
+  f.p[31]={x:.43,y:.59,visibility:.96}
+  f.w[19]={...f.w[15]}
+  f.w[31]={...f.w[27]}
+}
+assert(check(stretch).scores.quadStretch>.6)
+for(const f of stretch)f.p[15].visibility=.05
+assert.equal(check(stretch).scores.quadStretch,0)
+console.log('Dynamic leg extension and missing same-side grip checks passed.')

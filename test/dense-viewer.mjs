@@ -8,6 +8,7 @@ import {runInNewContext} from 'node:vm'
 import {observe,visibleCells,inspectionPanel} from '../src/observation.js'
 import {analyze,exercises} from '../src/exercises.js'
 import {support} from '../src/movements.js'
+import {recognizeMotion} from '../src/recognition.js'
 import {fuse} from '../wholebody/fusion.mjs'
 import {decodeRecord} from '../src/records.js'
 
@@ -20,7 +21,7 @@ const raw=decodeRecord(read(new URL('../public/assets/squat-record.json',import.
 const dense=JSON.parse(read(new URL('../wholebody/dense.json',import.meta.url)))
 const sample={id:'squat',equipment:'backBar',exercise:'squat',title:'深蹲',role:'positive',mode:'reps',source:'test',offset:0,stop:10,
   expected:2,baseline:2,enhanced:analyze(fuse(raw,dense).record.frames,'squat').reps.at(-1),note:'',credit:''}
-const payload=gzipSync(JSON.stringify({raw,dense})).toString('base64')
+let payload=gzipSync(JSON.stringify({raw,dense})).toString('base64')
 const noop=()=>{}
 const ctx=new Proxy({},{get:()=>noop})
 class Element{
@@ -62,10 +63,15 @@ const body={
 }
 runInNewContext(source,{
   window,document,location:{search:'?model=female'},URLSearchParams,requestAnimationFrame:noop,
-  Blob,Response,DecompressionStream,atob,GLTFLoader:class {},createBody:async()=>body,analyze,exercises,support,fuse,observe,visibleCells,inspectionPanel,previewEquipment,drawEquipment,equipmentPanel,equipmentStatus
+  Blob,Response,DecompressionStream,atob,GLTFLoader:class {},createBody:async()=>body,analyze,exercises,support,recognizeMotion,fuse,observe,visibleCells,inspectionPanel,previewEquipment,drawEquipment,equipmentPanel,equipmentStatus
 })
 for(let n=0;!poseCount&&n<100;n++)await new Promise(resolve=>setTimeout(resolve,10))
 assert(ui.error.hidden,ui.error.textContent)
+assert(!ui.recognition.hidden)
+assert.match(ui.recReference.textContent,/原标注 · 深蹲/)
+assert.match(ui.recPoseList.textContent,/1 深蹲/)
+assert.equal(ui.recVisual.dataset.state,'missing')
+const poseOrder=ui.recPoseList.textContent
 assert.equal(bodyShape,'female')
 assert.equal(index,57)
 assert.equal(ui.dots.children[1].attrs['aria-pressed'],'true')
@@ -79,6 +85,7 @@ ui.seek.value=45;ui.seek.oninput();assert.equal(index,45)
 ui.sex.children[0].click();assert.equal(index,45);assert.equal(bodyShape,'male')
 ui.prev.click();assert.equal(index,44);ui.next.click();assert.equal(index,45)
 ui.branch.children[0].click()
+assert.equal(ui.recPoseList.textContent,poseOrder)
 assert.equal(index,45)
 assert.equal(geometry.length,2)
 assert.equal(geometry[1][45].w[25].x,raw.frames[45].w[25].x)
@@ -112,10 +119,16 @@ assert.match(ui.s33.textContent,/计次.*\n计时/)
 ui.dots.children[0].click();assert.equal(ui.visible.textContent,'仅显示原视频')
 const oldZone=ui.zones.children[0]
 sample.equipment=null
+const input={n:7,scores:Object.fromEntries(support.map(m=>[m.id,.2]))}
+payload=gzipSync(JSON.stringify({raw,dense,visual:input})).toString('base64')
 const switching=ui.list.children[0].click()
+assert(ui.recognition.hidden)
 assert.equal(ui.zones.children.length,0)
 oldZone.click()
 await switching
+assert(!ui.recognition.hidden)
+assert.equal(ui.recVisual.dataset.state,recognizeMotion(raw.frames,raw.aspect,input).status)
+assert.match(ui.recVisualList.textContent,/1 深蹲/)
 assert.equal(index,0)
 assert(ui.inspection.hidden)
 assert(ui.grip.hidden&&!equipment.at(-1)&&!rigs.at(-1).bar)
@@ -128,16 +141,28 @@ if(out){
   assert.equal(rows.length,61)
   assert.deepEqual(rows.filter(r=>r.equipment==='backBar').map(r=>r.id).sort(),['squat','squat__d'])
   assert(read(join(out,'grip.html')).includes('data-clip="squat__d" data-frame="57"'))
+  assert(read(join(out,'recognition.html')).includes('data-clip="benchPress__d" data-frame="46"'))
   for(const file of ['side','alternate','hidden-arm','single-leg','seat']){
     assert(read(join(out,file+'.html')).includes('data-branch="a"'))
   }
   const modes={a:{},b:{}}
-  let n=0
+  let n=0,withImage=0
   for(const r of rows){
     assert(/^[A-Za-z0-9_]+$/.test(r.id))
     const line=read(join(out,'data',r.id+'.js'))
     const bytes=Buffer.from(JSON.parse(line.slice(line.indexOf('=')+1,-2)),'base64')
-    const {raw,dense,auto}=JSON.parse(gunzipSync(bytes))
+    const {raw,dense,auto,visual}=JSON.parse(gunzipSync(bytes))
+    if(visual){
+      withImage++
+      assert(Number.isInteger(visual.n)&&visual.n>=4&&visual.n<=7)
+      assert(support.every(m=>Number.isFinite(visual.scores[m.id])))
+    }
+    for(const input of visual?[null,visual]:[null]){
+      const decision=recognizeMotion(raw.frames,raw.aspect,input)
+      assert(['suggest','uncertain','insufficient'].includes(decision.status))
+      assert.equal(decision.candidates.length===0,decision.status==='insufficient')
+      assert(decision.candidates.length<=3&&decision.candidates.every(c=>support.some(m=>m.id===c.id)))
+    }
     if(auto){
       assert.equal(auto.frames.length,raw.frames.length)
       assert.equal(auto.videoSHA256,dense.videoSHA256)
@@ -180,5 +205,5 @@ if(out){
   assert.equal(modes.a.oneRow__b,'left')
   assert.equal(modes.b.oneRow__b,'unknown')
   assert.equal(n,10721)
-  console.log('Replayed both arms of 61 private packages, 10721 frames')
+  console.log('Replayed both arms of 61 private packages, 10721 frames,',withImage,'with visual scores')
 }

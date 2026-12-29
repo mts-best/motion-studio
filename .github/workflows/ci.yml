@@ -34,6 +34,11 @@ jobs:
           node test/catalog.mjs
           node test/equipment-catalog.mjs
           node test/shared-equipment.mjs
+          node test/motion-geometry.mjs
+          node test/recognition.mjs
+          node test/recognition-ui.mjs
+          node test/recognition-report.mjs
+          node lab/recognition/pose-pair.mjs
           node test/gear-clip.mjs
           node test/equipment-sampler.mjs
           node test/bar-contact.mjs

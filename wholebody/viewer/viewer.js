@@ -3,6 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {createBody} from '../../src/body.js'
 import {analyze,exercises} from '../../src/exercises.js'
 import {support} from '../../src/movements.js'
+import {recognizeMotion} from '../../src/recognition.js'
 import {fuse} from '../fusion.mjs'
 
 import {observe,visibleCells,inspectionPanel} from '../../src/observation.js'
@@ -258,11 +259,33 @@ function toggle(){
     video.play().catch(()=>text('visible','无法播放本地视频'))
   }else video.pause()
 }
+function showRecognition(r,raw,visual){
+  const name=id=>support.find(m=>m.id===id)?.name
+  const reference=r.role==='positive'
+  text('recReference',(reference?'原标注':r.role==='negative'?'负例模板':'复核模板')+' · '+name(r.exercise))
+  function render(id,result){
+    const {status,candidates=[],reason}=result??{}
+    const top=candidates[0]?.id
+    const prefix=status==='suggest'?'首选':'待确认'
+    $(id).dataset.state=status||'missing'
+    $(id).title=reason||''
+    text(id,!result?'未提供画面特征':!top?'拒判':prefix+' · '+name(top))
+    const match=reference?(top===r.exercise?'首选相符':candidates.some(c=>c.id===r.exercise)?'候选含原标注':'未含原标注'):'单列复查'
+    text(id+'List',!result?'仍可查看姿态结果':!top?reason:match+'　'+
+      candidates.slice(0,3).map((c,i)=>(i+1)+' '+name(c.id)).join(' · '))
+  }
+  const hasImage=Number.isInteger(visual?.n)&&visual.n>=4&&visual.n<=7&&
+    support.every(({id})=>Number.isFinite(visual.scores?.[id])&&Math.abs(visual.scores[id])<=1)
+  render('recPose',recognizeMotion(raw.frames,raw.aspect,null))
+  render('recVisual',hasImage?recognizeMotion(raw.frames,raw.aspect,visual):null)
+  $('recognition').hidden=false
+}
 async function open(r,startFrame=0){
   const index=++seq
   current=r;frame=solo=-1;pack=tracks=pinned=null
   preview=false
   $('equipmentCheck').hidden=true
+  $('recognition').hidden=true
   grip=r.exercise==='squat'&&r.equipment==='backBar'
   $('grip').hidden=!grip
   $('grip').disabled=true
@@ -296,9 +319,10 @@ async function open(r,startFrame=0){
   for(const [id,v] of [['expected',r.expected],['original',r.baseline],['enhanced',r.enhanced]])text(id,format(r,v))
   list()
   try{
-    const {raw,dense,auto}=await unpack(await fetchLocal(r.id))
+    const {raw,dense,auto,visual}=await unpack(await fetchLocal(r.id))
     if(index!==seq)return
     const fused=fuse(raw,dense).record
+    showRecognition(r,raw,visual)
     const a=analyze(raw.frames,r.exercise),b=analyze(fused.frames,r.exercise)
     for(const [data,want] of [[a,r.baseline],[b,r.enhanced]]){
       const got=data.angle.some(Number.isFinite)?(data.seconds??data.reps).at(-1):null

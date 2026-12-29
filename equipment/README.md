@@ -2,7 +2,7 @@
 
 [在线目录](https://mts-best.github.io/motion-studio/) · [动作与器材说明](../docs/equipment.md) · [独立复核 #18](https://github.com/mts-best/motion-studio/issues/18) · [开发树](../docs/development-tree.md)
 
-单视频分析时，用户指定动作，软件同步看人体和器材。即使计次成功，仍会检查器材。系统不根据器材猜定练法，不会替你更改动作、训练负重或肌肉读数。
+单视频分析时，软件同步检查人体和器材。用户可确认自动候选，也可指定动作。即使计次成功，仍会检查器材。系统不根据器材猜定练法，不会替你更改动作、训练负重或肌肉读数。
 
 ## 如何使用
 
@@ -20,6 +20,7 @@ py -3.12 -m venv build/equip/venv
 $python = './build/equip/venv/Scripts/python.exe'
 & $python -m pip install -r equipment/requirements.txt
 & $python equipment/recognize.py --fetch --export-text build/equip/text-fp32.json
+& $python lab/recognition/visual.py
 node equipment/setup-web.mjs
 node test/gear-clip.mjs --wasm
 ```

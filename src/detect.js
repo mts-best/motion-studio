@@ -149,10 +149,12 @@ export async function detectVideo(video, {
     check(signal);
     await seek(video, start, signal);
     if (sampler) onEquipment();
-    const apparatus = sampler ? await sampler.finish(frames) : null;
+    const outcome = sampler ? await sampler.finish(frames) : null;
     check(signal);
     onProgress(1);
-    return sampler ? { frames, fps, apparatus } : { frames, fps };
+    if (!outcome) return { frames, fps };
+    const { motionVisual, ...apparatus } = outcome;
+    return { frames, fps, apparatus, motionVisual };
   } finally {
     detector.close();
     canvas.width = canvas.height = 1;

@@ -2,7 +2,7 @@ import {createClipReview} from './clip-review.js'
 import {createReview} from './review.js'
 let review
 import {support} from './movements.js'
-import {observe,visibleCells,inspectionPanel,gearOptions} from './observation.js'
+import {observe,visibleCells,inspectionPanel} from './observation.js'
 import {drawDetails} from './detail.js'
 import {loadCase,validForce,visibleRegions} from './study.js'
 import {comparison} from './comparison.js'
@@ -11,6 +11,8 @@ import {analyze, exercises} from './exercises.js'
 import {makeDemo} from './retarget.js'
 import {previewEquipment,drawEquipment,equipmentPanel,equipmentStatus} from './equipment-view.js'
 import {detectVideo} from './detect.js'
+import {recognizeMotion} from './recognition.js'
+import {createImportDialog} from './recognition-ui.js'
 import {encodeRecord, decodeRecord, csv} from './records.js'
 import {estimateSquat,muscles as activityChannels} from './activity.js'
 
@@ -424,108 +426,18 @@ function addRecording(data){
   return r
 }
 
-let pending=null,job=null,resume=false
-const upload=$('upload')
+let importer,resume=false
 function release(v){
   if(!v)return
   v.pause()
   if(v.src.startsWith('blob:'))URL.revokeObjectURL(v.src)
   v.removeAttribute('src');v.load();v.remove()
 }
-function setBusy(busy){
-  for(const el of all('#upload input,#upload select,#choose,#sample,#examples button'))el.disabled=busy
-  $('run').disabled=busy||!pending?.ready
-  $('progress').hidden=!busy
-  if(pending)pending.v.controls=!busy
-  put('run',busy?'识别中…':'开始识别')
-}
-function closeImport(){
-  job?.abort();job=null
-  if(pending){const v=pending.v;pending=null;release(v)}
-  upload.close()
-  if(resume)play(true)
-  review?.resume(null)
-}
-function showImportHint(){
-  const id=$('activity').value
-  const m=support.find(x=>x.id===(id==='backSquat'?'squat':id))
-  const gear=gearOptions(id).find(p=>p.id===$('gear').value)
-  const note=gear?' '+gear.contacts+gear.motion+' 典型肌群 · '+gear.target+'。':''
-  put('templateHint',m?(m.demo?'':m.mode==='hold'?'实验计时 · ':'实验计次 · ')+m.hint+note:'自由回放只显示膝角，不计次。')
-}
-function setGear(id){
-  const activity=$('activity').value,list=gearOptions(activity),selector=$('gear')
-  selector.replaceChildren()
-  $('gearField').hidden=!list.length||activity==='backSquat'
-  if(activity!=='backSquat'){
-    const unknown=elt('option','未指定 · 仅用动作模板');unknown.value='';selector.append(unknown)
-  }
-  for(const p of list){
-    const option=elt('option',p.name+' · '+p.device);option.value=p.id;selector.append(option)
-  }
-  selector.value=activity==='backSquat'?'backBar':list.some(p=>p.id===id)?id:''
-  showImportHint()
-}
-function openImport(sample,template,gear){
-  if(!d)return
+function openImport(sample,template='auto',gear){
+  if(!d||$('upload').open)return
   resume=playing;play(false)
-  put('message','');put('filename','也可以拖入 MP4 或 WebM')
-  $('activity').value=template||(d.bar?'backSquat':d.exercise);setGear(gear);$('start').value='0';$('end').value=''
-  put('credit','');for(const b of all('#examples button'))b.classList.remove('on')
-  setBusy(false);upload.showModal()
-  if(sample)prepare(null,sample===true?samples[0]:sample)
-}
-function prepare(file,example){
-  if(job)return
-  if(pending)release(pending.v)
-  const v=elt('video'),name=file?.name??example?.name??'深蹲动画 · 测试片'
-  pending={v,name,example};setBusy(false)
-  if(!file){
-    $('activity').value=example?.bar?'backSquat':example?.exercise||'squat'
-    setGear()
-  }else showImportHint()
-  put('credit',example?example.credit:'')
-  for(const btn of all('#examples button'))btn.classList.toggle('on',btn.textContent===name)
-  put('message','正在读取视频…');put('filename',name)
-  v.muted=true;v.playsInline=true;v.preload='auto';v.controls=true
-  v.onerror=()=>{if(pending?.v===v){pending.ready=false;setBusy(false);put('message','当前浏览器无法解码此视频。请试用 H.264 MP4 或 WebM 文件。')}}
-  v.onloadedmetadata=()=>{
-    if(pending?.v!==v)return
-    if(!v.videoWidth||!Number.isFinite(v.duration)||v.duration<=0){v.onerror();return}
-    const end=Math.min(v.duration,example?.end??60)
-    $('start').value=example?.start??0;$('end').value=+end.toFixed(5)
-    $('start').max=$('end').max=v.duration
-    pending.ready=true;setBusy(false)
-    put('filename',name+'　'+v.duration.toFixed(2)+' s')
-    put('message',v.duration>60?'已选择前 60 秒。可修改下方起止时间。':'')
-  }
-  $('preview').replaceChildren(v)
-  v.src=file?URL.createObjectURL(file):'./assets/'+(example?.file||'sample.mp4')
-}
-async function run(){
-  if(job||!pending?.ready)return
-  const {v,name,example}=pending,start=$('start').valueAsNumber,end=Math.min($('end').valueAsNumber,v.duration),fps=+$('fps').value
-  const gear=$('gear').value
-  const bar=$('activity').value==='backSquat',exercise=bar?'squat':$('activity').value,aspect=v.videoWidth/v.videoHeight
-  if(!(start>=0&&end>start&&end-start<=60.000001&&end-start>=.3&&$('end').valueAsNumber<=v.duration+.001))return put('message','请选择视频内一段 0.3 至 60 秒的片段。')
-  const controller=new AbortController()
-  job=controller;setBusy(true)
-  const onProgress=x=>{
-    $('progress').value=x
-    put('message',x?'正在估计人体姿态　'+Math.floor(x*100)+'%':'正在本机加载姿态识别模型…')
-  }
-  try{
-    const {frames,apparatus}=await detectVideo(v,{start,end,fps,onProgress,signal:controller.signal,equipment:true,
-      onEquipment:()=>put('message','正在本机核对器材和肩部杆线…')})
-    if(job!==controller)return
-    const clip=addRecording({frames,name,exercise,aspect,fps,end,video:v,example,bar,gear,apparatus})
-    v.onerror=v.onloadedmetadata=null
-    resume=false;pending=null;job=null;upload.close();review?.resume(clip)
-  }catch(e){
-    if(job!==controller)return
-    console.error(e,e.cause)
-    job=null;setBusy(false);put('message',e.message||'识别失败，请检查视频是否可播放、人体是否完整入镜。')
-  }
+  importer.open(template,gear)
+  if(sample)importer.prepare(null,sample===true?samples[0]:sample)
 }
 function activityCsv(){
   const lines=['frame,time_s,knee_flexion_deg,landmark_visibility,VL_estimated_sEMG_trial_P95,VM_estimated_sEMG_trial_P95']
@@ -593,7 +505,13 @@ function controls(){
     }
     selector.insertBefore(group,selector.querySelector('[value="free"]'))
   }
-  selector.onchange=()=>setGear()
+  importer=createImportDialog({detectVideo,recognizeMotion,addRecording,release,
+    onClose(clip){
+      if(!clip&&resume)play(true)
+      resume=false
+      review?.resume(clip)
+    }
+  })
   $('equipmentPreview').onclick=()=>{
     if(!d.auto?.patches?.length)return
     if(d.bar&&d.support)return toast('请先关闭背杠固定，再比较自动修正。')
@@ -601,7 +519,6 @@ function controls(){
     $('equipmentPreview').setAttribute('aria-pressed',String(d.preview))
     rebuildPose()
   }
-  $('gear').onchange=showImportHint
   $('solve').onclick=()=>{
     const i=frame,on=playing
     d.ik=d.ik?null:d.study.ik
@@ -649,21 +566,12 @@ function controls(){
     const show=elt('button',sample.name,'liveClip');sample.btn=show
     show.prepend(elt('i'));show.onclick=()=>previewDemo(sample);$('realList').append(show)
     const b=elt('button',sample.name)
-    b.onclick=()=>prepare(null,sample)
+    b.onclick=()=>importer.prepare(null,sample)
     $('examples').append(b)
     const a=elt('a',sample.name);a.href=sample.url;a.target='_blank';a.rel='noopener noreferrer'
     $('credits').append(a,' · '+sample.credit,elt('br'))
   }
   $('import').onclick=()=>openImport(false);$('tryVideo').onclick=()=>openImport(true)
-  $('choose').onclick=()=>$('file').click()
-  $('sample').onclick=()=>prepare()
-  $('file').onchange=e=>{if(e.target.files[0])prepare(e.target.files[0]);e.target.value=''}
-  $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('active')}
-  $('drop').ondragleave=()=>$('drop').classList.remove('active')
-  $('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('active');if(e.dataTransfer.files[0])prepare(e.dataTransfer.files[0])}
-  $('run').onclick=run
-  $('cancel').onclick=closeImport
-  upload.oncancel=e=>{e.preventDefault();closeImport()}
   $('export').onclick=()=>{
     if(video())play(false)
     // The existing image exporter has only teaching and force legends.
@@ -717,7 +625,7 @@ async function start(){
   const args=new URLSearchParams(location.search),demo=args.get('demo'),template=args.get('import')
   if(args.get('physique')==='female')setPhysique('female')
   if(args.get('compare')==='1')review.open()
-  else if(template==='backSquat'||support.some(m=>m.id===template))openImport(false,template,args.get('gear'))
+  else if(['auto','free','backSquat'].includes(template)||support.some(m=>m.id===template))openImport(false,template,args.get('gear'))
   else if(demo){
     const sample=samples.find(s=>s.exercise===demo)
     await previewDemo(sample)
