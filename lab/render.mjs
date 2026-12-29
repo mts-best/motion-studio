@@ -120,7 +120,7 @@ export function renderHTML(tree) {
     '<title>Motion Studio · 算法与数据开发树</title><style>'+style+'</style></head><body><main>'+
     '<header><small>MOTION STUDIO</small><h1>算法与数据开发树</h1><div>'+defaults+'</div></header>'+
     '<div class="tech">'+renderTech(tree,true)+'</div>'+
-    (studies(tree).length?'<h2>动作复核与虚拟机位</h2>'+studies(tree).map(r=>
+    (studies(tree).length?'<h2>动作识别、复核与虚拟机位</h2>'+studies(tree).map(r=>
       '<article class="run"><div class="head"><strong>'+esc(r.metrics.title)+'</strong><a href="#algorithm-'+esc(r.algorithm)+'">'+esc(r.algorithm)+'</a>'+codeLink(r.sha,true)+'</div>'+
       '<div>'+r.metrics.notes.map(esc).join(' · ')+'</div><details><summary>'+esc(r.id)+' · '+esc(r.data)+'</summary>'+identifiers(r)+'</details></article>').join(''):'')+
     (paired(tree).length?'<h2>定位与对齐 · 共同样本绝对误差</h2><p>基线 → 候选。数值越小越好。同轨变速按片段等权，另见<a href="https://github.com/mts-best/motion-studio/blob/main/lab/retime/README.md">按帧统计</a>。</p>'+paired(tree).map(r=>
@@ -147,7 +147,7 @@ export function renderMarkdown(tree) {
     '[计次与纠错复核](recorded-review.md) · [论文与新方法探索分支](https://github.com/mts-best/motion-studio/tree/explore/lab/explore) · [三项上游实测与取舍](upstream-results.md) · [版本工具与协作命令](../lab/README.md) · [61 段对照](dense-results.md) · [开合跳协作复核](jack-audit.md)','',
       '默认数据集 **'+md(tree.defaults.data)+'**，默认算法 **'+md(tree.defaults.algorithm)+'**。','',
     '![Motion Studio 技术演进图](tech-tree.svg)','',...techLinks(tree),'',
-    ...(studies(tree).length?['## 动作复核与虚拟机位','',
+    ...(studies(tree).length?['## 动作识别、复核与虚拟机位','',
       ...studies(tree).map(r=>'- **'+md(r.metrics.title)+'**　'+r.metrics.notes.join(' · ')+'　['+md(r.id)+'](../'+r.file+') · '+codeLink(r.sha,false)),'']:[]),
     ...(paired(tree).length?['## 定位与对齐误差','',
       '基线在左，候选在右，误差越小越好。只比较双方共同覆盖的观测。同轨变速按有共同帧的片段等权，每段先取共同帧平均绝对误差，详见[按帧统计](../lab/retime/README.md)。','',

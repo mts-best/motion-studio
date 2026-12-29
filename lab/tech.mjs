@@ -55,11 +55,15 @@ export function techLinks(tree){
     '| 路线 | 起点 | 扩展 | 分支一 | 分支二 |','| --- | --- | --- | --- | --- |',
     ...milestones(tree).map(([,name,...items])=>'| '+name+' | '+items.map(([title,,ref])=>
       '['+title+']('+(ref.startsWith('#')?link(ref):'../'+ref)+')').join(' | ')+' |'),'',
+    ...(tree.runs.some(r=>r.id==='actions-revised')?
+      ['**[31 类动作自动识别](../lab/recognition/README.md)**　[逐片结果](../lab/recognition/results.json) · [33 点与 133 点辅助对照](../lab/recognition/pose-pair.json) · [独立复核 #19]('+link('#19')+')','']:[]),
     '**本轮实验**　'+trials(tree).map(([title,note,ref])=>
       '['+title+']('+(ref.startsWith('#')?link(ref):'../'+ref)+') · '+note).join('　/　')]
 }
 export function renderTech(tree,live=false){
-  const w=1240,h=1030
+  const first=tree.runs.find(r=>r.id==='actions-first')?.metrics
+  const latest=tree.runs.find(r=>r.id==='actions-revised')?.metrics
+  const w=1240,h=latest&&first?1130:1030
   const out=[`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="msTitle msDesc" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
 <title id="msTitle">Motion Studio 技术树</title>
 <desc id="msDesc">从真人视频出发，展示人体重建、肌肉分析、动作解析、真人复测四条开发路线，以及录像计次、动作纠错和虚拟机位实验。图例区分已实现、实验和待解决事项。</desc>
@@ -154,9 +158,29 @@ export function renderTech(tree,live=false){
     label(x+46,905,title,21,'#F4F8FD',700)
     label(x+46,932,note,16,'#BDCEE3')
   }))
-  line('M36 971H1204','#263E58',1.3)
-  label(38,1005,live?'点击节点查看代码、实验和开放问题':'路线表示功能演进  ·  评分仅针对已有参照的开发样本',16,'#A8C2DF')
-  label(1204,1005,tree.datasets.length+' 份数据    /    '+tree.algorithms.length+' 个算法版本    /    '+tree.runs.length+' 次运行',17,'#D5E5FA',600,'end')
+  if(latest&&first)anchor('lab/recognition/README.md',()=>{
+    label(38,998,'动作识别',20,'#F2F7FF',700)
+    label(38,1026,'31 类同场',15,'#B6CBE3')
+    rect(192,972,1012,80,14,'#14253C','#5BE7CF','stroke-opacity=".72"')
+    icon(217,1012,1,'#5BE7CF')
+    label(243,1005,'自动推荐',21,'#F4F8FD',700)
+    label(243,1031,'开发集回放',16,'#BDD4DF')
+    const cols=[
+      ['首选命中 · 两轮',first.top1+' → '+latest.top1+' / '+latest.n],
+      ['前三命中',latest.top3+' / '+latest.n],
+      ['明确建议',latest.suggested+' / '+latest.n],
+      ['新来源复测','待独立验收']
+    ]
+    cols.forEach(([name,value],i)=>{
+      const x=437+197*i
+      line('M'+(x-28)+' 990V1035','#355169',1)
+      label(x,1002,name,15,'#BDCEE3')
+      label(x,1031,value,20,i===3?'#FFCD92':'#66EDD7',700)
+    })
+  })
+  line('M36 '+(h-59)+'H1204','#263E58',1.3)
+  label(38,h-25,live?'点击节点查看代码、实验和开放问题':'路线表示功能演进  ·  评分仅针对已有参照的开发样本',16,'#A8C2DF')
+  label(1204,h-25,tree.datasets.length+' 份数据    /    '+tree.algorithms.length+' 个算法版本    /    '+tree.runs.length+' 次运行',17,'#D5E5FA',600,'end')
   paint('</svg>')
   return out.join('\n')+'\n'
 }

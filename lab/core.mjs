@@ -1,5 +1,6 @@
 // Read historical inputs from Git, never from the local media directory.
 // Version IDs are append-only. Output numbers are derived, not registry inputs.
+import {recognitionMetrics} from './recognition/metrics.mjs'
 import {study,isStudy} from './studies.mjs'
 import {errorKinds,readErrors,errorStats} from './errors.mjs'
 import assert from 'node:assert/strict'
@@ -22,6 +23,7 @@ function exact(x,keys){
 function safePath(file){
   if(typeof file==='string'&&/^equipment\/(?:recognize\.py|extract\.py|requirements\.txt|run\.mjs|score\.mjs|setup-web\.mjs)$/.test(file))return
   if(file==='test/automatic-contact.mjs')return
+  if(typeof file==='string'&&/^lab\/recognition\/(?:prompts\.json|visual\.py|results\.json|pose-pair\.mjs|evaluate\.mjs)$/.test(file))return
   assert(typeof file==='string' && /^(src|public\/vendor|test\/real-video|wholebody|docs|lab\/(?:results|sports2d|motioncoach|repchek|bench|retime|counting|form|multiview))\/[a-zA-Z0-9_.\/-]+$/.test(file)
     && !file.split('/').some(s=>!s||s.startsWith('.')),'Use a public, repository-relative path')
 }
@@ -179,6 +181,14 @@ export function evaluate(registry,newId=null){
         // Results must refer to precisely the versioned source files at run time.
         for(const scope of [set.item,alg])for(const file of scope.files){
           assert.equal(oid(sha,file),oid(scope.sha,file),'Run source mismatch '+file)
+        }
+        if(item.column==='recognition'){
+          assert.equal(item.file,'lab/recognition/results.json')
+          const report=JSON.parse(read(sha,item.file))
+          item.metrics=recognitionMetrics(report,set.rows)
+          lock(item,{protocol,data:set.item.digest,algorithm:alg.digest,kind:item.column,report})
+          results.set(id,report.positive)
+          continue
         }
         let inputCSV
         if(item.file==='test/real-video/trials.json'&&item.column==='actual'){

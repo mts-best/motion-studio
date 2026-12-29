@@ -267,6 +267,62 @@
       "title": "器材候选与同侧握杆复核",
       "status": "experiment",
       "digest": "1e7f1fc7637bd59ea97a69defe425a6889caf3131ca9b7a81e8a92a02d990e07"
+    },
+    {
+      "id": "motion31-v1",
+      "parent": "mp33-v1",
+      "sha": "6f061dea11b58122cca9f121c7805d7cc3508156",
+      "files": [
+        "src/exercises.js",
+        "src/movements.js",
+        "src/records.js",
+        "test/real-video/batch.py",
+        "test/real-video/analyze.mjs",
+        "test/real-video/requirements.txt",
+        "public/vendor/vision/pose_landmarker_full.task",
+        "src/stretch.js",
+        "src/motion-geometry.js",
+        "src/recognition.js",
+        "lab/recognition/prompts.json",
+        "lab/recognition/evaluate.mjs",
+        "lab/recognition/visual.py",
+        "equipment/requirements.txt",
+        "equipment/recognize.py"
+      ],
+      "title": "31 类动作识别 · 首轮规则",
+      "status": "experiment",
+      "digest": "d52c1ad15c6a035fe2f85acc462a20eeb0a1fcffba2be09568d30057347ae4fa"
+    },
+    {
+      "id": "motion31-v2",
+      "parent": "motion31-v1",
+      "sha": "b4af24c9d2d7d1c91b3eddb7f87f831ab142fdd4",
+      "files": [
+        "src/exercises.js",
+        "src/movements.js",
+        "src/records.js",
+        "test/real-video/batch.py",
+        "test/real-video/analyze.mjs",
+        "test/real-video/requirements.txt",
+        "public/vendor/vision/pose_landmarker_full.task",
+        "src/stretch.js",
+        "src/motion-geometry.js",
+        "src/recognition.js",
+        "lab/recognition/prompts.json",
+        "lab/recognition/evaluate.mjs",
+        "lab/recognition/visual.py",
+        "equipment/requirements.txt",
+        "equipment/recognize.py",
+        "src/recognition-ui.js",
+        "src/gear-clip.js",
+        "src/equipment-sampler.js",
+        "src/detect.js",
+        "lab/recognition/pose-pair.mjs",
+        "wholebody/fusion.mjs"
+      ],
+      "title": "自动推荐 · 31 类几何规则与画面重排",
+      "status": "experiment",
+      "digest": "668151b73f0e7d00276839b833707590662dfe29df4ce9c12b2ad63f6353c4f5"
     }
   ],
   "runs": [
@@ -422,6 +478,24 @@
       "file": "lab/multiview/summary.csv",
       "column": "virtualRig",
       "digest": "f3df9cb74841ce206b485287f126c05379e921781c7f7135d2cb165013036066"
+    },
+    {
+      "id": "actions-first",
+      "data": "real61-v1",
+      "algorithm": "motion31-v1",
+      "sha": "6f061dea11b58122cca9f121c7805d7cc3508156",
+      "file": "lab/recognition/results.json",
+      "column": "recognition",
+      "digest": "426f89e5190297bd4a65395ad7fde852e91172a1de359b99e70b5a93289f906b"
+    },
+    {
+      "id": "actions-revised",
+      "data": "real61-v1",
+      "algorithm": "motion31-v2",
+      "sha": "b4af24c9d2d7d1c91b3eddb7f87f831ab142fdd4",
+      "file": "lab/recognition/results.json",
+      "column": "recognition",
+      "digest": "56dbb8c30fccfab012241f52ab4e3357aec045724e5479344978b71d8d0f3e80"
     }
   ]
 }

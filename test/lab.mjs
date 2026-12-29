@@ -25,13 +25,18 @@ assert.equal(registry.schema,1)
 const evaluation = evaluate(registry)
 const {tree,results} = evaluation
 assert.equal(milestones(tree).length,4)
-assert.equal((renderTech(tree,true).match(/<a href=/g)||[]).length,20)
+assert.equal((renderTech(tree,true).match(/<a href=/g)||[]).length,21)
 assert(!/<script|href=|<foreignObject/.test(renderTech(tree)))
 assert(results instanceof Map)
 const study=id=>tree.runs.find(r=>r.id===id).metrics
 assert.deepEqual([study('form-seven').measured,study('form-seven').total,study('virtual-seven').points],[3,7,10621])
 assert.throws(()=>compare(evaluation,'form-seven','virtual-seven'))
 assert.equal(study('r61-recorded').reps.pass,31)
+assert.deepEqual(['actions-first','actions-revised'].map(id=>{
+  const {n,top1,top3,visual,fusion,suggested}=study(id)
+  return [n,top1,top3,visual,fusion,suggested]
+}),[[55,36,51,20,37,32],[55,51,52,20,46,28]])
+assert(renderTech(tree).includes('36 → 51 / 55'))
 assert(renderMarkdown(tree).includes('受控扰动检出 16/17'))
 assert(renderHTML(tree).includes('87.78 → 11.86'))
 assert.equal(compare(evaluation,'r61-mp33','r61-recorded').reps.regressed.length,0)

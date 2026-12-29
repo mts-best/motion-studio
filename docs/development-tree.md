@@ -15,12 +15,16 @@
 | 动作解析 | [20 个动作模板](../docs/paired-video.md) | [31 个动作模板](../docs/movements.md) | [Repchek](../lab/repchek/README.md) | [MotionCoach](../lab/motioncoach/README.md) |
 | 真人复测 | [43 段实拍](../docs/real-video-validation.md) | [61 段实拍](../docs/dense-results.md) | [RTMW 133 点](../docs/dense-results.md) | [Sports2D](../lab/sports2d/README.md) |
 
+**[31 类动作自动识别](../lab/recognition/README.md)**　[逐片结果](../lab/recognition/results.json) · [33 点与 133 点辅助对照](../lab/recognition/pose-pair.json) · [独立复核 #19](https://github.com/mts-best/motion-studio/issues/19)
+
 **本轮实验**　[录像计次](../lab/counting/README.md) · 相符 20/45 → 31/45　/　[动作纠错](../lab/form/README.md) · 可测 3/7 段 · 暂无教练盲标　/　[Pose2Sim](../lab/multiview/README.md) · 虚拟双机位 · 10,621 个点
 
-## 动作复核与虚拟机位
+## 动作识别、复核与虚拟机位
 
 - **同片动作复核**　实拍可测 3/7 段，拒判 4 段 · 目测转折匹配 17/32（±0.5 秒） · 受控扰动检出 16/17，无实拍正误标签　[form-seven](../lab/form/results.csv) · [`539069b096`](https://github.com/mts-best/motion-studio/commit/539069b0960a7f963c739942f363e1a29138e0bd)
 - **Pose2Sim 虚拟机位**　单机位拒算 10621 点 · 5° → 60° 点误差中位数 87.78 → 11.86 毫米 · 错开一帧 18.27 毫米，仅验证模拟几何　[virtual-seven](../lab/multiview/summary.csv) · [`539069b096`](https://github.com/mts-best/motion-studio/commit/539069b0960a7f963c739942f363e1a29138e0bd)
+- **31 类动作识别**　姿态首选 36/55 · 前三 51/55 · 明确建议 32 段 · 图文首选 20/55 · 融合首选 37/55 · 开发回放，独立复核另列　[actions-first](../lab/recognition/results.json) · [`6f061dea11`](https://github.com/mts-best/motion-studio/commit/6f061dea11b58122cca9f121c7805d7cc3508156)
+- **31 类动作识别**　姿态首选 51/55 · 前三 52/55 · 明确建议 28 段 · 图文首选 20/55 · 融合首选 46/55 · 开发回放，独立复核另列　[actions-revised](../lab/recognition/results.json) · [`b4af24c9d2`](https://github.com/mts-best/motion-studio/commit/b4af24c9d2d7d1c91b3eddb7f87f831ab142fdd4)
 
 ## 定位与对齐误差
 
@@ -53,6 +57,8 @@
     - **form-v1** · 实验 · 同片动作复核 · 阶段与角度偏差 · [`539069b096`](https://github.com/mts-best/motion-studio/commit/539069b0960a7f963c739942f363e1a29138e0bd) · 派生自 mp33-v1
     - **virtual-v1** · 实验 · Pose2Sim · 虚拟机位几何验证 · [`da967ea8d8`](https://github.com/mts-best/motion-studio/commit/da967ea8d83ab82fc09d0949a3d6a45bc40662c1) · 派生自 mp33-v1
     - **equipment-v1** · 实验 · 器材候选与同侧握杆复核 · [`b0f043b190`](https://github.com/mts-best/motion-studio/commit/b0f043b190e596c10c70ec70891413efa31342b7) · 派生自 mp33-v1
+    - **motion31-v1** · 实验 · 31 类动作识别 · 首轮规则 · [`6f061dea11`](https://github.com/mts-best/motion-studio/commit/6f061dea11b58122cca9f121c7805d7cc3508156) · 派生自 mp33-v1
+      - **motion31-v2** · 实验 · 自动推荐 · 31 类几何规则与画面重排 · [`b4af24c9d2`](https://github.com/mts-best/motion-studio/commit/b4af24c9d2d7d1c91b3eddb7f87f831ab142fdd4) · 派生自 motion31-v1
 
 ## 同一数据集上的算法对比
 
@@ -110,6 +116,8 @@
 - 算法 **form-v1** · [`539069b096`](https://github.com/mts-best/motion-studio/commit/539069b0960a7f963c739942f363e1a29138e0bd)<br>Git 539069b0960a7f963c739942f363e1a29138e0bd<br>SHA-256 608febd66ba5aea691b3303baf90184a0b8bac7807bd4fa82c5244fd31184940
 - 算法 **virtual-v1** · [`da967ea8d8`](https://github.com/mts-best/motion-studio/commit/da967ea8d83ab82fc09d0949a3d6a45bc40662c1)<br>Git da967ea8d83ab82fc09d0949a3d6a45bc40662c1<br>SHA-256 9deb5924310b891f428ebfb434cd58e09b5bb28609455286b5364762c6a33801
 - 算法 **equipment-v1** · [`b0f043b190`](https://github.com/mts-best/motion-studio/commit/b0f043b190e596c10c70ec70891413efa31342b7)<br>Git b0f043b190e596c10c70ec70891413efa31342b7<br>SHA-256 1e7f1fc7637bd59ea97a69defe425a6889caf3131ca9b7a81e8a92a02d990e07
+- 算法 **motion31-v1** · [`6f061dea11`](https://github.com/mts-best/motion-studio/commit/6f061dea11b58122cca9f121c7805d7cc3508156)<br>Git 6f061dea11b58122cca9f121c7805d7cc3508156<br>SHA-256 d52c1ad15c6a035fe2f85acc462a20eeb0a1fcffba2be09568d30057347ae4fa
+- 算法 **motion31-v2** · [`b4af24c9d2`](https://github.com/mts-best/motion-studio/commit/b4af24c9d2d7d1c91b3eddb7f87f831ab142fdd4)<br>Git b4af24c9d2d7d1c91b3eddb7f87f831ab142fdd4<br>SHA-256 668151b73f0e7d00276839b833707590662dfe29df4ce9c12b2ad63f6353c4f5
 - 运行 **r43-mp33** · [`d56a696073`](https://github.com/mts-best/motion-studio/commit/d56a6960732e14743f3d619a828a5de7899c28d6)<br>Git d56a6960732e14743f3d619a828a5de7899c28d6<br>SHA-256 6087ef588825d108b711ea0c612b2ccd36d7fc3e463e363496f8b185028cf855
 - 运行 **r61-mp33** · [`cefeb06c07`](https://github.com/mts-best/motion-studio/commit/cefeb06c071ddfb6c87057de68e5c013b31d5c32)<br>Git cefeb06c071ddfb6c87057de68e5c013b31d5c32<br>SHA-256 889ef816c1afe5cecd7c8d27d3f566c315b11f03fb3f7e3f87b518bae446428c
 - 运行 **r61-rtmw** · [`cefeb06c07`](https://github.com/mts-best/motion-studio/commit/cefeb06c071ddfb6c87057de68e5c013b31d5c32)<br>Git cefeb06c071ddfb6c87057de68e5c013b31d5c32<br>SHA-256 80c367794ee86c94756167a270ca04adc99ba4fa62013b915e249822020501d3
@@ -127,5 +135,7 @@
 - 运行 **r61-recorded** · [`da967ea8d8`](https://github.com/mts-best/motion-studio/commit/da967ea8d83ab82fc09d0949a3d6a45bc40662c1)<br>Git da967ea8d83ab82fc09d0949a3d6a45bc40662c1<br>SHA-256 1fb4bdc01da35c4dc434f8a076a28e49d3d221366df033ff1cd010c8309ff0e5
 - 运行 **form-seven** · [`539069b096`](https://github.com/mts-best/motion-studio/commit/539069b0960a7f963c739942f363e1a29138e0bd)<br>Git 539069b0960a7f963c739942f363e1a29138e0bd<br>SHA-256 1e2582ba36427891a76d7ae657d73f6474d706a193ef175ab2a8e6494a7fd230
 - 运行 **virtual-seven** · [`539069b096`](https://github.com/mts-best/motion-studio/commit/539069b0960a7f963c739942f363e1a29138e0bd)<br>Git 539069b0960a7f963c739942f363e1a29138e0bd<br>SHA-256 f3df9cb74841ce206b485287f126c05379e921781c7f7135d2cb165013036066
+- 运行 **actions-first** · [`6f061dea11`](https://github.com/mts-best/motion-studio/commit/6f061dea11b58122cca9f121c7805d7cc3508156)<br>Git 6f061dea11b58122cca9f121c7805d7cc3508156<br>SHA-256 426f89e5190297bd4a65395ad7fde852e91172a1de359b99e70b5a93289f906b
+- 运行 **actions-revised** · [`b4af24c9d2`](https://github.com/mts-best/motion-studio/commit/b4af24c9d2d7d1c91b3eddb7f87f831ab142fdd4)<br>Git b4af24c9d2d7d1c91b3eddb7f87f831ab142fdd4<br>SHA-256 56dbb8c30fccfab012241f52ab4e3357aec045724e5479344978b71d8d0f3e80
 
 </details>
