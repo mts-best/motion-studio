@@ -1,0 +1,24 @@
+[
+  {
+    "exercise": "squat",
+    "name": "杠铃深蹲",
+    "url": "https://wger.de/api/v2/video/145/",
+    "credit": "Goulart · wger · CC BY-SA 4.0",
+    "file": "squat.mp4",
+    "bar": true
+  },
+  {
+    "exercise": "curl",
+    "name": "哑铃弯举",
+    "url": "https://wger.de/api/v2/video/224/",
+    "credit": "Goulart · wger · CC BY-SA 4.0",
+    "file": "curl.mp4"
+  },
+  {
+    "exercise": "raise",
+    "name": "哑铃侧平举",
+    "url": "https://wger.de/api/v2/video/184/",
+    "credit": "Goulart · wger · CC BY-SA 4.0",
+    "file": "raise.mp4"
+  }
+]

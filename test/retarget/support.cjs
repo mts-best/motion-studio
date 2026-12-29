@@ -1,0 +1,65 @@
+const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'../..');
+const es=fs.existsSync(path.join(root,'node_modules/esbuild'))?require('esbuild'):require('../../../tools/video/node_modules/esbuild');
+const dep=path.resolve(root,fs.existsSync(path.join(root,'node_modules/three'))?'node_modules':'../outputs/opensim-walk/node_modules');
+const bundle=es.buildSync({stdin:{contents:"export * from './src/retarget.js'; export * as T from 'three'; export {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'",resolveDir:root},platform:'node',bundle:true,format:'cjs',write:false,nodePaths:[dep]});
+const mod={};new Function('module','require',bundle.outputFiles[0].text)(mod,require);
+const {retarget,makeDemo,GLTFLoader,T}=mod.exports;
+const raw=fs.readFileSync(path.join(root,'public/assets/body.glb'));
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+let scene;
+function frame(rig,i){
+  for(let [k,a] of Object.entries(rig.rot))scene.getObjectByName(k).quaternion.fromArray(a[i]);
+  scene.getObjectByName('root').position.fromArray(rig.pos.root[i]);
+  scene.updateMatrixWorld(true);
+  const p=k=>scene.getObjectByName(k).getWorldPosition(new T.Vector3());
+  const arm=p('forearm_l').sub(p('upper_arm_l')),fore=p('hand_l').sub(p('forearm_l'));
+  const thigh=p('shin_l').sub(p('thigh_l')),shin=p('foot_l').sub(p('shin_l'));
+  return {hip:p('thigh_l').y,head:p('head').y,knee:thigh.angleTo(shin)*180/Math.PI,
+    abduction:arm.angleTo(V(0,-1,0))*180/Math.PI,flexion:arm.angleTo(fore)*180/Math.PI,
+    armLength:arm.length(),ankle:p('foot_l').toArray(),wrist:p('hand_l').toArray(),rWrist:p('hand_r').toArray()};
+}
+async function main(){
+  const loader=new GLTFLoader().register(parser=>({name:'SkipTextureInNode',beforeRoot(){for(const m of parser.json.materials||[])delete m.pbrMetallicRoughness.baseColorTexture}}));
+  scene=(await loader.parseAsync(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),'')).scene;
+
+  const {decodeRecord,csv}=await import('../../src/records.js')
+  const {analyze}=await import('../../src/exercises.js')
+  const data=decodeRecord(fs.readFileSync(process.argv[2]||path.join(root,'test/records/sample.json'),'utf8'))
+  const frames=data.frames.map(f=>({...f,aspect:data.aspect}))
+  const stats=analyze(frames,data.exercise)
+  const bar=data.exercise==='squat'&&process.argv.includes('--bar')
+  const rig=retarget(scene,frames,data.exercise==='squat'?stats.angle:'standing',bar)
+  const rawPose=retarget(scene,frames)
+  const p=k=>scene.getObjectByName(k).getWorldPosition(new T.Vector3())
+  for(const [label,track] of [['raw',rawPose],['with support',rig]]){
+    let drift=0,gap=0,init,sideMin=1,elbow=0,hip=[]
+    for(let i=0;i<frames.length;i++){
+      const info=frame(track,i)
+      if(bar&&track===rig)for(const [name,sign] of [['l',1],['r',-1]]){
+        const grip=scene.getObjectByName('spine_05').localToWorld(scene.getObjectByName('neck_01').position.clone().add(V(.36*sign,.009,-.107)))
+        const joint=p('hand_'+name)
+        const center=p('middle_01_'+name).sub(joint).setLength(.061).add(joint)
+        assert(center.distanceTo(grip)<.001,'bar grip lost')
+      }
+      let a=p('foot_l'),b=p('foot_r')
+      init??=[a,b]
+      drift=Math.max(drift,a.distanceTo(init[0]),b.distanceTo(init[1]))
+      gap=Math.max(gap,Math.abs(a.y-b.y))
+      elbow=Math.max(elbow,Math.abs(p('forearm_l').y-p('forearm_r').y))
+      hip.push(info.hip)
+      const left=p('thigh_l').sub(p('thigh_r')).normalize()
+      sideMin=Math.min(sideMin,a.clone().sub(b).dot(left))
+      assert(track.pos.root[i].every(Number.isFinite))
+    }
+    console.log(label,{drift,gap,sideMin,elbow,range:Math.max(...hip)-Math.min(...hip)})
+    if(track===rig){
+      assert(drift<1e-4&&gap<1e-4&&sideMin>.25)
+      if(data.exercise==='squat')assert(Math.max(...hip)-Math.min(...hip)>.15)
+    }
+  }
+  const values=csv({...data,stats}).trimEnd().split('\r\n')
+  assert.equal(values.length,frames.length+1)
+  console.log(data.name,frames.length,stats.reps.at(-1),Math.max(...stats.angle),stats.angle.filter(Number.isFinite).length,values[0].split(',').length)
+}
+main().catch(e=>{console.error(e);process.exitCode=1})
