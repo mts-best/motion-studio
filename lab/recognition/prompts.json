@@ -1,0 +1,157 @@
+{
+  "squat": [
+    "doing a squat exercise",
+    "squatting down in the gym",
+    "performing a barbell back squat with bent knees"
+  ],
+  "curl": [
+    "doing a biceps curl",
+    "lifting weights by bending the elbows in a standing curl",
+    "doing dumbbell or barbell curls"
+  ],
+  "raise": [
+    "doing a lateral raise exercise",
+    "lifting dumbbells out to the sides with straight arms",
+    "doing shoulder lateral raises"
+  ],
+  "pushup": [
+    "doing a push-up on the floor",
+    "doing pushups with the whole body straight",
+    "lowering their chest to the ground in a push up"
+  ],
+  "tyson": [
+    "doing a Mike Tyson push-up",
+    "rocking back onto bent knees with hands on the floor in a pushup",
+    "doing a rocking push up with feet against a wall"
+  ],
+  "climber": [
+    "doing mountain climbers exercise",
+    "running in a plank position with hands on the floor",
+    "bringing a knee towards the chest in a high plank"
+  ],
+  "bridge": [
+    "doing a glute bridge on the floor",
+    "lying on their back with knees bent raising the hips",
+    "doing a bodyweight hip bridge"
+  ],
+  "crunch": [
+    "doing abdominal crunches",
+    "lying on the floor curling the shoulders up",
+    "doing a sit up on an exercise mat"
+  ],
+  "deadlift": [
+    "doing a deadlift",
+    "lifting a loaded barbell from the floor with straight arms",
+    "performing a barbell deadlift in the gym"
+  ],
+  "barRow": [
+    "doing bent over barbell rows",
+    "rowing a barbell with both arms while bent over",
+    "pulling a barbell towards the waist in a bent over row"
+  ],
+  "oneRow": [
+    "doing a single arm dumbbell row",
+    "pulling a dumbbell with one hand leaning forward",
+    "doing a one arm row supported on a bench"
+  ],
+  "pullup": [
+    "doing pull-ups on a bar",
+    "hanging from an overhead bar performing a chin up",
+    "pulling their body up on a pull up bar"
+  ],
+  "benchPress": [
+    "doing a bench press",
+    "lifting weights up while lying on a flat bench",
+    "performing a dumbbell or barbell chest press"
+  ],
+  "shoulderPress": [
+    "doing a shoulder press",
+    "pressing weights above their head",
+    "performing an overhead military press"
+  ],
+  "latPulldown": [
+    "doing a lat pulldown exercise",
+    "seated pulling a cable bar down to the chest",
+    "training their back on a lat pulldown machine"
+  ],
+  "cableRow": [
+    "doing a seated cable row",
+    "sitting and rowing a cable handle towards the waist",
+    "performing a low row on a seated rowing machine"
+  ],
+  "legExtension": [
+    "doing a seated leg extension exercise",
+    "sitting and straightening the knees against a padded roller",
+    "training the quadriceps on a leg extension machine"
+  ],
+  "legCurl": [
+    "doing a hamstring curl exercise",
+    "bending the knees against a padded roller on a machine",
+    "training the hamstrings on a leg curl machine"
+  ],
+  "dip": [
+    "doing dips on parallel bars",
+    "supporting their body weight on dip bars",
+    "bending the elbows in a triceps dip on bars"
+  ],
+  "jumpingJack": [
+    "doing jumping jacks",
+    "doing star jumps with legs spread and arms overhead",
+    "doing a jumping jack exercise"
+  ],
+  "lyingLegRaise": [
+    "doing lying leg raises",
+    "lying on their back lifting both straight legs",
+    "doing double leg lifts on a mat"
+  ],
+  "legPress": [
+    "doing a leg press exercise",
+    "pushing a platform with both feet on a leg press machine",
+    "training legs on an inclined sled leg press"
+  ],
+  "hipThrust": [
+    "doing a barbell hip thrust",
+    "lifting a barbell across the hips with shoulders on a bench",
+    "performing weighted hip thrusts in a gym"
+  ],
+  "pushdown": [
+    "doing a triceps pushdown",
+    "standing extending the elbows down with a cable handle",
+    "performing triceps pressdowns on a pulley machine"
+  ],
+  "plank": [
+    "holding a plank exercise",
+    "holding a straight body in a forearm plank",
+    "balancing on elbows and toes on a mat"
+  ],
+  "wallSit": [
+    "doing a wall sit exercise",
+    "leaning with their back against a wall and knees bent",
+    "holding a wall squat"
+  ],
+  "quadStretch": [
+    "doing a standing quadriceps stretch",
+    "standing on one leg pulling the other foot behind them with one hand",
+    "stretching the front thigh by holding the ankle behind the back"
+  ],
+  "hamstringStretch": [
+    "doing a lying hamstring stretch",
+    "lying on their back holding one straight leg up",
+    "stretching a hamstring on the floor with one leg raised"
+  ],
+  "shoulderStretch": [
+    "doing a cross body shoulder stretch",
+    "pulling one arm across the chest with the opposite hand",
+    "stretching the rear shoulder across the body"
+  ],
+  "childPose": [
+    "doing the child pose in yoga",
+    "kneeling with the forehead down and arms stretched forward on the floor",
+    "resting in a yoga balasana stretch"
+  ],
+  "legSwing": [
+    "doing standing leg swings",
+    "swinging one leg forward and backward holding onto a support",
+    "warming up with a dynamic hip stretch on one leg"
+  ]
+}

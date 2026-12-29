@@ -29,6 +29,8 @@ private/
 uploads/
 downloads/
 Motion-*
+!/src/motion-geometry.js
+!/test/motion-geometry.mjs
 real-source/
 real-exercise/
 test/*.jpg
