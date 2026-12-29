@@ -34,6 +34,12 @@
 
 体素图中的每个采样位置都有自己的影像值。这里的 OpenSim 拉力是每条肌肉或肌束每帧的标量，多个网格区域可能对应同一数值。即使把拉力映射到体素，也不能据此推断肌肉内部每处组织的局部应力。
 
+## 深蹲肌电与视频运动学
+
+- Mohr, Schön, von Tscharner, Nigg (2018) [Mendeley Data v1](https://doi.org/10.17632/37wyv32y8j.1)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。对膝角计、股外侧肌和股内侧肌双极肌电做滤波、归一化与回归。[处理方法与留一人验证](../activity/README.md)
+- [Muscles in Action，ICCV 2023](https://musclesinaction.cs.columbia.edu/) 提供运动预测肌电的研究思路。本仓库未使用其数据或权重。
+- [OpenCap 论文](https://doi.org/10.1371/journal.pcbi.1011462) 与 [官方深蹲样例](https://github.com/opencap-org/opencap-processing/tree/72b5416bf6172fe3d9b42b01e1a02252362b20fc/Moco/exampleSquat) 用于理解视频运动学并测试 [.mot 导入](../opencap/README.md)。
+
 ## 相关研究与演示参考
 
 以下链接供拓展研究，未作为本次杠铃深蹲的输入。

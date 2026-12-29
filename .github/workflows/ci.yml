@@ -43,5 +43,9 @@ jobs:
           node test/compare.mjs
           node test/retarget/constrained.cjs
           node test/deform.mjs
+      - name: Check relative EMG estimates and joint angle import
+        run: |
+          node test/activity.mjs
+          python3 -B -m unittest discover -s opencap -v
       - name: Check Python syntax without importing external modules
-        run: python3 -m compileall -q biomechanics bar-track wholebody test/retarget calibration comparison
+        run: python3 -m compileall -q biomechanics bar-track wholebody test/retarget calibration comparison activity opencap
