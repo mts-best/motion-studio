@@ -59,3 +59,12 @@ export function predictActivity(time,knee){
     return [key,interpolate(grid,pred,t)]
   }))
 }
+
+// The squat model is only defined for user-selected squat recordings.
+export function estimateSquat(clip){
+  if(!clip.record||clip.exercise!=='squat')return null
+  const {quality,angle}=clip.stats
+  // The fit can fill in gaps. Check original landmark visibility as well.
+  if(!quality.length||quality.length!==clip.frames.length||!quality.every(q=>q>=.45)||quality.reduce((sum,q)=>sum+q,0)/quality.length<.6)return null
+  return predictActivity(clip.frames.map(f=>f.t),angle)
+}

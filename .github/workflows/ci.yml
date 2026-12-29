@@ -32,8 +32,11 @@ jobs:
         run: node test/retarget/check.cjs
       - name: Check JSON records and CSV export
         run: node test/records/check.mjs
-      - name: Check foot support and bar grip on the squat recording
-        run: node test/retarget/support.cjs public/assets/squat-record.json --bar
+      - name: Check three recorded exercise replays, foot support and bar grip
+        run: |
+          node test/retarget/support.cjs public/assets/squat-record.json --bar --fixture
+          node test/retarget/support.cjs public/assets/curl-record.json --fixture
+          node test/retarget/support.cjs public/assets/raise-record.json --fixture
       - name: Check OpenSim playback, force masks, marker order and CSV
         run: node test/study.mjs
       - name: Check the fitted pose and grip geometry

@@ -5,12 +5,16 @@
 ```sh
 npm ci
 node test/retarget/check.cjs --save
-node test/retarget/support.cjs --bar
+node test/retarget/support.cjs public/assets/squat-record.json --bar --fixture
+node test/retarget/support.cjs public/assets/curl-record.json --fixture
+node test/retarget/support.cjs public/assets/raise-record.json --fixture
 node test/retarget/backbar.cjs --preview
 node test/retarget/backbar.cjs --synthetic
 ```
 
 `check.cjs` 检验合成动作、遮挡和丢帧，`--save` 导出三套姿势。其余两个脚本默认读取随附的深蹲记录。`backbar.cjs` 使用 `biomechanics/ik.json`，可传入另一份与记录逐帧对齐的 IK 文件路径。`--synthetic` 改用测试角度。`--preview` 保存预览所需的姿势 JSON。
+
+仅对仓库内三条已知记录使用 `--fixture`。该选项核对有效帧、阶段、完成次数、峰值角度和 CSV 列数，同时检查站姿补全下弯举和侧平举的回放角度差。回归阈值分别为 5° 和 2°，只用于发现这个版本的结果变化。见[上肢检查结果](../../docs/exercises.md#真人上肢片段的回放检查)。另运行 `node test/activity.mjs`，检查深蹲相对肌电模型不会用于弯举、侧平举和自由动作。
 
 ## 可选的离线预览
 

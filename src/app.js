@@ -6,7 +6,7 @@ import {analyze, exercises} from './exercises.js'
 import {makeDemo} from './retarget.js'
 import {detectVideo} from './detect.js'
 import {encodeRecord, decodeRecord, csv} from './records.js'
-import {predictActivity,muscles as activityChannels} from './activity.js'
+import {estimateSquat,muscles as activityChannels} from './activity.js'
 
 const $=id=>document.getElementById(id), all=q=>Array.from(document.querySelectorAll(q))
 const put=(id,val)=>$(id).textContent=val
@@ -47,13 +47,6 @@ function scaleColor(f,s){
     }).join('')
   }
   return s.at(-1)[1]
-}
-function estimateSquat(clip){
-  if(!clip.record||clip.exercise!=='squat')return null
-  const {quality,angle}=clip.stats
-  // The fit can fill in gaps. Check original landmark visibility as well.
-  if(!quality.every(q=>q>=.45)||quality.reduce((sum,q)=>sum+q,0)/quality.length<.6)return null
-  return predictActivity(clip.frames.map(f=>f.t),angle)
 }
 function activityTrace(values,hi){
   const trace=elt('span',null,'activityTrace'),canvas=elt('canvas'),marker=elt('i')
@@ -603,4 +596,3 @@ async function start(){
   if(demo)previewDemo(samples.find(s=>s.exercise===demo))
 }
 start().catch(e=>{console.error(e);put('loading','无法启动三维场景。请用 Start.cmd 打开，确认浏览器支持 WebGL 2。')})
-

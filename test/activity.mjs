@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import {predictActivity,validation,muscles} from '../src/activity.js'
+import {analyze} from '../src/exercises.js'
+import {predictActivity,validation,muscles,estimateSquat} from '../src/activity.js'
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''))
 const {time,knee}=read('biomechanics/ik.json')
 const a=predictActivity(time,knee)
@@ -33,3 +34,16 @@ if(fs.existsSync(local)){
   console.log('Python and JS agree to 1e-6 on both channels at all 146 frames')
 }
 console.log('Relative VL/VM envelopes, mapping, offsets and invalid inputs checked')
+
+for(const exercise of ['squat','curl','raise']){
+  const {frames}=read('public/assets/'+exercise+'-record.json')
+  const stats=analyze(frames,exercise)
+  const record={record:true,exercise,frames,stats}
+  const result=estimateSquat(record)
+  if(exercise==='squat'){
+    assert.equal(result.vl.length,frames.length)
+    assert.equal(estimateSquat({...record,stats:{...stats,quality:stats.quality.with(7,0)}}),null)
+    for(const other of ['curl','raise','free'])assert.equal(estimateSquat({...record,exercise:other}),null)
+  }else assert.equal(result,null)
+}
+console.log('Only eligible squat recordings receive VL/VM predictions')

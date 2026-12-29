@@ -28,14 +28,37 @@ async function main(){
   const data=decodeRecord(fs.readFileSync(recording,'utf8'))
   const frames=data.frames.map(f=>({...f,aspect:data.aspect}))
   const stats=analyze(frames,data.exercise)
+  const fixture=process.argv.includes('--fixture')
+  if(fixture){
+    const [n,reps,peak]={curl:[164,4,108.6],raise:[125,4,95.7],squat:[146,2,104.4]}[data.exercise]
+    assert.equal(frames.length,n)
+    assert.equal(stats.angle.filter(Number.isFinite).length,n)
+    assert.deepEqual(new Set(stats.phase),new Set([0,1,2,3]))
+    assert.equal(stats.reps.at(-1),reps)
+    assert.equal(Math.max(...stats.angle),peak)
+  }
   const bar=data.exercise==='squat'&&process.argv.includes('--bar')
   const rig=retarget(scene,frames,data.exercise==='squat'?stats.angle:'standing',bar)
   const rawPose=retarget(scene,frames)
   const p=k=>scene.getObjectByName(k).getWorldPosition(new T.Vector3())
   for(const [label,track] of [['raw',rawPose],['with support',rig]]){
+    const upper=data.exercise==='curl'||data.exercise==='raise'
+    const errors=[]
     let drift=0,gap=0,init,sideMin=1,elbow=0,hip=[]
     for(let i=0;i<frames.length;i++){
       const info=frame(track,i)
+      // Compare the displayed arm angles to the existing video track. The two
+      // arms can be mirrored by retargeting, so use their mean for the replay.
+      if(upper&&Number.isFinite(stats.angle[i])){
+        const angles=['l','r'].map(side=>{
+          const shoulder=p('upper_arm_'+side),elbow=p('forearm_'+side)
+          const arm=elbow.clone().sub(shoulder)
+          const segment=data.exercise==='curl'?p('hand_'+side).sub(elbow):p('thigh_'+side).sub(shoulder)
+          assert(arm.length()>0&&segment.length()>0)
+          return arm.angleTo(segment)*180/Math.PI
+        })
+        errors.push(Math.abs((angles[0]+angles[1])/2-stats.angle[i]))
+      }
       if(bar&&track===rig)for(const [name,sign] of [['l',1],['r',-1]]){
         const grip=scene.getObjectByName('spine_05').localToWorld(scene.getObjectByName('neck_01').position.clone().add(V(.36*sign,.009,-.107)))
         const joint=p('hand_'+name)
@@ -53,6 +76,11 @@ async function main(){
       assert(track.pos.root[i].every(Number.isFinite))
     }
     console.log(label,{drift,gap,sideMin,elbow,range:Math.max(...hip)-Math.min(...hip)})
+    if(upper&&errors.length){
+      const mae=errors.reduce((s,x)=>s+x,0)/errors.length
+      console.log(data.exercise,label,'mean absolute difference from video track (deg)',mae.toFixed(2))
+      if(fixture&&track===rig)assert(mae<(data.exercise==='curl'?5:2),'Check arm replay against the recorded trajectory')
+    }
     if(track===rig){
       assert(drift<1e-4&&gap<1e-4&&sideMin>.25)
       if(data.exercise==='squat')assert(Math.max(...hip)-Math.min(...hip)>.15)
@@ -60,6 +88,7 @@ async function main(){
   }
   const values=csv({...data,stats}).trimEnd().split('\r\n')
   assert.equal(values.length,frames.length+1)
+  if(fixture)assert(values.every(row=>row.split(',').length===237))
   console.log(data.name,frames.length,stats.reps.at(-1),Math.max(...stats.angle),stats.angle.filter(Number.isFinite).length,values[0].split(',').length)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
