@@ -1,0 +1,1366 @@
+{
+  "shoulderPress": {
+    "male": {
+      "total": 166,
+      "common": 166,
+      "v8Only": 0,
+      "v9Only": 0,
+      "validReference": 166,
+      "frontal": true,
+      "refWristWidths": {
+        "n": 164,
+        "mean": 2.248,
+        "p05": 1.863,
+        "median": 2.285,
+        "p95": 2.497,
+        "max": 2.585
+      },
+      "v8": {
+        "handTurnStepDeg": {
+          "n": 330,
+          "mean": 6.159,
+          "p05": 0.214,
+          "median": 3.688,
+          "p95": 22.034,
+          "max": 27.204
+        },
+        "wristSpacingMm": {
+          "n": 166,
+          "mean": 710.185,
+          "p05": 561.354,
+          "median": 721.761,
+          "p95": 867.464,
+          "max": 894.697
+        },
+        "overheadSpacingMm": {
+          "n": 42,
+          "mean": 731.291,
+          "p05": 656.97,
+          "median": 729.308,
+          "p95": 805.949,
+          "max": 818.131
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 166,
+          "mean": 58.685,
+          "p05": 3.431,
+          "median": 53.665,
+          "p95": 159.794,
+          "max": 177.912
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 42,
+          "mean": 259.548,
+          "p05": 237.599,
+          "median": 259.143,
+          "p95": 279.477,
+          "max": 281.038
+        },
+        "forearmFromVerticalDeg": {
+          "n": 332,
+          "mean": 38.046,
+          "p05": 24.995,
+          "median": 33.445,
+          "p95": 61.45,
+          "max": 67.669
+        },
+        "projectedForearmErrorDeg": {
+          "n": 330,
+          "mean": 13.721,
+          "p05": 4.874,
+          "median": 13.221,
+          "p95": 24.363,
+          "max": 30.344
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 164,
+          "mean": 0.369,
+          "p05": 0.057,
+          "median": 0.388,
+          "p95": 0.626,
+          "max": 0.769
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 164,
+          "mean": 0.08,
+          "p05": 0.004,
+          "median": 0.046,
+          "p95": 0.262,
+          "max": 0.333
+        }
+      },
+      "v9": {
+        "handTurnStepDeg": {
+          "n": 330,
+          "mean": 6.599,
+          "p05": 0.391,
+          "median": 4.503,
+          "p95": 20.366,
+          "max": 34.392
+        },
+        "wristSpacingMm": {
+          "n": 166,
+          "mean": 621.141,
+          "p05": 577.409,
+          "median": 616.405,
+          "p95": 682.159,
+          "max": 711.652
+        },
+        "overheadSpacingMm": {
+          "n": 42,
+          "mean": 647.068,
+          "p05": 550.216,
+          "median": 658.202,
+          "p95": 697.222,
+          "max": 711.652
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 166,
+          "mean": 42.748,
+          "p05": 18.837,
+          "median": 40.065,
+          "p95": 74.518,
+          "max": 94.744
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 42,
+          "mean": 229.785,
+          "p05": 214.833,
+          "median": 229.776,
+          "p95": 240.083,
+          "max": 241.446
+        },
+        "forearmFromVerticalDeg": {
+          "n": 332,
+          "mean": 28.072,
+          "p05": 11.115,
+          "median": 22.867,
+          "p95": 50.261,
+          "max": 55.361
+        },
+        "projectedForearmErrorDeg": {
+          "n": 330,
+          "mean": 8.04,
+          "p05": 0.883,
+          "median": 6.901,
+          "p95": 19.398,
+          "max": 22.527
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 164,
+          "mean": 0.334,
+          "p05": 0.019,
+          "median": 0.399,
+          "p95": 0.597,
+          "max": 0.681
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 164,
+          "mean": 0.108,
+          "p05": 0.024,
+          "median": 0.109,
+          "p95": 0.188,
+          "max": 0.231
+        }
+      },
+      "withoutGrip": {
+        "handTurnStepDeg": {
+          "n": 330,
+          "mean": 6.713,
+          "p05": 0.396,
+          "median": 4.379,
+          "p95": 20.91,
+          "max": 34.395
+        },
+        "wristSpacingMm": {
+          "n": 166,
+          "mean": 652.417,
+          "p05": 594.871,
+          "median": 641.109,
+          "p95": 734.242,
+          "max": 761.665
+        },
+        "overheadSpacingMm": {
+          "n": 42,
+          "mean": 698.735,
+          "p05": 596.633,
+          "median": 711.16,
+          "p95": 755.205,
+          "max": 761.665
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 166,
+          "mean": 43.567,
+          "p05": 14.854,
+          "median": 43.275,
+          "p95": 77.709,
+          "max": 95.493
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 42,
+          "mean": 236.834,
+          "p05": 216.683,
+          "median": 237.825,
+          "p95": 249.196,
+          "max": 253.674
+        },
+        "forearmFromVerticalDeg": {
+          "n": 332,
+          "mean": 28.626,
+          "p05": 10.55,
+          "median": 23.902,
+          "p95": 50.607,
+          "max": 57.128
+        },
+        "projectedForearmErrorDeg": {
+          "n": 330,
+          "mean": 7.523,
+          "p05": 0.413,
+          "median": 6.762,
+          "p95": 18.438,
+          "max": 21.846
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 164,
+          "mean": 0.287,
+          "p05": 0.053,
+          "median": 0.313,
+          "p95": 0.517,
+          "max": 0.604
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 164,
+          "mean": 0.103,
+          "p05": 0.022,
+          "median": 0.107,
+          "p95": 0.178,
+          "max": 0.22
+        }
+      }
+    },
+    "female": {
+      "total": 166,
+      "common": 166,
+      "v8Only": 0,
+      "v9Only": 0,
+      "validReference": 166,
+      "frontal": true,
+      "refWristWidths": {
+        "n": 164,
+        "mean": 2.248,
+        "p05": 1.863,
+        "median": 2.285,
+        "p95": 2.497,
+        "max": 2.585
+      },
+      "v8": {
+        "handTurnStepDeg": {
+          "n": 330,
+          "mean": 6.159,
+          "p05": 0.214,
+          "median": 3.688,
+          "p95": 22.034,
+          "max": 27.204
+        },
+        "wristSpacingMm": {
+          "n": 166,
+          "mean": 643.802,
+          "p05": 508.342,
+          "median": 653.636,
+          "p95": 787.923,
+          "max": 812.225
+        },
+        "overheadSpacingMm": {
+          "n": 42,
+          "mean": 662.279,
+          "p05": 594.187,
+          "median": 660.461,
+          "p95": 730.625,
+          "max": 741.641
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 166,
+          "mean": 54.006,
+          "p05": 3.158,
+          "median": 49.386,
+          "p95": 147.052,
+          "max": 163.726
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 42,
+          "mean": 237.16,
+          "p05": 217.066,
+          "median": 236.172,
+          "p95": 254.954,
+          "max": 257.047
+        },
+        "forearmFromVerticalDeg": {
+          "n": 332,
+          "mean": 38.046,
+          "p05": 24.995,
+          "median": 33.445,
+          "p95": 61.45,
+          "max": 67.669
+        },
+        "projectedForearmErrorDeg": {
+          "n": 330,
+          "mean": 13.721,
+          "p05": 4.874,
+          "median": 13.221,
+          "p95": 24.363,
+          "max": 30.344
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 164,
+          "mean": 0.371,
+          "p05": 0.05,
+          "median": 0.416,
+          "p95": 0.61,
+          "max": 0.732
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 164,
+          "mean": 0.082,
+          "p05": 0.004,
+          "median": 0.04,
+          "p95": 0.277,
+          "max": 0.346
+        }
+      },
+      "v9": {
+        "handTurnStepDeg": {
+          "n": 330,
+          "mean": 6.572,
+          "p05": 0.391,
+          "median": 4.528,
+          "p95": 20.366,
+          "max": 32.768
+        },
+        "wristSpacingMm": {
+          "n": 166,
+          "mean": 561.976,
+          "p05": 522.428,
+          "median": 557.478,
+          "p95": 617.874,
+          "max": 644.342
+        },
+        "overheadSpacingMm": {
+          "n": 42,
+          "mean": 585.14,
+          "p05": 495.925,
+          "median": 595.51,
+          "p95": 631.301,
+          "max": 644.342
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 166,
+          "mean": 39.34,
+          "p05": 17.335,
+          "median": 36.87,
+          "p95": 68.576,
+          "max": 87.189
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 42,
+          "mean": 210.761,
+          "p05": 197.084,
+          "median": 210.737,
+          "p95": 220.164,
+          "max": 221.432
+        },
+        "forearmFromVerticalDeg": {
+          "n": 332,
+          "mean": 28.072,
+          "p05": 11.115,
+          "median": 22.867,
+          "p95": 50.261,
+          "max": 55.361
+        },
+        "projectedForearmErrorDeg": {
+          "n": 330,
+          "mean": 8.04,
+          "p05": 0.883,
+          "median": 6.901,
+          "p95": 19.398,
+          "max": 22.527
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 164,
+          "mean": 0.304,
+          "p05": 0.019,
+          "median": 0.362,
+          "p95": 0.559,
+          "max": 0.643
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 164,
+          "mean": 0.107,
+          "p05": 0.02,
+          "median": 0.111,
+          "p95": 0.194,
+          "max": 0.237
+        }
+      },
+      "withoutGrip": {
+        "handTurnStepDeg": {
+          "n": 330,
+          "mean": 6.688,
+          "p05": 0.396,
+          "median": 4.462,
+          "p95": 20.91,
+          "max": 32.767
+        },
+        "wristSpacingMm": {
+          "n": 166,
+          "mean": 590.513,
+          "p05": 538.272,
+          "median": 580.035,
+          "p95": 664.548,
+          "max": 690.154
+        },
+        "overheadSpacingMm": {
+          "n": 42,
+          "mean": 632.504,
+          "p05": 538.319,
+          "median": 644.307,
+          "p95": 684.398,
+          "max": 690.154
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 166,
+          "mean": 40.093,
+          "p05": 13.67,
+          "median": 39.824,
+          "p95": 71.512,
+          "max": 87.878
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 42,
+          "mean": 217.144,
+          "p05": 198.751,
+          "median": 218.055,
+          "p95": 228.42,
+          "max": 232.512
+        },
+        "forearmFromVerticalDeg": {
+          "n": 332,
+          "mean": 28.626,
+          "p05": 10.55,
+          "median": 23.902,
+          "p95": 50.607,
+          "max": 57.128
+        },
+        "projectedForearmErrorDeg": {
+          "n": 330,
+          "mean": 7.523,
+          "p05": 0.413,
+          "median": 6.762,
+          "p95": 18.438,
+          "max": 21.846
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 164,
+          "mean": 0.264,
+          "p05": 0.045,
+          "median": 0.28,
+          "p95": 0.477,
+          "max": 0.565
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 164,
+          "mean": 0.103,
+          "p05": 0.028,
+          "median": 0.103,
+          "p95": 0.183,
+          "max": 0.226
+        }
+      }
+    }
+  },
+  "shoulderPress__d": {
+    "male": {
+      "total": 117,
+      "common": 99,
+      "v8Only": 2,
+      "v9Only": 0,
+      "validReference": 98,
+      "frontal": false,
+      "refWristWidths": {
+        "n": 0
+      },
+      "v8": {
+        "handTurnStepDeg": {
+          "n": 164,
+          "mean": 1.409,
+          "p05": 0.015,
+          "median": 0.398,
+          "p95": 6.194,
+          "max": 22.948
+        },
+        "wristSpacingMm": {
+          "n": 99,
+          "mean": 589.801,
+          "p05": 552.236,
+          "median": 603.076,
+          "p95": 604.377,
+          "max": 604.93
+        },
+        "overheadSpacingMm": {
+          "n": 25,
+          "mean": 553.079,
+          "p05": 552.048,
+          "median": 552.561,
+          "p95": 555.125,
+          "max": 564.786
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 99,
+          "mean": 3.134,
+          "p05": 0.125,
+          "median": 2.781,
+          "p95": 6.083,
+          "max": 22.4
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 25,
+          "mean": 190.689,
+          "p05": 186.185,
+          "median": 188.752,
+          "p95": 203.147,
+          "max": 211.078
+        },
+        "forearmFromVerticalDeg": {
+          "n": 198,
+          "mean": 21.08,
+          "p05": 10.111,
+          "median": 18.194,
+          "p95": 33.266,
+          "max": 70.694
+        },
+        "projectedForearmErrorDeg": {
+          "n": 98,
+          "mean": 15.281,
+          "p05": 0.649,
+          "median": 14.45,
+          "p95": 27.577,
+          "max": 60.75
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 0
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 0
+        }
+      },
+      "v9": {
+        "handTurnStepDeg": {
+          "n": 164,
+          "mean": 2.691,
+          "p05": 0.03,
+          "median": 0.606,
+          "p95": 13.924,
+          "max": 37.746
+        },
+        "wristSpacingMm": {
+          "n": 99,
+          "mean": 577.016,
+          "p05": 550.241,
+          "median": 578.015,
+          "p95": 593.8,
+          "max": 644.218
+        },
+        "overheadSpacingMm": {
+          "n": 25,
+          "mean": 565.382,
+          "p05": 549.949,
+          "median": 551.991,
+          "p95": 595.122,
+          "max": 595.949
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 99,
+          "mean": 16.388,
+          "p05": 0.732,
+          "median": 6.436,
+          "p95": 65.959,
+          "max": 100.118
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 25,
+          "mean": 170.389,
+          "p05": 167.893,
+          "median": 169.798,
+          "p95": 175.911,
+          "max": 178.733
+        },
+        "forearmFromVerticalDeg": {
+          "n": 198,
+          "mean": 12.693,
+          "p05": 4.868,
+          "median": 11.63,
+          "p95": 21.241,
+          "max": 48.805
+        },
+        "projectedForearmErrorDeg": {
+          "n": 98,
+          "mean": 4.052,
+          "p05": 0.652,
+          "median": 3.141,
+          "p95": 9.29,
+          "max": 39.997
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 0
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 0
+        }
+      },
+      "withoutGrip": {
+        "handTurnStepDeg": {
+          "n": 164,
+          "mean": 2.687,
+          "p05": 0.006,
+          "median": 0.717,
+          "p95": 14.633,
+          "max": 37.743
+        },
+        "wristSpacingMm": {
+          "n": 99,
+          "mean": 582.254,
+          "p05": 568.656,
+          "median": 582.277,
+          "p95": 593.624,
+          "max": 602.91
+        },
+        "overheadSpacingMm": {
+          "n": 25,
+          "mean": 585.907,
+          "p05": 582.795,
+          "median": 582.836,
+          "p95": 595.122,
+          "max": 595.949
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 99,
+          "mean": 14.607,
+          "p05": 1.159,
+          "median": 7.555,
+          "p95": 63.475,
+          "max": 79.455
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 25,
+          "mean": 172.49,
+          "p05": 170.155,
+          "median": 171.86,
+          "p95": 177.838,
+          "max": 179.468
+        },
+        "forearmFromVerticalDeg": {
+          "n": 198,
+          "mean": 13.269,
+          "p05": 6.068,
+          "median": 11.84,
+          "p95": 21.241,
+          "max": 47.943
+        },
+        "projectedForearmErrorDeg": {
+          "n": 98,
+          "mean": 4.163,
+          "p05": 0.956,
+          "median": 3.135,
+          "p95": 9.29,
+          "max": 41.817
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 0
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 0
+        }
+      }
+    },
+    "female": {
+      "total": 117,
+      "common": 99,
+      "v8Only": 2,
+      "v9Only": 0,
+      "validReference": 98,
+      "frontal": false,
+      "refWristWidths": {
+        "n": 0
+      },
+      "v8": {
+        "handTurnStepDeg": {
+          "n": 164,
+          "mean": 1.409,
+          "p05": 0.015,
+          "median": 0.398,
+          "p95": 6.194,
+          "max": 22.948
+        },
+        "wristSpacingMm": {
+          "n": 99,
+          "mean": 532.711,
+          "p05": 498.739,
+          "median": 544.761,
+          "p95": 545.496,
+          "max": 545.889
+        },
+        "overheadSpacingMm": {
+          "n": 25,
+          "mean": 499.636,
+          "p05": 498.635,
+          "median": 499.001,
+          "p95": 502.092,
+          "max": 512.39
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 99,
+          "mean": 2.884,
+          "p05": 0.115,
+          "median": 2.559,
+          "p95": 5.598,
+          "max": 20.614
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 25,
+          "mean": 174.274,
+          "p05": 170.085,
+          "median": 172.53,
+          "p95": 185.808,
+          "max": 192.632
+        },
+        "forearmFromVerticalDeg": {
+          "n": 198,
+          "mean": 21.08,
+          "p05": 10.111,
+          "median": 18.194,
+          "p95": 33.266,
+          "max": 70.694
+        },
+        "projectedForearmErrorDeg": {
+          "n": 98,
+          "mean": 15.281,
+          "p05": 0.649,
+          "median": 14.45,
+          "p95": 27.577,
+          "max": 60.75
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 0
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 0
+        }
+      },
+      "v9": {
+        "handTurnStepDeg": {
+          "n": 164,
+          "mean": 2.627,
+          "p05": 0.03,
+          "median": 0.595,
+          "p95": 13.893,
+          "max": 35.986
+        },
+        "wristSpacingMm": {
+          "n": 99,
+          "mean": 520.966,
+          "p05": 496.566,
+          "median": 521.72,
+          "p95": 536.08,
+          "max": 582.738
+        },
+        "overheadSpacingMm": {
+          "n": 25,
+          "mean": 510.326,
+          "p05": 496.302,
+          "median": 498.154,
+          "p95": 537.307,
+          "max": 538.1
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 99,
+          "mean": 15.081,
+          "p05": 0.674,
+          "median": 5.922,
+          "p95": 60.7,
+          "max": 92.135
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 25,
+          "mean": 156,
+          "p05": 153.68,
+          "median": 155.489,
+          "p95": 161.103,
+          "max": 163.485
+        },
+        "forearmFromVerticalDeg": {
+          "n": 198,
+          "mean": 12.693,
+          "p05": 4.868,
+          "median": 11.63,
+          "p95": 21.241,
+          "max": 48.805
+        },
+        "projectedForearmErrorDeg": {
+          "n": 98,
+          "mean": 4.052,
+          "p05": 0.652,
+          "median": 3.141,
+          "p95": 9.29,
+          "max": 39.997
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 0
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 0
+        }
+      },
+      "withoutGrip": {
+        "handTurnStepDeg": {
+          "n": 164,
+          "mean": 2.623,
+          "p05": 0.006,
+          "median": 0.723,
+          "p95": 14.603,
+          "max": 35.985
+        },
+        "wristSpacingMm": {
+          "n": 99,
+          "mean": 525.697,
+          "p05": 514.629,
+          "median": 525.308,
+          "p95": 536.08,
+          "max": 544.602
+        },
+        "overheadSpacingMm": {
+          "n": 25,
+          "mean": 529.007,
+          "p05": 526.197,
+          "median": 526.239,
+          "p95": 537.307,
+          "max": 538.1
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 99,
+          "mean": 13.443,
+          "p05": 1.066,
+          "median": 6.953,
+          "p95": 58.414,
+          "max": 73.119
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 25,
+          "mean": 157.901,
+          "p05": 155.721,
+          "median": 157.351,
+          "p95": 162.848,
+          "max": 164.153
+        },
+        "forearmFromVerticalDeg": {
+          "n": 198,
+          "mean": 13.269,
+          "p05": 6.068,
+          "median": 11.84,
+          "p95": 21.241,
+          "max": 47.943
+        },
+        "projectedForearmErrorDeg": {
+          "n": 98,
+          "mean": 4.163,
+          "p05": 0.956,
+          "median": 3.135,
+          "p95": 9.29,
+          "max": 41.817
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 0
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 0
+        }
+      }
+    }
+  },
+  "shoulderPress__nv": {
+    "male": {
+      "total": 88,
+      "common": 63,
+      "v8Only": 0,
+      "v9Only": 24,
+      "validReference": 21,
+      "frontal": true,
+      "refWristWidths": {
+        "n": 13,
+        "mean": 1.981,
+        "p05": 1.926,
+        "median": 1.973,
+        "p95": 2.043,
+        "max": 2.049
+      },
+      "v8": {
+        "handTurnStepDeg": {
+          "n": 98,
+          "mean": 4.185,
+          "p05": 0.16,
+          "median": 2.245,
+          "p95": 18.468,
+          "max": 24.61
+        },
+        "wristSpacingMm": {
+          "n": 63,
+          "mean": 570.712,
+          "p05": 549.395,
+          "median": 553.471,
+          "p95": 604.41,
+          "max": 604.868
+        },
+        "overheadSpacingMm": {
+          "n": 6,
+          "mean": 549.528,
+          "p05": 548.56,
+          "median": 549.613,
+          "p95": 550.297,
+          "max": 550.297
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 63,
+          "mean": 7.854,
+          "p05": 1.488,
+          "median": 6.587,
+          "p95": 19.363,
+          "max": 30.882
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 6,
+          "mean": 246.791,
+          "p05": 225.044,
+          "median": 247.797,
+          "p95": 279.731,
+          "max": 279.731
+        },
+        "forearmFromVerticalDeg": {
+          "n": 126,
+          "mean": 38.996,
+          "p05": 24.633,
+          "median": 37.749,
+          "p95": 63.357,
+          "max": 75.078
+        },
+        "projectedForearmErrorDeg": {
+          "n": 34,
+          "mean": 11.173,
+          "p05": 1.927,
+          "median": 8.135,
+          "p95": 38.002,
+          "max": 46.71
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 13,
+          "mean": 0.159,
+          "p05": 0.106,
+          "median": 0.15,
+          "p95": 0.204,
+          "max": 0.255
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 13,
+          "mean": 0.024,
+          "p05": 0,
+          "median": 0.021,
+          "p95": 0.049,
+          "max": 0.073
+        }
+      },
+      "v9": {
+        "handTurnStepDeg": {
+          "n": 98,
+          "mean": 4.376,
+          "p05": 0.161,
+          "median": 2.465,
+          "p95": 15.606,
+          "max": 17.481
+        },
+        "wristSpacingMm": {
+          "n": 63,
+          "mean": 585.052,
+          "p05": 551.672,
+          "median": 590.886,
+          "p95": 623.98,
+          "max": 649.819
+        },
+        "overheadSpacingMm": {
+          "n": 6,
+          "mean": 617.751,
+          "p05": 586.452,
+          "median": 623.98,
+          "p95": 649.819,
+          "max": 649.819
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 63,
+          "mean": 3.367,
+          "p05": 0.429,
+          "median": 1.935,
+          "p95": 11.646,
+          "max": 15.458
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 6,
+          "mean": 193.663,
+          "p05": 190.452,
+          "median": 194.208,
+          "p95": 200.798,
+          "max": 200.798
+        },
+        "forearmFromVerticalDeg": {
+          "n": 126,
+          "mean": 23.353,
+          "p05": 11.818,
+          "median": 17.658,
+          "p95": 51.222,
+          "max": 53.238
+        },
+        "projectedForearmErrorDeg": {
+          "n": 34,
+          "mean": 6.931,
+          "p05": 1.885,
+          "median": 6.906,
+          "p95": 12.064,
+          "max": 15.658
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 13,
+          "mean": 0.121,
+          "p05": 0.052,
+          "median": 0.129,
+          "p95": 0.17,
+          "max": 0.25
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 13,
+          "mean": 0.024,
+          "p05": 0.008,
+          "median": 0.02,
+          "p95": 0.046,
+          "max": 0.048
+        }
+      },
+      "withoutGrip": {
+        "handTurnStepDeg": {
+          "n": 98,
+          "mean": 4.516,
+          "p05": 0.09,
+          "median": 2.067,
+          "p95": 14.833,
+          "max": 19.644
+        },
+        "wristSpacingMm": {
+          "n": 63,
+          "mean": 611.323,
+          "p05": 542.492,
+          "median": 604.995,
+          "p95": 712.844,
+          "max": 743.144
+        },
+        "overheadSpacingMm": {
+          "n": 6,
+          "mean": 691.734,
+          "p05": 630.869,
+          "median": 695.278,
+          "p95": 741.072,
+          "max": 741.072
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 63,
+          "mean": 7.34,
+          "p05": 0.85,
+          "median": 6.411,
+          "p95": 18.863,
+          "max": 21.312
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 6,
+          "mean": 157.008,
+          "p05": 150.386,
+          "median": 156.693,
+          "p95": 168.728,
+          "max": 168.728
+        },
+        "forearmFromVerticalDeg": {
+          "n": 126,
+          "mean": 22.302,
+          "p05": 9.686,
+          "median": 17.018,
+          "p95": 50.219,
+          "max": 56.05
+        },
+        "projectedForearmErrorDeg": {
+          "n": 34,
+          "mean": 8.963,
+          "p05": 0.539,
+          "median": 10.51,
+          "p95": 14.269,
+          "max": 18.026
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 13,
+          "mean": 0.261,
+          "p05": 0.116,
+          "median": 0.288,
+          "p95": 0.336,
+          "max": 0.419
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 13,
+          "mean": 0.022,
+          "p05": 0.004,
+          "median": 0.018,
+          "p95": 0.044,
+          "max": 0.054
+        }
+      }
+    },
+    "female": {
+      "total": 88,
+      "common": 63,
+      "v8Only": 0,
+      "v9Only": 24,
+      "validReference": 21,
+      "frontal": true,
+      "refWristWidths": {
+        "n": 13,
+        "mean": 1.981,
+        "p05": 1.926,
+        "median": 1.973,
+        "p95": 2.043,
+        "max": 2.049
+      },
+      "v8": {
+        "handTurnStepDeg": {
+          "n": 98,
+          "mean": 4.185,
+          "p05": 0.16,
+          "median": 2.245,
+          "p95": 18.468,
+          "max": 24.61
+        },
+        "wristSpacingMm": {
+          "n": 63,
+          "mean": 515.929,
+          "p05": 497.305,
+          "median": 499.479,
+          "p95": 545.606,
+          "max": 545.83
+        },
+        "overheadSpacingMm": {
+          "n": 6,
+          "mean": 497.408,
+          "p05": 496.761,
+          "median": 497.36,
+          "p95": 498.22,
+          "max": 498.22
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 63,
+          "mean": 7.227,
+          "p05": 1.37,
+          "median": 6.062,
+          "p95": 17.819,
+          "max": 28.42
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 6,
+          "mean": 225.235,
+          "p05": 205.619,
+          "median": 226.048,
+          "p95": 255.276,
+          "max": 255.276
+        },
+        "forearmFromVerticalDeg": {
+          "n": 126,
+          "mean": 38.996,
+          "p05": 24.633,
+          "median": 37.749,
+          "p95": 63.357,
+          "max": 75.078
+        },
+        "projectedForearmErrorDeg": {
+          "n": 34,
+          "mean": 11.173,
+          "p05": 1.927,
+          "median": 8.135,
+          "p95": 38.002,
+          "max": 46.71
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 13,
+          "mean": 0.128,
+          "p05": 0.079,
+          "median": 0.122,
+          "p95": 0.172,
+          "max": 0.218
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 13,
+          "mean": 0.025,
+          "p05": 0.001,
+          "median": 0.023,
+          "p95": 0.05,
+          "max": 0.073
+        }
+      },
+      "v9": {
+        "handTurnStepDeg": {
+          "n": 98,
+          "mean": 4.378,
+          "p05": 0.161,
+          "median": 2.502,
+          "p95": 15.606,
+          "max": 17.481
+        },
+        "wristSpacingMm": {
+          "n": 63,
+          "mean": 528.185,
+          "p05": 497.577,
+          "median": 533.539,
+          "p95": 564.535,
+          "max": 587.787
+        },
+        "overheadSpacingMm": {
+          "n": 6,
+          "mean": 558.348,
+          "p05": 530.05,
+          "median": 564.535,
+          "p95": 587.787,
+          "max": 587.787
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 63,
+          "mean": 3.099,
+          "p05": 0.395,
+          "median": 1.78,
+          "p95": 10.718,
+          "max": 14.225
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 6,
+          "mean": 177.108,
+          "p05": 174.005,
+          "median": 177.634,
+          "p95": 183.854,
+          "max": 183.854
+        },
+        "forearmFromVerticalDeg": {
+          "n": 126,
+          "mean": 23.353,
+          "p05": 11.818,
+          "median": 17.658,
+          "p95": 51.222,
+          "max": 53.238
+        },
+        "projectedForearmErrorDeg": {
+          "n": 34,
+          "mean": 6.931,
+          "p05": 1.885,
+          "median": 6.906,
+          "p95": 12.064,
+          "max": 15.658
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 13,
+          "mean": 0.102,
+          "p05": 0.024,
+          "median": 0.109,
+          "p95": 0.136,
+          "max": 0.214
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 13,
+          "mean": 0.025,
+          "p05": 0.009,
+          "median": 0.02,
+          "p95": 0.046,
+          "max": 0.048
+        }
+      },
+      "withoutGrip": {
+        "handTurnStepDeg": {
+          "n": 98,
+          "mean": 4.521,
+          "p05": 0.09,
+          "median": 2.117,
+          "p95": 14.833,
+          "max": 19.644
+        },
+        "wristSpacingMm": {
+          "n": 63,
+          "mean": 552.15,
+          "p05": 488.707,
+          "median": 546.156,
+          "p95": 644.711,
+          "max": 672.212
+        },
+        "overheadSpacingMm": {
+          "n": 6,
+          "mean": 625.687,
+          "p05": 570.494,
+          "median": 628.349,
+          "p95": 670.252,
+          "max": 670.252
+        },
+        "elbowHeightDifferenceMm": {
+          "n": 63,
+          "mean": 6.754,
+          "p05": 0.783,
+          "median": 5.899,
+          "p95": 17.359,
+          "max": 19.613
+        },
+        "lowForwardFromShoulderMm": {
+          "n": 6,
+          "mean": 143.815,
+          "p05": 137.67,
+          "median": 143.536,
+          "p95": 154.678,
+          "max": 154.678
+        },
+        "forearmFromVerticalDeg": {
+          "n": 126,
+          "mean": 22.302,
+          "p05": 9.686,
+          "median": 17.018,
+          "p95": 50.219,
+          "max": 56.05
+        },
+        "projectedForearmErrorDeg": {
+          "n": 34,
+          "mean": 8.963,
+          "p05": 0.539,
+          "median": 10.51,
+          "p95": 14.269,
+          "max": 18.026
+        },
+        "projectedSpacingErrorWidths": {
+          "n": 13,
+          "mean": 0.256,
+          "p05": 0.08,
+          "median": 0.283,
+          "p95": 0.369,
+          "max": 0.458
+        },
+        "projectedElbowDeltaErrorWidths": {
+          "n": 13,
+          "mean": 0.023,
+          "p05": 0.003,
+          "median": 0.02,
+          "p95": 0.044,
+          "max": 0.056
+        }
+      }
+    }
+  }
+}

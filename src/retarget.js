@@ -480,7 +480,12 @@ function articulateTorso({offset,rest},d,target,local,up){
 // their own forearm. Rotate the radius first so axial roll is not all wrist.
 function frontGrip(d,across,f,sign){
   const shared=d.segments.grip!=='dumbbell'
-  const shaft=shared?d(16,15):unit(across.clone().projectOnPlane(f),across)
+  // V9 dumbbell presses: transport a horizontal grip from upright to the
+  // forearm by the shortest rotation. Projection alone has zero length and
+  // opposite limits when the forearm crosses the transverse shoulder axis.
+  const transport=d.segments.gravityGrip&&f.y>-.95
+  const shaft=shared?d(16,15):transport?apply(swing(Y,f),unit(across.clone().setY(0),X)):
+    unit(across.clone().projectOnPlane(f),across)
   if(!shaft)return null
   const load=shared?d([13,14],[15,16]):f
   const lift=load?.clone().projectOnPlane(shaft)
@@ -580,7 +585,8 @@ function pose(rig,d,previous){
     // on the anatomically plausible branch and the wrist only steers slightly.
     const handAxis=d(17+i,19+i),long=unit(f||apply(fore,foreRef));
     const handRef=diff(rest['index_01'+suffix],rest['little_01'+suffix]);
-    const grip=d.segments?.grip&&f?frontGrip(d,across,f,sign):null
+    const weight=d.segments?.gripWeights?.[i]??1
+    const grip=weight&&d.segments?.grip&&f?frontGrip(d,across,f,sign):null
     // With a flat palm the forearm is already pronated. Place this roll on
     // the radius; using the free-hand rest angle would twist the hand alone.
     const planted=d.segments&&d.solved==='pushup'
@@ -588,6 +594,7 @@ function pose(rig,d,previous){
     if(grip){
       const desired=apply(swing(grip.palmAxis,long),grip.knuckles)
       pronation=clamp(-sign*shortestAngle(apply(fore,handRef),desired,long),-165,45)
+      if(weight<1)pronation=T.MathUtils.lerp(-60,pronation,weight)
     }else if(handAxis){
       const a=shortestAngle(apply(fore,handRef),handAxis,long)*(-sign);
       const last=previous['radius'+s]??-60;
@@ -627,13 +634,15 @@ function pose(rig,d,previous){
       const curl=d.solved==='pushup'?[0,0,0,0]:d.bench||d.solved?[0,52,66,36]:[0,12,22,12]
       for(let j=1;j<=3;j++)rel(finger+'_0'+j,axis(V(-1,0,-sign*.16),curl[j]));
     }
-    if(d.grip)solvedHand(rig,d.grip,trunk,suffix,sign,arm,fore,radius,abs,rel,shoulders?.[s])
+    const blend=(base,assign)=>weight===1?assign:(k,q)=>assign(k,(base[k+suffix]??Q()).clone().slerp(q,weight))
+    const digit=blend(local,rel),hand=blend(target,abs)
+    if(weight&&d.grip)solvedHand(rig,d.grip,trunk,suffix,sign,arm,fore,radius,hand,digit,shoulders?.[s])
     if(grip){
       const palm=align(radius,offset['middle_01'+suffix],grip.palmAxis)
       const roll=shortestAngle(apply(palm,handRef),grip.knuckles,grip.palmAxis)
       palm.premultiply(axis(grip.palmAxis,roll))
-      abs('hand',palm)
-      gripDigits(offset,suffix,sign,palm,grip.palmAxis,grip.normal,rel)
+      hand('hand',palm)
+      gripDigits(offset,suffix,sign,palm,grip.palmAxis,grip.normal,digit)
     }
     }
     if(useIK){

@@ -39,12 +39,12 @@ function original({row,id,raw,dense}){
 function open(id,prepare=original){
  const row=catalog.find(r=>r.id===id)
  const line=read(v6+'data/'+id+'.js'),{raw,dense}=JSON.parse(gunzipSync(Buffer.from(JSON.parse(line.slice(line.indexOf('=')+1,-2)),'base64')))
- const {tracks,flags,parity,sources,bar,props}=prepare({body,row,id,raw,dense})
+ const {tracks,flags,parity,sources,bar,props,overlay,views}=prepare({body,row,id,raw,dense})
  const lower=['squat','legCurl'].includes(row.exercise)
  for(const fs of flags)if(fs.length!==raw.frames.length||fs.some((f,i)=>Math.abs(f.t-raw.frames[i].t)>.0001))throw Error('Unpaired time base '+id)
  // Select one camera azimuth per clip using the median shoulder/hip transverse
  // axis. Never counter-rotate individual frames or change the displayed pose.
- const cameras=sources.map(source=>{
+ const cameras=views??sources.map(source=>{
   const ax=V()
   for(const {xyz} of source.frames)if(xyz)for(const i of [11,23])ax.add(V(...xyz[i]).sub(V(...xyz[i+1])).setY(0).normalize())
   ax.normalize()
@@ -63,10 +63,10 @@ function open(id,prepare=original){
   }
   const [h,j,end]=(lower?[24,26,28]:[12,14,16]).map(i=>V(...xyz[i]))
   const flex=h.sub(j).negate().angleTo(end.sub(j))*180/Math.PI
-  const frame=snapshot(body.current,cameras[side],bar,props?.(body.current,side,k))
+  const frame=snapshot(body.current,cameras[side],Array.isArray(bar)?bar[side]:bar,props?.(body.current,side,k))
   return {...frame,flex,weak:!!flags[side][k].weak,recovered:!!flags[side][k].recovered}
  }
- return {pose,flags,lower,row,pts:k=>dense.frames[k].ptsTime??raw.frames[k].t,time:k=>raw.frames[k].t,cameras}
+ return {pose,flags,lower,row,pts:k=>dense.frames[k].ptsTime??raw.frames[k].t,time:k=>raw.frames[k].t,cameras,overlay}
 }
 const source=(id,t,w,h)=>ff(['-ss',String(Math.max(0,t-.0001)),'-i',v6+'clips/'+id+'.mp4','-vf',
   'scale='+w+':'+h+':force_original_aspect_ratio=decrease,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2',

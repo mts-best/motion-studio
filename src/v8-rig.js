@@ -56,6 +56,9 @@ export function v8Props(model,output,k){
 
 // One reusable set of props for both the viewer and the offline rasterizer.
 export function createV8Props(){
+  return createRigProps(v8Props)
+}
+export function createRigProps(resolve){
   const group=new Group(),y=new Vector3(0,1,0)
   const cylinder=new CylinderGeometry(1,1,1,32)
   const metal=new MeshStandardMaterial({color:0xb8d0e0,metalness:.3})
@@ -84,9 +87,9 @@ export function createV8Props(){
   const objects={dumbbell:[make('dumbbell'),make('dumbbell')],bar:[make('bar')],latBar:[make('latBar')]}
   group.update=(model,output,k)=>{
     for(const item of group.children)item.visible=false
-    const props=v8Props(model,output,k)
+    const props=resolve(model,output,k)
     for(const [j,prop] of props.entries()){
-      const item=objects[prop.kind][j]
+      const item=objects[prop.kind==='backBar'?'bar':prop.kind][j]
       item.visible=true
       item.position.copy(prop.center)
       item.quaternion.setFromUnitVectors(y,prop.axis)

@@ -24,16 +24,19 @@ export function template(base){
   if(!['sourceVersion','pathVersion','segments'].every(id=>html.includes('id="'+id+'"')))throw Error('回放页模板已变化')
   return html
 }
-export function build(data=resolve('build/v8'),out=resolve('../outputs/motion-studio-v8'),v7=resolve('build/v7/output')){
+export function buildSolverPair(data,out,left,{version,entry,check,markup,css=''}){
   buildReplay(data,out,{
-    readInput:id=>readFileSync(join(v7,id+'.json'),'utf8'),
+    version,entry,
+    readInput:id=>readFileSync(join(left,id+'.json'),'utf8'),
     validate(input,output,raw){
       if(output.parentSHA256!==createHash('sha256').update(raw).digest('hex')||
-        input.inputSHA256!==output.inputSHA256)throw Error(input.id+' 的 V7 / V8 来源不一致')
-      validatePair(input,output)
+        input.inputSHA256!==output.inputSHA256)throw Error(input.id+' 的两版求解来源不一致')
+      check(input,output)
     },
-    entry:join(here,'viewer.js'),
-    css:readFileSync(join(here,'style.css'),'utf8'),template
+    css:readFileSync(join(here,'style.css'),'utf8')+css,template:markup
   })
+}
+export function build(data=resolve('build/v8'),out=resolve('../outputs/motion-studio-v8'),v7=resolve('build/v7/output')){
+  buildSolverPair(data,out,v7,{version:8,entry:join(here,'viewer.js'),check:validatePair,markup:template})
 }
 if(import.meta.main)build(...process.argv.slice(2).map(p=>resolve(p)))

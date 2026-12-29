@@ -126,6 +126,7 @@ export function renderHTML(tree) {
       '<article class="run"><div class="head"><strong>'+esc(r.metrics.title)+'</strong><a href="#algorithm-'+esc(r.algorithm)+'">'+esc(r.algorithm)+'</a>'+codeLink(r.sha,true)+'</div>'+
       (r.metrics.kind==='opensimReplay'?'<div class="sub"><a href="https://github.com/mts-best/motion-studio/blob/main/v7/README.md">同片回放方法</a> · <a href="https://github.com/mts-best/motion-studio/blob/main/v7/metrics.json">逐动作汇总</a></div>':'')+
       (r.metrics.kind==='opensimReplayV8'?'<div class="sub"><a href="https://github.com/mts-best/motion-studio/blob/main/v8/README.md">V8 遮挡推断与器材示意</a> · <a href="https://github.com/mts-best/motion-studio/blob/main/v8/metrics.json">分动作指标</a></div>':'')+
+      (r.metrics.kind==='opensimReplayV9'?'<div class="sub"><a href="https://github.com/mts-best/motion-studio/blob/main/v9/README.md">V9 器材追踪与姿态约束</a> · <a href="https://github.com/mts-best/motion-studio/blob/main/v9/metrics.json">逐动作抽查</a></div>':'')+
       '<div>'+r.metrics.notes.map(esc).join(' · ')+'</div><details><summary>'+esc(r.id)+' · '+esc(r.data)+'</summary>'+identifiers(r)+'</details></article>').join(''):'')+
     (paired(tree).length?'<h2>定位与对齐 · 共同样本绝对误差</h2><p>基线 → 候选。数值越小越好。同轨变速按片段等权，另见<a href="https://github.com/mts-best/motion-studio/blob/main/lab/retime/README.md">按帧统计</a>。</p>'+paired(tree).map(r=>
       '<article class="run"><div class="head"><strong>'+esc(r.metrics.title)+'</strong><a href="#algorithm-'+esc(r.algorithm)+'">'+esc(r.algorithm)+'</a>'+codeLink(r.sha,true)+'</div>'+

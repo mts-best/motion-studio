@@ -3,6 +3,7 @@
 import {recognitionMetrics} from './recognition/metrics.mjs'
 import {opensimReplayMetrics} from './v7.mjs'
 import {opensimV8Metrics} from './v8.mjs'
+import {opensimV9Metrics} from './v9.mjs'
 import {study,isStudy} from './studies.mjs'
 import {errorKinds,readErrors,errorStats} from './errors.mjs'
 import assert from 'node:assert/strict'
@@ -19,10 +20,23 @@ const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex')
 const shaPattern=/^[0-9a-f]{40}$/
 const idPattern=/^[a-z][a-z0-9-]{1,55}$/
 const groups=['datasets','algorithms','runs']
+const replayTypes=new Map([
+  ['opensimReplay',['v7/metrics.json',opensimReplayMetrics]],
+  ['opensimReplayV8',['v8/metrics.json',opensimV8Metrics]],
+  ['opensimReplayV9',['v9/metrics.json',opensimV9Metrics]]
+])
 function exact(x,keys){
   assert.deepEqual(Object.keys(x).sort(),keys.split(' ').sort(),'Unexpected registry fields')
 }
 function safePath(file){
+  if(typeof file==='string'&&/^(?:v9\/|src\/v9|test\/v9)/.test(file)){
+    const allowed=/^v9\/(?:(?:frames|detect|constraints|solve|check)\.py|(?:audit|press_review)\.mjs|metrics\.json)$/.test(file)||
+      /^v9\/viewer\/(?:panel\.html|style\.css|build\.mjs|(?:tracking|viewer)\.js)$/.test(file)||
+      /^v9\/render\/(?:pairs|compare|movie|overlay)\.mjs$/.test(file)||
+      file==='src/v9-rig.js'||/^test\/v9-(?:viewer|audit|rig)\.mjs$/.test(file)
+    assert(allowed,'Expected a public V9 replay file')
+    return
+  }
   if(typeof file==='string'&&/^(?:v8\/|src\/v8|test\/v8)/.test(file)){
     const allowed=/^v8\/(?:(?:occlusion|refine|solve|check)\.py|audit\.mjs|metrics\.json)$/.test(file)||
       /^v8\/viewer\/(?:panel\.html|style\.css|build\.mjs|(?:comparison|viewer)\.js)$/.test(file)||
@@ -200,12 +214,12 @@ export function evaluate(registry,newId=null){
         for(const scope of [set.item,alg])for(const file of scope.files){
           assert.equal(oid(sha,file),oid(scope.sha,file),'Run source mismatch '+file)
         }
-        if(item.column==='opensimReplay'||item.column==='opensimReplayV8'){
-          const v8=item.column==='opensimReplayV8'
+        if(replayTypes.has(item.column)){
+          const [file,metrics]=replayTypes.get(item.column)
           assert.equal(item.data,'real61-v1')
-          assert.equal(item.file,v8?'v8/metrics.json':'v7/metrics.json')
+          assert.equal(item.file,file)
           const report=JSON.parse(read(sha,item.file))
-          item.metrics=v8?opensimV8Metrics(report,set.rows):opensimReplayMetrics(report,set.rows)
+          item.metrics=metrics(report,set.rows)
           lock(item,{protocol,data:set.item.digest,algorithm:alg.digest,kind:item.column,report})
           results.set(id,report.clips)
           continue

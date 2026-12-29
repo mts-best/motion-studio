@@ -3,7 +3,7 @@ import {writeFileSync,mkdirSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {open as original,page,source,pair,v7,tmp as work,colors,json,ff} from './pairs.mjs'
 const {fg,teal,gold,muted,panel}=colors
-export function compare({open=original,out=v7,tmp=work,all=json('v7/render/selected.json'),titles,footer,showGaps=false}={}){
+export function compare({open=original,out=v7,tmp=work,all=json('v7/render/selected.json'),titles,footer,legend,showGaps=false}={}){
 mkdirSync(out,{recursive:true})
 const font='msyhbd',latin='segoeuib'
 const W=2152,H=1840,cell=676,gap=20,left=42
@@ -28,10 +28,13 @@ for(const [sheet,choices] of all.entries()){
    if(!models.some(Boolean)||(!showGaps&&!models.every(Boolean)))throw Error('Missing comparison frame '+id+' '+k)
    const y=259+row*488
    const src=source(id,pts,cell,380)
+   clip.overlay?.draw(src,cell,380,k)
+   const badge=clip.overlay?.badge(k)
    const [before,after]=pair(models,cell,412)
    for(let i=0;i<3;i++)block(x(i),y,cell,468,panel)
    image(x(0),y,src,cell,380)
-   label(x(0)+20,y+405,name,34,fg,font)
+   label(x(0)+20,y+(badge?390:405),name,badge?30:34,fg,font)
+   if(badge)label(x(0)+20,y+432,badge.text,22,badge.color)
    label(x(0)+cell-330,y+411,'k '+String(k).padStart(3,'0')+'    /    '+t.toFixed(2)+' s',25,muted,latin)
    for(const i of [0,1]){
      if(!models[i]){
@@ -48,7 +51,7 @@ for(const [sheet,choices] of all.entries()){
    const info={id,name,k,t,videoPts:pts,modelAngles:models.map(m=>m?+m.flex.toFixed(3):null),weak:models.map(m=>m?.weak),cameras:clip.cameras.map(c=>c.toArray()),coverage:clip.flags.map(fs=>[fs.filter(f=>f.ok).length,fs.length])}
    console.log(JSON.stringify(info));results.push(info)
  }
- label(left,1749,'原片与模型取自同一时刻。两版三维人体均按右侧视角、相同比例展示。角度来自模型，弱证据表示部分姿态依赖先验。',25,fg)
+ label(left,1749,legend??'原片与模型取自同一时刻。两版三维人体均按右侧视角、相同比例展示。角度来自模型，弱证据表示部分姿态依赖先验。',25,fg)
  label(left,1797,footer??(sheet?'省略器材和支撑物。':'深蹲杠铃为位置示意，握持接触未经验证。')+' 单目视频仅供姿态估计。图中数值不代表肌力或测量精度。',23,muted)
  const dest=out+'comparison-'+(sheet+1)+'.png'
  save(dest)

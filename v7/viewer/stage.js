@@ -78,15 +78,16 @@ export async function stage(canvas,load,moved,upgrade=null){
   }))
   const copies={male:clone(roots.male),female:clone(roots.female)}
   const sides=[createSide(roots),createSide(copies)]
-  const props=upgrade?.createProps()
-  if(props)sides[1].scene.add(props)
+  const props=[upgrade?.createLeftProps?.(),upgrade?.createProps()]
+  props.forEach((group,i)=>{if(group)sides[i].scene.add(group)})
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
   renderer.autoClear=false
   const camera=new T.OrthographicCamera(-1,1,1,-1,.02,50)
   const orbit=new OrbitControls(camera,canvas)
   orbit.minZoom=.45;orbit.maxZoom=4;orbit.enablePan=false
-  let height=1,half=1,target=.87,slope=.1,dirty=true,visible=[false,false],exercise,locked,yaw=0,current,propsVisible=false
+  let height=1,half=1,target=.87,slope=.1,dirty=true,visible=[false,false],exercise,locked,yaw=0,current
+  let propsShown=[[],[]]
   orbit.addEventListener('change',()=>dirty=true)
   orbit.addEventListener('start',moved)
   function resize(){
@@ -109,11 +110,11 @@ export async function stage(canvas,load,moved,upgrade=null){
   }
   function style(sex,mode){
     // Each rig supplies its own grip prior. The shaft stays a visual reference.
-    sides.forEach(s=>{s.select(sex,locked);s.color(exercise,mode)})
+    sides.forEach((s,i)=>{s.select(sex,locked&&!(i===1&&upgrade?.managesBackBar));s.color(exercise,mode)})
     dirty=true
   }
   function set(left,output,sex,mode,input){
-    exercise=output.exercise;locked=left.locked;current=output
+    exercise=output.exercise;locked=left.locked;current=[input,output]
     const [a,b]=sides.map(s=>s.body)
     if(left.state.some(f=>f.ok))a.set(a.fromFrames(left.poses,left.angles??null,!!left.angles&&locked,null,exercise))
     if(output.frames.some(f=>f.ok))b.set(b.fromFrames((upgrade?.frames??v7Frames)(output),null,false,null,exercise))
@@ -128,11 +129,11 @@ export async function stage(canvas,load,moved,upgrade=null){
     look('angle')
   }
   function pose(k,flags,lower){
-    visible=flags;dirty=true;propsVisible=false
+    visible=flags;dirty=true;propsShown=[[],[]]
     return sides.map((s,i)=>{
       if(!visible[i])return [null,null]
       s.body.pose(k)
-      if(i===1&&props)propsVisible=props.update(s.body.current,current,k).length>0
+      if(props[i])propsShown[i]=props[i].update(s.body.current,current[i],k)
       return s.measure(lower)
     })
   }
@@ -149,5 +150,5 @@ export async function stage(canvas,load,moved,upgrade=null){
     }
     dirty=false
   }
-  return {set,style,pose,look,draw,get propsVisible(){return propsVisible}}
+  return {set,style,pose,look,draw,get propsVisible(){return propsShown[1].length>0},get propsShown(){return propsShown}}
 }

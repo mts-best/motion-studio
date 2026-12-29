@@ -102,7 +102,7 @@ function pushupSupport(meshes,bones,points){
   return {shift,rotation}
 }
 
-function bindModel(root){
+function bindModel(root,kind){
   const bones=new Map(),meshes=[]
   let floor=Infinity
   root.traverse(o=>{
@@ -169,7 +169,7 @@ function bindModel(root){
     }
     root.updateMatrixWorld(true)
   }
-  return {root,skin,meshes,bones,sole:floor-ankle.y,set,pose}
+  return {root,kind,skin,meshes,bones,sole:floor-ankle.y,set,pose}
 }
 
 // squat-rig.json contains local rotations, not detected landmarks. For this
@@ -204,7 +204,7 @@ function squatTransfer(source,target){
 // recordings and callers need no new fields. Releasing it drops its partner.
 export function createPhysiques(roots,initial='male'){
   if(roots.male===roots.female)throw Error('请分别载入两种体型。')
-  const models={male:bindModel(roots.male),female:bindModel(roots.female)}
+  const models={male:bindModel(roots.male,'male'),female:bindModel(roots.female,'female')}
   const paired=new WeakMap(),transfer=squatTransfer(models.male,models.female)
   let kind,frame=-1,anchor,overhead=false,bench=false,posture
   function select(next){

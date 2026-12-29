@@ -6,7 +6,7 @@ const text=(id,s)=>$(id).textContent=s
 // V8 supplies the two solver tracks and additional readouts. Absence of
 // an adapter preserves the original V6 guide pipeline and media sources.
 export function start(upgrade=null){
-const [leftVersion,rightVersion]=upgrade?[7,8]:[6,7]
+const rightVersion=upgrade?.version??(upgrade?8:7),leftVersion=rightVersion-1
 const video=$('video'),seek=$('seek'),previous='../motion-studio-v6/'
 const option=(s,v)=>new Option(s,v)
 const fmt=x=>Number.isFinite(x)?x.toFixed(1)+'°':'—'
@@ -122,12 +122,14 @@ function status(n,s){
 }
 function render(k){
   if(!pack)return
+  // currentTime may already be seeking before the asynchronous event fires.
+  if(video.seeking)video.onseeking()
   const {row,times,left,output,lower}=pack,a=left.state[k],b=output.frames[k]
   const [before,after]=scene.pose(k,[a.ok,b.ok],lower)
   for(const [n,values] of [[6,before],[7,after]])text('angles'+n,'左 '+fmt(values[0])+'　右 '+fmt(values[1]))
   status(6,a);status(7,b)
   text('why','V'+leftVersion+' · '+(a.reason||left.label)+'　V'+rightVersion+' · '+(b.reason||(b.weak?'弱证据下的模型推断':'约束求解')))
-  upgrade?.show(b,scene.propsVisible)
+  upgrade?.show(b,scene.propsVisible,{k,left:a,props:scene.propsShown})
   readings(k)
   text('stamp','原片 '+(row.offset+times[k]).toFixed(3)+' s')
   text('time','PTS '+times[k].toFixed(3)+' s')
@@ -137,11 +139,11 @@ function render(k){
   $('before').disabled=k===0;$('after').disabled=k===times.length-1
   scene.draw()
 }
-const label=r=>title(r.id)||r.title
+const label=r=>upgrade?.title?.(r)||title(r.id)||r.title
 let stageReady
 async function open(row,k=0){
   const token=++generation
-  clock.clear();pack=null
+  clock.clear();pack=null;upgrade?.clear?.()
   $('board').setAttribute('aria-busy','true')
   $('loading').hidden=false
   $('error').hidden=true
@@ -169,9 +171,9 @@ async function open(row,k=0){
       if(token!==generation||!pack)return
       chooseReadout(useLeft?input:output)
       readings(clock.frame)
-    })
+    },{input,row,width:record.dense.width,height:record.dense.height})
     text('v6label',left.label)
-    const shaft=left.locked?'两侧背杠均为位置示意，未测量接触力。':''
+    const shaft=left.locked?'背杠为位置示意，未测量接触力。':''
     text('notes',[row.credit,row.note,row.id,'片段 '+row.offset.toFixed(3)+'–'+row.stop.toFixed(3)+' s',shaft].filter(Boolean).join(' · '))
     coverage(6,left.state);coverage(7,output.frames)
     $('nextReview').disabled=nextChange(left.state,output.frames,-1)===null
@@ -226,8 +228,8 @@ if(rows.length&&rows.length===window.comparisonIds.length){
   const change=d=>open(rows[($('clip').selectedIndex+d+rows.length)%rows.length])
   $('prevClip').onclick=()=>change(-1);$('nextClip').onclick=()=>change(1)
   const params=new URLSearchParams(location.search)
-  const initial=rows.find(r=>r.id===(params.get('clip')||(upgrade?'benchPress__d':'pushup')))||rows[0]
-  const frame=Number(params.get('k')??(initial.id==='pushup'?129:initial.id==='benchPress__d'?12:0))
+  const initial=rows.find(r=>r.id===(params.get('clip')||upgrade?.initial||(upgrade?'benchPress__d':'pushup')))||rows[0]
+  const frame=Number(params.get('k')??upgrade?.initialFrame?.(initial)??(initial.id==='pushup'?129:initial.id==='benchPress__d'?12:0))
   animate();open(initial,Number.isInteger(frame)?frame:0)
 }else{
   text('loading','缺少本地数据')

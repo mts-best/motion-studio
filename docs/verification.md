@@ -2,6 +2,15 @@
 
 [分工看板](work-board.md) · [验收标准](acceptance.md) · [操作和读数](paired-video.md) · [GitHub CI](https://github.com/mts-best/motion-studio/actions) · [版本历史](https://github.com/mts-best/motion-studio/commits/main/)
 
+## V9 · 器材独立追踪与肩上推举
+
+[复现与限制](../v9/README.md) · [六类动作](../v9/metrics.json) · [肩推消融](../v9/press-ablation.json) · [独立复验 #25](https://github.com/mts-best/motion-studio/issues/25)
+
+- V8 `aa47866` 同片 14 段，2,564 帧中 1,592 帧有候选、1,103 帧至少一侧参与求解、696 帧显示器材。可显示姿态 2,349 → 2,370 帧，新增 24 帧均为弱证据，切镜暂停 3 帧。OpenSim 读回 51 个区间。
+- 72 个固定抽查帧中 55 帧有可见参照，44 帧在画高 5% 以内，其中 32 帧也参与约束。10 帧无法比较。标定和抽查同批，不推断新视频准确率。
+- 关闭握把目标后，坐姿哑铃肩推的前臂投影偏差反而更小。正面杠铃有改善，侧面接近。单手离杆和再握只做了受控测试，没有真实脱手标签。高位下拉 4 / 12 达标、背蹲仅显示 33 帧器材，继续复核。
+- 本地检查覆盖图像合成、左右臂隔离、手腕奇点、GLB 回放、原片与父轨迹哈希、界面模拟交互。浏览器实机操作待核验。
+
 ## V8 · 肩胛、脊柱与卧推握持
 
 [复现方法](../v8/README.md) · [OpenSim 与短缺口对照](../v8/diagnostics.json) · [男女网格](../v8/metrics.json) · [独立复验 #23](https://github.com/mts-best/motion-studio/issues/23)

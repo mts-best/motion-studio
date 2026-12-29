@@ -23,6 +23,22 @@ export function recoveries(frames){
   const starts=frames.flatMap((f,i)=>recovered(f)&&!recovered(frames[i-1])?[i]:[])
   return {count:frames.filter(recovered).length,next:k=>starts.find(i=>i>k)??starts[0]??null}
 }
+export function configureReadouts(output,clock,select,right){
+  const $=id=>document.getElementById(id)
+  const gaps=recoveries(output.frames),button=$('nextRecovered')
+  button.disabled=!gaps.count
+  button.textContent=gaps.count?'遮挡推断 '+gaps.count+' 帧 · 定位 →':'无遮挡推断'
+  button.onclick=()=>clock.seek(gaps.next(clock.frame))
+  function mark(version){
+    for(const b of $('track').children)b.setAttribute('aria-pressed',String(b.dataset.v===version))
+    for(const name of ['sourceVersion','pathVersion'])$(name).textContent='V'+version
+  }
+  mark(String(right))
+  for(const b of $('track').children)b.onclick=()=>{
+    mark(b.dataset.v)
+    select(b.dataset.v===String(right-1))
+  }
+}
 export function describe(f,equipment,visible){
   if(!f.ok)return {scapula:'—',spine:'—',contact:'缺测暂停'}
   const scapula='左 '+degrees(f.scapula[0])+'　右 '+degrees(f.scapula[1])
