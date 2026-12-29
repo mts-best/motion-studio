@@ -2,7 +2,7 @@
 
 在浏览器中导入单人健身视频，对照原片与三维肌骨人体，逐帧查看关节角、动作阶段和参与肌群。内置杠铃背蹲还可以比较不同负重假设下的 OpenSim 肌肉拉力估计。
 
-**[开发树与实验数据](docs/development-tree.md)**　·　[探索分支](https://github.com/mts-best/motion-studio/tree/explore/lab/explore)　·　[版本工具](lab/README.md)　·　[开源项目实测](docs/upstream-results.md)　·　[协作看板](docs/work-board.md)　·　[提交问题](https://github.com/mts-best/motion-studio/issues/new/choose)
+**[开发树与实验数据](docs/development-tree.md)**　·　[探索科技树](https://github.com/mts-best/motion-studio/blob/explore/docs/development-tree.md)　·　[研究记录](https://github.com/mts-best/motion-studio/tree/explore/lab/explore)　·　[版本工具](lab/README.md)　·　[开源项目实测](docs/upstream-results.md)　·　[协作看板](docs/work-board.md)　·　[提交问题](https://github.com/mts-best/motion-studio/issues/new/choose)
 
 [![运动分析技术树，从真人视频到人体重建、肌肉分析、动作解析和真人复测](docs/tech-tree.svg)](docs/development-tree.md)
 
