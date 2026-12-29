@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
@@ -34,6 +35,8 @@ jobs:
           node test/movements.mjs
           node test/stretch.mjs
           node test/wholebody.mjs
+          node test/lab.mjs
+          node test/lab-flow.mjs
           node test/dense-viewer.mjs
           node test/physique.mjs
           node test/alignment.mjs
@@ -41,6 +44,10 @@ jobs:
           node test/real-video/check.mjs
           node test/real-video/fitness.mjs
           node test/real-video/replay.test.mjs
+      - name: Verify historical dataset and algorithm versions
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node lab/index.mjs check "$BASE_SHA"
       - name: Check skeleton retargeting
         run: node test/retarget/check.cjs
       - name: Check JSON records and CSV export

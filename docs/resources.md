@@ -2,7 +2,7 @@
 
 [回到项目](../README.md) · [协作指南](collaboration.md) · [认领任务](https://github.com/mts-best/motion-studio/issues)
 
-[七个开源项目的选型与许可](reference-projects.md) · [动作目录数据来源](../catalog/README.md) · [戴夫健身视频选材](video-sources.md) · [双视频对比设计](paired-video.md)
+[七个开源项目的实跑状态与许可](reference-projects.md) · [动作目录数据来源](../catalog/README.md) · [戴夫健身视频选材](video-sources.md) · [双视频对比设计](paired-video.md)
 
 先按动作找入口。**已接入**表示本仓库已有数据、处理代码或回放。**独立演示**表示在相关实验中用过，当前应用没有集成。**候选**表示查阅过或做过初筛，未用于当前模型训练。浏览内置示例无需另下训练集、RTMW 权重或 OpenSim 模型。
 
@@ -22,7 +22,7 @@
 | --- | --- | --- |
 | Goulart / [wger 项目](https://github.com/wger-project/wger) · [杠铃深蹲 145](https://wger.de/api/v2/video/145/) · [弯举 224](https://wger.de/api/v2/video/224/) · [侧平举 184](https://wger.de/api/v2/video/184/) | 真人对照，保留同期视频与姿态。节选、裁切、转码及标注按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 分享 | [片段与署名](../public/assets/examples.json) · [视频准备脚本](prepare-video.ps1) |
 | [MediaPipe 源码](https://github.com/google-ai-edge/mediapipe) · [Pose Landmarker Web](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker/web_js) · [Full 模型](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task) | Tasks Vision 0.10.21 与 Full float16 v1 在浏览器本机识别人体 33 点，保存图像坐标和估计三维坐标 | [识别说明](detection.md) · [版本与校验值](../public/vendor/vision/SOURCES.txt) · [深蹲记录](../public/assets/squat-record.json) |
-| [OpenMMLab MMPose](https://github.com/open-mmlab/mmpose) · [RTMW 权重包](https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/rtmw-dw-x-l_simcc-cocktail14_270e-384x288_20231122.zip) · [ONNX Runtime](https://onnxruntime.ai/) · [源码](https://github.com/microsoft/onnxruntime) | 离线获取背蹲 133 个二维点。肩、髋、膝、踝参与 IK 拟合。手部可核对握杆姿势。未打包权重 | [模型与复现步骤](../wholebody/README.md) · [六帧叠图](../wholebody/review.jpg) · [逐帧结果](../wholebody/dense.json) |
+| [OpenMMLab MMPose](https://github.com/open-mmlab/mmpose) · [RTMW 权重包](https://download.openmmlab.com/mmpose/v1/projects/rtmw/onnx_sdk/rtmw-dw-x-l_simcc-cocktail14_270e-384x288_20231122.zip) · [ONNX Runtime](https://onnxruntime.ai/) · [源码](https://github.com/microsoft/onnxruntime) | 离线获取 133 个二维点，[61 段纠偏对照](dense-results.md)已跑完，默认仍用 33 点。内置背蹲中，肩、髋、膝、踝参与 IK 拟合。手部可核对握杆姿势。未打包权重 | [模型与复现步骤](../wholebody/README.md) · [六帧叠图](../wholebody/review.jpg) · [逐帧结果](../wholebody/dense.json) |
 | [COCO-WholeBody 标注顺序](https://github.com/jin-s13/COCO-WholeBody/blob/master/data_format.md) · [MMPose 点位名称](https://github.com/open-mmlab/mmpose/blob/main/configs/_base_/datasets/coco_wholebody.py) | 17 个身体点、6 个足部点、68 个面部点及 42 个手部点。遮挡时依然可能给出坐标 | [叠加实现](../src/detail.js) · [对比实验 #1](https://github.com/mts-best/motion-studio/issues/1) |
 | [项目自标的杠铃标记](../bar-track/README.md) | 在 24 帧标注两端可辨认的特征，用 [OpenCV](https://github.com/opencv/opencv) 模板匹配补齐至 146 帧。杠铃标记单独计数 | [跟踪脚本](../bar-track/track.py) · [坐标](../bar-track/bar.json) |
 
@@ -35,7 +35,7 @@ RTMW 的模型选择参考 [RTMLib Wholebody 的 performance 配置](https://git
 | [OpenSim 核心库](https://github.com/opensim-org/opensim-core) · [Gait2392 模型目录](https://github.com/opensim-org/opensim-models/tree/master/Models/Gait2392_Simbody) | 真人背蹲采用通用模型、13 个虚拟标记和双侧支撑约束。模型文件署名包括 Delp、Thelen、Anderson、Seth 等，许可见原模型及 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [复现与误差](../biomechanics/README.md) · [虚拟标记](../biomechanics/fit.trc) · [关节坐标](../biomechanics/squat-ik.mot) |
 | [OpenSim 静态优化示例](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53084318/Custom%2BStatic%2BOptimization%2Bin%2BMATLAB) · [SciPy 有界最小二乘](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.lsq_linear.html) | 根据逆动力学力矩及肌肉力臂，自行实现有界静态分配。地面反力和杠铃负重均为模型假设 | [计算脚本](../biomechanics/dynamics.py) · [三档结果](../biomechanics/loads.json) · [敏感性实验 #2](https://github.com/mts-best/motion-studio/issues/2) |
 | [Moco 深蹲起立教程](https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089435) · [Moco 论文](https://doi.org/10.1371/journal.pcbi.1008493) | 自重深蹲使用独立的 3 自由度、9 单元模型做预测仿真。与视频背蹲的模型、输入和力值定义不同 | [动作曲线](../public/assets/squat.json) · [肌群映射](../public/assets/forces.json) |
-| [human-muscle-rig v1.2.0](https://github.com/robin38n/human-muscle-rig/releases/tag/v1.2.0) · [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/) | 三维人体外观与骨架。human-muscle-rig © 2026 Robin Neubauer，基于 BodyParts3D © The Database Center for Life Science。模型按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名。本项目增加重定向、杠铃和着色 | [原始署名](../public/assets/attribution.txt) · [拉力与网格对应](../biomechanics/atlas.json) · [重建说明](retarget.md) |
+| [human-muscle-rig v1.2.0](https://github.com/robin38n/human-muscle-rig/releases/tag/v1.2.0) · [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/) | [男、女两套三维肌骨体型](physiques.md)。human-muscle-rig © 2026 Robin Neubauer，基于 BodyParts3D © The Database Center for Life Science。模型按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名。本项目增加重定向、杠铃和着色 | [原始署名](../public/assets/attribution.txt) · [拉力与网格对应](../biomechanics/atlas.json) · [重建说明](retarget.md) |
 | [Three.js](https://threejs.org/) · [渲染库源码](https://github.com/mrdoob/three.js) · [esbuild](https://esbuild.github.io/) · [构建工具源码](https://github.com/evanw/esbuild) | 浏览器渲染、肌肉点选与打包 | [渲染代码](../src/body.js) · [版本锁定](../package-lock.json) · [几何检查](../test/retarget/README.md) |
 
 **复现入口**
@@ -69,7 +69,7 @@ RTMW 的模型选择参考 [RTMLib Wholebody 的 performance 配置](https://git
 
 | 动作与资料 | 可做的实验 | 主要边界 |
 | --- | --- | --- |
-| **弯举** · [EMG elbow dataset](https://zenodo.org/records/7946782) · [DOI](https://doi.org/10.5281/zenodo.7946782) | 用 10 人的肘部角度和表面肌电研究屈伸与前臂旋转，按人及负重划分测试 | 区分屈伸与旋转，不能作为内置弯举视频本人的肌电。CC BY 4.0 |
+| **弯举** · [EMG elbow dataset](https://zenodo.org/records/7946782) · [DOI](https://doi.org/10.5281/zenodo.7946782) | 用 10 人的肘部角度和表面肌电研究屈伸与前臂旋转，按人及负重划分测试 | [PR #7](https://github.com/mts-best/motion-studio/pull/7) 的屈伸试次已按人留一复算。不能作为内置弯举视频本人的肌电。CC BY 4.0 |
 | **侧平举、弓步、深蹲** · [UI-PRMD](https://www.idahofallshighered.org/vakanski/ui-prmd.html) | 用 Vicon 和 Kinect 的肩外展等关节轨迹检测角度和动作阶段 | 主要检验动作重建，无法验证单肌拉力 |
 | **深蹲、壶铃摆动、持重动作** · [Kuopio Full-Body Dataset](https://doi.org/10.5281/zenodo.22110232) · [采集论文](https://www.nature.com/articles/s41597-026-08550-z) · [DOI](https://doi.org/10.1038/s41597-026-08550-z) · [处理脚本](https://github.com/gateway240/kuopio-full-body-processing) · [NLM 目录](https://datasetcatalog.nlm.nih.gov/dataset?q=0003263934) | 13 人的光学动捕、IMU 和肌电，适合检验多肌群时序 | 先按电极表确认目标肌肉。记录包含弯举动作不代表测到了肱二头肌。数据 CC BY 4.0 |
 | **对称与非对称深蹲** · Georgia Tech [The Second Skin](https://www.epic.gatech.edu/the-second-skin-a-wearable-sensor-suite-that-enables-real-time-human-biomechanics-tracking-through-deep-learning/) · [资料库](https://repository.gatech.edu/entities/publication/c7a857c8-79d8-4119-8ce0-be568d942f49) | 对比不同负重条件下的运动学、穿戴传感器与 OpenSim 结果 | 需区分传感器读数与模型估计的关节反力 |

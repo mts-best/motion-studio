@@ -1,0 +1,160 @@
+// Public registry regression tests. All mutations are made on in-memory copies.
+import assert from 'node:assert/strict'
+import {loadRegistry,evaluate,compare,protect} from '../lab/core.mjs'
+import {renderHTML,renderMarkdown} from '../lab/render.mjs'
+
+const sha43 = 'd56a6960732e14743f3d619a828a5de7899c28d6'
+const sha61 = 'a1dee433b8f00039538013f3461285d4ce12832e'
+const shaDense = 'cefeb06c071ddfb6c87057de68e5c013b31d5c32'
+const old = 'r43-mp33', base = 'r61-mp33', dense = 'r61-rtmw'
+const registry = loadRegistry()
+const snapshot = structuredClone(registry)
+assert.equal(registry.schema,1)
+const evaluation = evaluate(registry)
+const {tree,results} = evaluation
+assert(results instanceof Map)
+function find(rows,id) {
+  const item = rows.find(r=>r.id===id)
+  assert(item,'Missing frozen entry '+id)
+  return item
+}
+const run = id => find(tree.runs,id)
+for (const [id,sha,clips,frames,reps,hold,negative,review] of [
+  ['real43-v1',sha43,43,7142,36,4,0,3],
+  ['real61-v1',sha61,61,10721,45,10,1,5]
+]) {
+  const row = find(tree.datasets,id)
+  assert.equal(row.sha,sha)
+  assert.deepEqual([row.clips,row.frames,row.reps,row.hold,row.negative,row.review],
+    [clips,frames,reps,hold,negative,review],id)
+  assert.equal(row.clips,row.reps+row.hold+row.negative+row.review)
+}
+assert.equal(find(tree.datasets,'real61-v1').parent,'real43-v1')
+
+function metric(value,n,pass,mae) {
+  assert.deepEqual([value.n,value.pass],[n,pass])
+  if (n) assert(Number.isFinite(value.mae) && Math.abs(value.mae-mae)<1e-6,
+    'Unexpected MAE '+value.mae+' vs '+mae)
+}
+// A and B on the expanded cohort share one archived comparison table.
+// Their algorithm snapshots have separate revisions.
+for (const [id,sha,algorithm,code] of [
+  [old,sha43,'mp33-v0',sha43],[base,shaDense,'mp33-v1',sha61],[dense,shaDense,'rtmw-v1',shaDense]
+]) {
+  const {data,metrics:m} = run(id)
+  assert.equal(run(id).sha,sha)
+  assert.equal(run(id).algorithm,algorithm)
+  assert.equal(find(tree.algorithms,algorithm).sha,code)
+  assert.equal(data,id===old?'real43-v1':'real61-v1')
+  if (id===old) {
+    metric(m.reps,36,16,60/36)
+    metric(m.hold,4,3,.875)
+    metric(m.negative,0,0)
+    assert.equal(m.review,3)
+  } else {
+    metric(m.reps,45,20,68/45)
+    metric(m.hold,10,4,id===base?2.145:1.81166)
+    metric(m.negative,1,1,0)
+    assert.equal(m.review,5)
+    const entries = results.get(id)
+    assert.equal(entries.length,61)
+    const negative = find(entries,'lyingLegRaise__negative')
+    assert.deepEqual([negative.group,negative.actual,negative.pass],['negative',0,true])
+    const review = find(entries,'hipThrust__wg245')
+    assert.deepEqual([review.group,review.error,review.pass],['review',null,false])
+  }
+}
+
+// Unchanged totals hide a gain and a regression. Review-only readings cannot vote.
+for (const [a,b,up,down] of [
+  [base,dense,'legSwing__clip','pullup'],[dense,base,'pullup','legSwing__clip']
+]) {
+  const pairs = compare(evaluation,a,b)
+  assert.deepEqual(pairs.reps.improved,[up])
+  assert.deepEqual(pairs.reps.regressed,[down])
+  for (const key of ['hold','negative']) {
+    assert.deepEqual(pairs[key].improved,[])
+    assert.deepEqual(pairs[key].regressed,[])
+  }
+}
+assert.throws(()=>compare(evaluation,old,base),'Comparing different datasets must fail')
+assert.throws(()=>compare(evaluation,base,'unknown-run'),'Missing run must fail')
+const audit=find(tree.datasets,'jack-audit-v1')
+assert.equal(audit.parent,null)
+assert.deepEqual([audit.clips,audit.frames,audit.reps,audit.negative],[3,310,1,2])
+for(const id of ['jack-mp33','jack-rtmw']){
+  metric(run(id).metrics.reps,1,1,0)
+  metric(run(id).metrics.negative,2,1,2)
+  assert.equal(find(results.get(id),'J5').actual,4)
+}
+assert.throws(()=>compare(evaluation,base,'jack-mp33'))
+assert.deepEqual(compare(evaluation,'jack-mp33','jack-rtmw').negative.changed,[])
+const refusal = structuredClone(evaluation)
+Object.assign(find(refusal.results.get(dense),'lyingLegRaise__negative'),{actual:null,error:null,pass:false})
+const negative = compare(refusal,base,dense).negative
+assert.deepEqual(negative.regressed,['lyingLegRaise__negative'])
+assert.deepEqual(negative.newRefusals,['lyingLegRaise__negative'])
+const misaligned = structuredClone(evaluation)
+misaligned.results.get(dense).reverse()
+assert.throws(()=>compare(misaligned,base,dense),'Mismatched sample positions must fail')
+
+function changed(edit) {
+  const copy = structuredClone(snapshot)
+  edit(copy)
+  return copy
+}
+function invalid(reason,edit) {
+  const modified = changed(edit)
+  assert.throws(()=>evaluate(modified),reason)
+}
+for(const key of ['datasets','algorithms','runs']) {
+  invalid('Duplicate '+key,r=>r[key].push(structuredClone(r[key][0])))
+  invalid('Wrong digest in '+key,r=>{r[key][0].digest='0'.repeat(64)})
+  invalid('Malformed SHA in '+key,r=>{r[key][0].sha='d56a696'})
+}
+invalid('Unknown full commit',r=>{r.datasets[0].sha='0'.repeat(40)})
+invalid('Files absent at an existing revision',r=>{find(r.datasets,'real61-v1').sha=sha43})
+invalid('Repeated manifest',r=>{r.datasets[0].files.push(r.datasets[0].files[0])})
+invalid('Unregistered result column',r=>{find(r.runs,dense).column='unavailable'})
+invalid('Wrong prediction column',r=>{find(r.runs,dense).column='baseline'})
+invalid('Missing run dataset',r=>{r.runs[0].data='unknown-data'})
+invalid('Missing run algorithm',r=>{r.runs[0].algorithm='unknown-algorithm'})
+invalid('Unknown default dataset',r=>{r.defaults.data='unknown-data'})
+invalid('Unknown default algorithm',r=>{r.defaults.algorithm='unknown-algorithm'})
+for (const key of ['datasets','algorithms']) {
+  invalid('Unknown parent in '+key,r=>{r[key][0].parent='unknown-parent'})
+  invalid('Cycle in '+key,r=>{r[key][0].parent=r[key][0].id})
+}
+
+// Existing entries must stay byte-for-data equivalent, including display metadata.
+// Compare a real prefix with the full list to exercise legitimate additions.
+assert.doesNotThrow(()=>protect(snapshot,structuredClone(snapshot)))
+for (const key of ['datasets','algorithms','runs']) {
+  const shorter = changed(r=>{r[key].pop()})
+  assert.throws(()=>protect(snapshot,shorter),'Deleting '+key+' must fail')
+  assert.doesNotThrow(()=>protect(shorter,snapshot))
+  const edit = changed(r=>{r[key][0].sha='0'.repeat(40)})
+  assert.throws(()=>protect(snapshot,edit),'Changing old '+key+' must fail')
+}
+assert.throws(()=>protect(snapshot,changed(r=>{r.algorithms[0].title+=' changed'})))
+
+// Render independently of registry validation, including special characters in
+// titles, run labels and would-be commit links. No executable markup is needed.
+const special = structuredClone(tree)
+special.algorithms[0].title = 'A & B <mark> "demo"'
+special.runs[0].id = 'run|column\n## heading'
+special.runs[0].sha = 'invalid<em>link'
+const html = renderHTML(special), md = renderMarkdown(special)
+for(const text of [html,md]) {
+  assert(!text.includes('<mark>') && !text.includes('<em>'))
+  assert(text.includes('A &amp; B &lt;mark&gt; &quot;demo&quot;'))
+  assert(text.includes('invalid&lt;em&gt;link'))
+  assert(!text.includes('/commit/invalid'))
+  assert(text.includes('20 / 45') && text.includes('4 / 10') && text.includes('1 / 1'))
+}
+assert(md.includes('run\\|column \\#\\# heading'))
+assert(!md.includes('\n## heading'))
+assert.equal(renderHTML(tree),renderHTML(structuredClone(tree)))
+assert.equal(renderMarkdown(tree),renderMarkdown(structuredClone(tree)))
+assert.deepEqual(loadRegistry(),snapshot)
+console.log('Lab registry, frozen metrics, paired changes, append-only history and safe rendering checked.')

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "start": "node server.cjs",
-    "build": "node build.cjs"
+    "build": "node build.cjs",
+    "lab": "node lab/index.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

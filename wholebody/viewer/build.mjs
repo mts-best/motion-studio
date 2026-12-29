@@ -6,6 +6,8 @@ import {gzipSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
 import {buildSync} from 'esbuild'
 import {cohort} from '../compare.mjs'
+import {loadRegistry,evaluate} from '../../lab/core.mjs'
+import {renderHTML} from '../../lab/render.mjs'
 import {PHYSIQUES} from '../../src/physique.js'
 
 const here=dirname(fileURLToPath(import.meta.url))
@@ -54,6 +56,7 @@ const docs=['本地对照实验 · 样片经过截取、去声或画面裁切，
   'The appearance of U.S. Department of Defense (DoD) visual information does not imply or constitute DoD endorsement.',
   ...rows.map(r=>[r.id,r.credit,r.url,meta.get(r.id).licenseUrl||''].join(' · ')),
   '',read(join(root,'public/assets/three-LICENSE.txt'))]
+write('development.html',renderHTML(evaluate(loadRegistry()).tree))
 write('credits.txt',docs.join('\n')+'\n')
 for(const file of ['index.html','style.css'])copyFileSync(join(here,file),join(out,file))
 buildSync({entryPoints:[join(here,'viewer.js')],bundle:true,minify:true,format:'iife',target:'es2022',legalComments:'eof',outfile:join(out,'viewer.js')})

@@ -2,10 +2,24 @@
 
 [分工看板](work-board.md) · [验收标准](acceptance.md) · [操作和读数](paired-video.md) · [GitHub CI](https://github.com/mts-best/motion-studio/actions) · [版本历史](https://github.com/mts-best/motion-studio/commits/main/)
 
+## 算法和数据开发树
+
+[版本工具](../lab/README.md)从 Git 历史读取 3 份数据、3 个算法和 5 次运行，生成[开发树](development-tree.md)。开发集和协作者复核窗口分列。默认配对为 real61-v1 和 mp33-v1。133 点辅助仍在实验分支。完整 Git 历史可用时，运行以下命令。
+
+```powershell
+node test/lab.mjs
+node test/lab-flow.mjs
+npm run lab -- check
+npm run lab -- compare r61-mp33 r61-rtmw
+npm run lab -- compare jack-mp33 jack-rtmw
+```
+
+已复算逐组指标并检验拒判、跨集拒绝、父节点与摘要完整性、旧记录保护和渲染转义。在 build 下隔离的本地克隆中验证了创建分支、追加数据与算法、登记结果、切换评测默认值、拒绝错误登记。测试使用合成条目，不进入实际清单。开合跳复核只用协作者交付的汇总。离线开发树已检查文本与链接，未做真实浏览器视觉验收。
+
 ## 61 段重放与双体型
 
 - [结果](dense-results.md)与[匿名逐段表](dense-results.csv)按两份开发清单复算。33 点基线全部一致。两路计次均 20/45，计时均 4/10。反例独立列出，5 段不评分。经本地真实文件重放，61 段、10,721 帧的比较、写盘、回读和离线回放两路数值检查通过。公开测试只依赖内置样片和已发布的统计，无法替代私有数据重跑。
-- [独立片段入口](dense-single.md)用内置深蹲在非零起点 8.5 秒验证 15 帧。保留原分析记录和重提 MP33 两条路径重放一致。协作者锁定的 J10、J5、J11 尚待独立交付。
+- [独立片段入口](dense-single.md)用内置深蹲在非零起点 8.5 秒验证 15 帧。保留原分析记录和重提 MP33 两条路径重放一致。协作者锁定的 [J10、J5、J11](jack-audit.md) 已复核。三窗累计 310 个采样点，J5 两路均错误计为 4 次。
 - [双体型](physiques.md)核对上游哈希、关节与肌肉分区。三段地面录像逐帧核对定位，共 398 帧。另按 550 × 390 默认正面与侧面、每 6 帧取样，腿举、泰森俯卧撑、平板、俯卧撑、登山跑、引体向上、高位下拉每种体型合计 452 个样本，修正后抽样未出框。高位下拉有倒置帧，婴儿式有手腕悬空。取景通过不等于姿态正确。
 - 本地执行构建、23 条 Node 检查、5 个 Python 单测和语法编译通过。回放控制器以模拟视频与 WebGL 边界验证，另用 Three.js 计算网格并用 Blender 渲染侧平举静帧。未在真实浏览器验收连续解码、交互布局或 WebGL 画面。
 

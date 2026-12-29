@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "defaults": {
+    "data": "real61-v1",
+    "algorithm": "mp33-v1"
+  },
+  "datasets": [
+    {
+      "id": "real43-v1",
+      "parent": null,
+      "sha": "d56a6960732e14743f3d619a828a5de7899c28d6",
+      "files": [
+        "test/real-video/trials.json"
+      ],
+      "digest": "b67acde2403958afcdfd5e8c43f99e34e9ac10203b9868981084eca66d0bc345"
+    },
+    {
+      "id": "real61-v1",
+      "parent": "real43-v1",
+      "sha": "a1dee433b8f00039538013f3461285d4ce12832e",
+      "files": [
+        "test/real-video/trials.json",
+        "test/real-video/fitness.json"
+      ],
+      "digest": "af501039e0eab3acd66b3efdfdbd01b4a63f76563ca3198db2aa51b367c9d90a"
+    },
+    {
+      "id": "jack-audit-v1",
+      "parent": null,
+      "sha": "dd690122ea93cddca3d6f8b87d99ef6a57190cde",
+      "files": [
+        "test/real-video/jack-audit.json"
+      ],
+      "digest": "add598ac521c0b5207d22729a66589ab84a1abad70877ffacf142f76beb63fe0"
+    }
+  ],
+  "algorithms": [
+    {
+      "id": "mp33-v0",
+      "title": "33 点 · 首批 20 个模板",
+      "parent": null,
+      "sha": "d56a6960732e14743f3d619a828a5de7899c28d6",
+      "files": [
+        "src/exercises.js",
+        "src/movements.js",
+        "src/records.js",
+        "test/real-video/batch.py",
+        "test/real-video/analyze.mjs",
+        "test/real-video/requirements.txt",
+        "public/vendor/vision/pose_landmarker_full.task"
+      ],
+      "status": "historical",
+      "digest": "ab7b49ae0e709e7dd1e3f84b9d3a569e9759485bdbbaa713839d20b0a85b549b"
+    },
+    {
+      "id": "mp33-v1",
+      "title": "33 点 · 扩充至 31 个模板",
+      "parent": "mp33-v0",
+      "sha": "a1dee433b8f00039538013f3461285d4ce12832e",
+      "files": [
+        "src/exercises.js",
+        "src/movements.js",
+        "src/records.js",
+        "test/real-video/batch.py",
+        "test/real-video/analyze.mjs",
+        "test/real-video/requirements.txt",
+        "public/vendor/vision/pose_landmarker_full.task",
+        "src/stretch.js"
+      ],
+      "status": "default",
+      "digest": "ca02f035d14e33a4a45fd9cf0ea1b1e5d6af2d49e95edafd0fe0b4e59fe7a687"
+    },
+    {
+      "id": "rtmw-v1",
+      "title": "133 点辅助 · 12 个共同关节纠偏",
+      "parent": "mp33-v1",
+      "sha": "cefeb06c071ddfb6c87057de68e5c013b31d5c32",
+      "files": [
+        "src/exercises.js",
+        "src/movements.js",
+        "src/records.js",
+        "test/real-video/batch.py",
+        "test/real-video/analyze.mjs",
+        "test/real-video/requirements.txt",
+        "public/vendor/vision/pose_landmarker_full.task",
+        "src/stretch.js",
+        "wholebody/compare.mjs",
+        "wholebody/fusion.mjs",
+        "wholebody/batch133.py",
+        "wholebody/run.py"
+      ],
+      "status": "experiment",
+      "digest": "c132234ab202d5bf0432f1d76552867888f879a835f9fbd2ba70b70e44c575b6"
+    }
+  ],
+  "runs": [
+    {
+      "id": "r43-mp33",
+      "data": "real43-v1",
+      "algorithm": "mp33-v0",
+      "sha": "d56a6960732e14743f3d619a828a5de7899c28d6",
+      "file": "test/real-video/trials.json",
+      "column": "actual",
+      "digest": "6087ef588825d108b711ea0c612b2ccd36d7fc3e463e363496f8b185028cf855"
+    },
+    {
+      "id": "r61-mp33",
+      "data": "real61-v1",
+      "algorithm": "mp33-v1",
+      "sha": "cefeb06c071ddfb6c87057de68e5c013b31d5c32",
+      "file": "docs/dense-results.csv",
+      "column": "baseline",
+      "digest": "889ef816c1afe5cecd7c8d27d3f566c315b11f03fb3f7e3f87b518bae446428c"
+    },
+    {
+      "id": "r61-rtmw",
+      "data": "real61-v1",
+      "algorithm": "rtmw-v1",
+      "sha": "cefeb06c071ddfb6c87057de68e5c013b31d5c32",
+      "file": "docs/dense-results.csv",
+      "column": "enhanced",
+      "digest": "80c367794ee86c94756167a270ca04adc99ba4fa62013b915e249822020501d3"
+    },
+    {
+      "id": "jack-mp33",
+      "data": "jack-audit-v1",
+      "algorithm": "mp33-v1",
+      "sha": "dd690122ea93cddca3d6f8b87d99ef6a57190cde",
+      "file": "docs/jack-audit.csv",
+      "column": "baseline",
+      "digest": "2e90bb1df5480b7dfafbd57fc53f26783581bd9536937cef19f5626da97fa981"
+    },
+    {
+      "id": "jack-rtmw",
+      "data": "jack-audit-v1",
+      "algorithm": "rtmw-v1",
+      "sha": "dd690122ea93cddca3d6f8b87d99ef6a57190cde",
+      "file": "docs/jack-audit.csv",
+      "column": "enhanced",
+      "digest": "51cb01dfd9021281ef0f82e171f9c4e9e9fc1e27aa97545017db58bad5bce881"
+    }
+  ]
+}

@@ -4,6 +4,10 @@
 
 **当前要解决的问题**　用户选定一次参考动作后，能否看出自己第几次、哪个阶段、哪个关节相差多少，并回到两段原片核实？看板按交接节点更新，实时分支、评审和测试状态见 GitHub。
 
+## 版本与分支
+
+[开发树](development-tree.md)记录版本继承和同批指标。[版本工具](../lab/README.md)按已提交的清单、算法和匿名逐段输出登记。算法修改用 `algo/<id>`，扩样用 `data/<id>`，已存在的协作分支按原名继续。先复核样本及代码，再合并到主线登记。当前默认评测为 real61-v1 与 mp33-v1。rtmw-v1 只供实验，协作者已交付 [J10、J5、J11 的独立检查](jack-audit.md)。另设 jack-audit-v1，保留 J5 的 4 次误报，不混入 61 段。
+
 ## 主对话如何派活
 
 **主代理**负责和用户对话、确认优先级、调度执行、对外 GitHub 沟通和最终验收。用户只需在主对话提出目标或变更。主代理按需调用以下 **三个子代理**，并将结果汇总给用户。
@@ -36,7 +40,7 @@
 
 ### [M2 · 全身关键点与个体化骨架](https://github.com/mts-best/motion-studio/milestone/2)
 
-- **独立位置对照已跑完**　[61 段实验](dense-results.md)的两路计次均 20/45，计时均 4/10，保留 33 点默认。主代理已整合双体型、本地回放与验证。需求与架构交付融合、配对指标和[单片入口](dense-single.md)，开发负责模型与投影测试，对话与派工完成二维抽检。协作者 lh912 在 [#13](https://github.com/mts-best/motion-studio/issues/13) 独立复查锁定片段。对照不替代[分组复测协议](pose-pipeline.md)。
+- **独立位置对照已跑完**　[61 段实验](dense-results.md)的两路计次均 20/45，计时均 4/10，保留 33 点默认。主代理已整合双体型、本地回放与验证。需求与架构交付融合、配对指标和[单片入口](dense-single.md)，开发负责模型与投影测试，对话与派工完成二维抽检。协作者 lh912 在 [#13](https://github.com/mts-best/motion-studio/issues/13) 已交付三个窗口复核结果。对照不替代[分组复测协议](pose-pipeline.md)。
 - **M1 算法固定后**　在 40 段同一批帧分别比较时序与侧别修正、133 点辅助的增量。主线 [#3](https://github.com/mts-best/motion-studio/issues/3) 检查足底、握杠和关节角。缺独立校准时保留未验证标记。交付同帧叠图、误差表、耗时和降级数，再决定网页默认模型。
 - **肌肉显示单独验收**　[#5](https://github.com/mts-best/motion-studio/issues/5) / PR [#7](https://github.com/mts-best/motion-studio/pull/7) 已完成离线复算，视频肘角仍待同步验证。弯举保留教学着色。负重与地面反力敏感性 [#2](https://github.com/mts-best/motion-studio/issues/2)、俯卧撑完整示例 [#4](https://github.com/mts-best/motion-studio/issues/4) 均列候选，暂不占用首轮复核。
 

@@ -1,6 +1,6 @@
 # 本地真人与肌骨对照
 
-先按[复测方法](../../docs/dense-method.md)准备本地片段、两路观测和完整结果。保持目录结构，从仓库根目录执行。
+需要完整 Git 历史以生成[开发树](../../docs/development-tree.md)。先按[复测方法](../../docs/dense-method.md)准备本地片段、两路观测和完整结果。保持目录结构，从仓库根目录执行。
 
 ```powershell
 npm ci

@@ -1,6 +1,6 @@
 # 动作研究室 · Motion Studio
 
-[参考项目与数据总表](docs/resources.md) · [按动作找数据](docs/resources.md#按动作选择候选数据) · [邀请协作者与第一次提交](docs/collaboration.md) · [贡献指南](CONTRIBUTING.md) · [提问题或建议](https://github.com/mts-best/motion-studio/issues/new/choose)
+[算法与数据开发树](docs/development-tree.md) · [版本工具和协作命令](lab/README.md) · [七个开源项目验证进度](docs/reference-projects.md) · [参考项目与数据总表](docs/resources.md) · [按动作找数据](docs/resources.md#按动作选择候选数据) · [邀请协作者与第一次提交](docs/collaboration.md) · [贡献指南](CONTRIBUTING.md) · [提问题或建议](https://github.com/mts-best/motion-studio/issues/new/choose)
 
 在浏览器中导入单人健身视频，对照原片与三维肌骨人体，逐帧查看关节角、动作阶段和参与肌群。内置杠铃背蹲还可以比较不同负重假设下的 OpenSim 肌肉拉力估计。
 
