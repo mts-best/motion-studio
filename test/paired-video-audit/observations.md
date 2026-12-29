@@ -26,3 +26,31 @@
 | 侧平举 | [0.9, 4.6) / [4.6, 8.3) | 2 / 2 |
 
 这三对均为同片不同时间段。保留全片用来切换参考次数。独立来源另列，不能把复制、变速、遮挡、合成或裁切衍生片算为新参与者。
+
+## 第二来源的预观察
+
+以下片段只在本地使用。DVIDS 来源页标注 Public Domain。三段均由 Capt. Matthew Holfinger 拍摄，U.S. Marine Corps Training and Education Command 通过 DVIDS 发布。[使用说明](https://www.dvidshub.net/about/copyright)要求声明如下。
+
+The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement.
+
+| 独立来源 | 选取范围与预期 | 局限 |
+|---|---|---|
+| [DVIDS 548426](https://www.dvidshub.net/video/548426/barbell-back-squat) 杠铃背蹲，Matthew Holfinger | 26.4–36.1 秒，3 次。约 27.1 / 28.3 / 29.3、30.4 / 31.4 / 32.3、33.5 / 34.4 / 35.4 秒分别为起动、转折和结束，容差约一帧目测间隔 0.24 秒 | 后侧斜拍，架子与杆遮挡部分画面。前 26 秒含准备、走动、出架，选段外不评 |
+| [DVIDS 679653](https://www.dvidshub.net/video/679653/dumbbell-bicep-curl) 哑铃弯举 | 上半画面 8.5–11.9 秒，1 次同步双臂。约 9.1 / 10.1 / 11.2 秒，目测间隔 0.27 秒 | 正面和内置侧面机位有别。前段为交替举，12 秒后出现放下器械，均排除。另一个编号 636923 的下载与此文件逐字节相同，不重复统计 |
+| [DVIDS 636831](https://www.dvidshub.net/video/636831/band-side-lateral-raise) 单臂弹力带侧平举，Matthew Holfinger | 上半画面 1.0–9.6 秒，单侧约 3 次，转折约 2.7、5.4、8.0 秒 | 器械与侧别都不匹配，单独用作变体反例，不作为双臂哑铃正例 |
+
+这批源文件为 1024 × 576、30000/1001 fps。背蹲直接使用原片。上下分屏片只保留上方正面单人视角，从 (256, 0) 裁出 512 × 288。PyAV 19.1.0 逐帧按原帧率转码，libx264、veryfast、CRF 16、GOP 12，时间轴不剪接。以上记录先于第二来源的本机姿态识别。未经复核的动作只作比较，不能用观察值评价练习者。
+
+## 补充的双臂哑铃侧平举
+
+David Strömbäck、Sangxia Huang、Valentin Radu，[MM-Fit](https://mmfit.github.io/)，[Zenodo 7607736](https://zenodo.org/records/7607736)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。依据[公开索引](https://github.com/deveshkumar7/AI-Gym-Tracking/blob/f0cb2f65564cee290e79f3fa17c061dbaff1411f/data/mm-fit/w19/w19_labels.csv#L26)定位后，另看画面，只选回到低位较清楚的 5 次。坐姿、正面、双臂同时举哑铃，手臂可辨，椅子遮住部分下肢。只测上臂运动，暂缺同站姿、同视角的独立样本。
+
+本地测试文件从 `w19_rgb.mp4` 的第 52050 帧（从 0 开始）至末尾，1280 × 720、30 fps，沿用上面的编码参数。测试文件时间加 **1735.000 秒** 即数据集视频时间。导入 [6.5, 16.6)，不计之前手臂未完全放低的几次以及片尾下一次起动。先按 4 帧间隔目测，后跑识别。
+
+| 次序 | 起动 / 转折 / 回位，测试文件秒，目测间隔约 0.13 秒 |
+|---|---|
+| 1 | 6.8 / 7.5 / 8.5 |
+| 2 | 8.7 / 9.3 / 10.3 |
+| 3 | 10.5 / 11.2 / 12.3 |
+| 4 | 12.5 / 13.2 / 14.3 |
+| 5 | 14.5 / 15.2 / 16.3 |
