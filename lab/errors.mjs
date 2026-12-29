@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 export const errorKinds=Object.freeze({
   pointDiag:{title:'二维关节定位',unit:'% 画面对角线',item:'点',digits:3},
+  speedMatch:{title:'同轨变速 · 逐片 MAE',unit:'毫秒',item:'段',digits:3},
   turnTime:{title:'动作转折对齐',unit:'秒',item:'事件',digits:3}
 })
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null
@@ -29,7 +30,8 @@ export function readErrors(csv,kind,cohort){
     const [a,b,k,left,right]=row
     assert(clips.has(a)&&/^\d+$/.test(k))
     if(kind==='pointDiag')assert(!b)
-    else assert(kind==='turnTime'&&clips.has(b))
+    else if(kind==='speedMatch')assert.equal(a,b)
+    else assert(kind==='turnTime'&&clips.has(b)&&a!==b)
     const key=[a,b,k].join('/')
     assert(!seen.has(key),'Duplicate observation '+key)
     seen.add(key)

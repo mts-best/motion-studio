@@ -9,10 +9,11 @@ const md = s => esc(s).replace(/[\r\n]+/g,' ').replace(/[\\`*_{}[\]()#+.!|~]/g,'
 const short = x => String(x).slice(0,10)
 const sectionName = {data:'数据集',algorithm:'算法'}
 const modes = [['reps','计次','次'],['hold','计时','秒'],['negative','负例','次']]
+const runTitle=r=>({'r24-full':'Repchek · 完整起算','r24-direct':'Repchek · 计数器直连','r24-mp33':'现行 33 点','r61-sports':'Sports2D · 主体轨迹辅助','r61-sports-probe':'Sports2D · 前置候选辅助'}[r.id]||r.algorithm)
 const fmt = n => Number.isFinite(n) ? n.toFixed(3) : '—'
-const count = m => m?.n ? m.pass+' / '+m.n : '—'
+const count = m => m?.n ? m.pass+' / '+m.n+(m.refused?'（拒判 '+m.refused+'）':'') : '—'
 const status = (tree,type,item) => tree.defaults[type]===item.id ? '默认' :
-  type==='algorithm' && item.status==='experiment' ? '实验' : type==='data' && item.id.startsWith('jack-audit-') ? '复核' : '历史'
+  type==='algorithm' && item.status==='experiment' ? '实验' : type==='data' && item.id.startsWith('jack-audit-') ? '复核' : type==='data' && item.id.startsWith('rep24-') ? '子集' : '历史'
 const label = (type,item) => type==='algorithm' ? item.title :
   item.clips+' 段 · '+item.frames+' 帧'
 const split = d => '计次 '+d.reps+' · 计时 '+d.hold+' · 负例 '+d.negative+' · 复核 '+d.review
@@ -72,7 +73,7 @@ function htmlResults(tree) {
           (m?.n && Number.isFinite(m.mae)?fmt(m.mae)+' '+unit:'—')+'</div></div>'
       }).join('')
       return '<article class="run"><div class="grid"><div><div class="head"><a href="#algorithm-'+esc(r.algorithm)+'">'+
-        esc(r.algorithm)+'</a>'+badge(status(tree,'algorithm',alg))+'</div><div class="sub">'+esc(r.id)+
+        esc(runTitle(r))+'</a>'+badge(status(tree,'algorithm',alg))+'</div><div class="sub">'+esc(r.id)+
         ' · 复核 '+esc(r.metrics.review)+' 段</div></div>'+cells+'</div><details><summary>运行记录</summary>'+
         '<div class="line">结果提交 '+codeLink(r.sha,true)+'</div>'+identifiers(r)+'</details></article>'
     }).join('')
@@ -143,7 +144,7 @@ export function renderMarkdown(tree) {
       '默认数据集 **'+md(tree.defaults.data)+'**，默认算法 **'+md(tree.defaults.algorithm)+'**。','',
     '![Motion Studio 技术演进图](tech-tree.svg)','',...techLinks(tree),'',
     ...(paired(tree).length?['## 定位与对齐误差','',
-      '每行只比较双方共同覆盖的观测。基线在左，候选在右。误差越小越好，未覆盖的观测不当作零误差。','',
+      '基线在左，候选在右，误差越小越好。只比较双方共同覆盖的观测。同轨变速按有共同帧的片段等权，每段先取共同帧平均绝对误差，详见[按帧统计](../lab/retime/README.md)。','',
       '| 评测 | 数据版本 | 基线与候选覆盖 | 共同样本 | 均值 | 中位数 | P90 | 运行 |',
       '| --- | --- | --- | --- | --- | --- | --- | --- |',
       ...paired(tree).map(r=>{
@@ -164,7 +165,7 @@ export function renderMarkdown(tree) {
         const mae=m?.n && Number.isFinite(m.mae)?fmt(m.mae)+' '+unit:'—'
         return count(m)+' · '+delta(r,base,k)+'<br>MAE '+mae
       })
-      out.push('| '+md(r.algorithm)+' · '+md(r.id)+' | '+cells.join(' | ')+' | '+md(r.metrics.review)+' | '+codeLink(r.sha,false)+' |')
+      out.push('| '+md(runTitle(r))+' · '+md(r.id)+' | '+cells.join(' | ')+' | '+md(r.metrics.review)+' | '+codeLink(r.sha,false)+' |')
     }
     out.push('')
   }

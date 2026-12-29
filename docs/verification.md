@@ -2,6 +2,14 @@
 
 [分工看板](work-board.md) · [验收标准](acceptance.md) · [操作和读数](paired-video.md) · [GitHub CI](https://github.com/mts-best/motion-studio/actions) · [版本历史](https://github.com/mts-best/motion-studio/commits/main/)
 
+## 上游计数与双片分析
+
+以 `eefaf9d` 冻结原始开发记录。候选方案只在离线评测运行，保留主程序的计数器、双片对齐器和肌群分区。
+
+- [Repchek](../lab/repchek/README.md) 上游计数逻辑实际执行 13 个模板的 27 段。其中 20 段同口径计次的三路相符数为 11、6、13，依次使用原算法、完整起算、计数器直连。4 段计时分别为 3、0、0。上游主入口的未起算记拒判。静态保持整秒分辨率的限制与相机角度偏差分开说明。
+- [MotionCoach](../lab/motioncoach/README.md) 的双阶段 DTW 用 24 对真人录像记录重放，另用上游视频入口执行两段深蹲。共同支持 30 个序号事件，原算法和上游分别映射 10、16 个，交集 10 个。另做[已知变速实验](../lab/retime/README.md)，跨片和同轨结果不能合并。
+- `node test/upstream.mjs` 不需要原片，在公开数据上重建分母和检查逐组误差，已通过。脚本、文档和匿名结果由主线维护。本地模型、上游源包和时序映射不进仓库。
+
 ## 科技树与专项指标
 
 [开发树](development-tree.md)含四条路线。SVG 在本地渲染预览，GitHub 使用仓库内静态源图，本地交互页共用相同节点。测试核对图文同步、缺测覆盖、事件配对与错误指标隔离。上游结果按模块登记，保留既有计次、计时和拒判规则。

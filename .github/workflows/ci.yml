@@ -36,6 +36,7 @@ jobs:
           node test/stretch.mjs
           node test/wholebody.mjs
           node test/lab.mjs
+          node test/upstream.mjs
           node test/lab-flow.mjs
           node test/dense-viewer.mjs
           node test/physique.mjs
@@ -71,4 +72,4 @@ jobs:
           node test/activity.mjs
           python3 -B -m unittest discover -s opencap -v
       - name: Check Python syntax without importing external modules
-        run: python3 -m compileall -q biomechanics bar-track wholebody test/retarget calibration comparison activity opencap test/real-video
+        run: python3 -m compileall -q biomechanics bar-track wholebody test/retarget calibration comparison activity opencap test/real-video lab

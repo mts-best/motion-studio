@@ -6,7 +6,7 @@
 
 ## 上游项目对照
 
-[任务 #16](https://github.com/mts-best/motion-studio/issues/16) 冻结基线 `eefaf9d`。开发负责 Sports2D 与原片时钟核对，对话与派工负责 Repchek 计次和起算条件，需求与架构负责 MotionCoach 双片映射。主代理负责统一评测、登记版本和[科技树](development-tree.md)。已邀请 lh912 复核历史误计和对齐案例。开发试验不直接改变网页默认行为。
+[任务 #16](https://github.com/mts-best/motion-studio/issues/16) 冻结基线 `eefaf9d`。开发负责 Sports2D 与原片时钟核对，对话与派工负责 Repchek 计次和起算条件，需求与架构负责 MotionCoach 双片映射。主代理负责统一评测、登记版本和[科技树](development-tree.md)。[lh912 已锁定独立片段](https://github.com/mts-best/motion-studio/issues/16#issuecomment-8177440210)。[Repchek](../lab/repchek/README.md) 和 [MotionCoach](../lab/motioncoach/README.md) 均已提交单独复核入口。开发试验不直接改变网页默认行为。
 
 ## 版本与分支
 

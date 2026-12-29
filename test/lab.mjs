@@ -15,6 +15,8 @@ assert.deepEqual([profile.baseValid,profile.trialValid,profile.total,profile.pai
 assert.deepEqual([profile.baseline.mean,profile.candidate.mean],[.1,.05])
 assert.throws(()=>readErrors(tests+'\na,b,1,0,0','turnTime',lookup))
 assert.throws(()=>readErrors(tests,'pointDiag',lookup))
+assert.throws(()=>readErrors(tests,'speedMatch',lookup))
+assert.equal(readErrors(tests.replaceAll('a,b,','a,a,'),'speedMatch',lookup).length,3)
 assert.throws(()=>readErrors(tests.replace('0.1,','-1,'),'turnTime',lookup))
 const old = 'r43-mp33', base = 'r61-mp33', dense = 'r61-rtmw'
 const registry = loadRegistry()
