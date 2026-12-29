@@ -1,3 +1,4 @@
+import {validForce} from './study.js'
 // Motion Studio v1 contains the detected landmarks, never a video or URL.
 // Preserve original timestamps so a recording can be compared with its source.
 const KIND = 'motion-studio'
@@ -84,6 +85,7 @@ export function csv(d) {
     const { frames, stats, sim } = d
     requireValid(Array.isArray(frames) && frames.length, '当前没有可导出的动作帧。')
     const columns = ['序号', '原片时间_s', '关节角度_deg', '动作阶段', '已完成次数', '关键点可见度']
+    if (d.ik) columns.push('假设负重_kg','髋屈曲_deg','踝关节_deg','躯干前倾_deg','最大力矩残差_Nm','最大容量占比','通过残差筛选')
     const forces = Object.entries(sim?.force ?? {})
     const groups = []
     if (sim) {
@@ -106,7 +108,10 @@ export function csv(d) {
             i + 1, number(frame.t), number(stats?.angle?.[i]), textField(phase),
             number(stats?.reps?.[i]), number(stats?.quality?.[i]),
         ]
-        for (const [, data] of forces) row.push(number(data?.[i]))
+        const ok = !d.ik || validForce(sim,i)
+        if (d.ik) row.push(d.kg, number(d.ik.hip[i]), number(d.ik.ankleJoint[i]), number(d.ik.trunk[i]),
+            number(sim.residual[i]), number(sim.capacity[i]), ok ? 1 : 0)
+        for (const [, data] of forces) row.push(ok ? number(data?.[i]) : '')
         for (const [space] of groups) {
             for (let j = 0; j < LANDMARKS; j++) {
                 const p = frame[space]?.[j]

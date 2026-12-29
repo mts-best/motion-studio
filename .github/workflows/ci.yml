@@ -34,3 +34,9 @@ jobs:
         run: node test/records/check.mjs
       - name: Check foot support and bar grip on the squat recording
         run: node test/retarget/support.cjs public/assets/squat-record.json --bar
+      - name: Check OpenSim playback, force masks, marker order and CSV
+        run: node test/study.mjs
+      - name: Check the fitted pose and grip geometry
+        run: node test/retarget/backbar.cjs
+      - name: Check Python syntax without importing external modules
+        run: python3 -m compileall -q biomechanics bar-track wholebody test/retarget

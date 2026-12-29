@@ -1,8 +1,7 @@
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../..');
-const es=fs.existsSync(path.join(root,'node_modules/esbuild'))?require('esbuild'):require('../../../tools/video/node_modules/esbuild');
-const dep=path.resolve(root,fs.existsSync(path.join(root,'node_modules/three'))?'node_modules':'../outputs/opensim-walk/node_modules');
-const bundle=es.buildSync({stdin:{contents:"export * from './src/retarget.js'; export * as T from 'three'; export {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'",resolveDir:root},platform:'node',bundle:true,format:'cjs',write:false,nodePaths:[dep]});
+const es=require('esbuild');
+const bundle=es.buildSync({stdin:{contents:"export * from './src/retarget.js'; export * as T from 'three'; export {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'",resolveDir:root},platform:'node',bundle:true,format:'cjs',write:false});
 const mod={};new Function('module','require',bundle.outputFiles[0].text)(mod,require);
 const {retarget,makeDemo,GLTFLoader,T}=mod.exports;
 const raw=fs.readFileSync(path.join(root,'public/assets/body.glb'));
@@ -25,7 +24,8 @@ async function main(){
 
   const {decodeRecord,csv}=await import('../../src/records.js')
   const {analyze}=await import('../../src/exercises.js')
-  const data=decodeRecord(fs.readFileSync(process.argv[2]||path.join(root,'test/records/sample.json'),'utf8'))
+  const recording=process.argv.slice(2).find(v=>!v.startsWith('--'))||path.join(root,'public/assets/squat-record.json')
+  const data=decodeRecord(fs.readFileSync(recording,'utf8'))
   const frames=data.frames.map(f=>({...f,aspect:data.aspect}))
   const stats=analyze(frames,data.exercise)
   const bar=data.exercise==='squat'&&process.argv.includes('--bar')

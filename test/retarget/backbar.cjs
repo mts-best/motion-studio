@@ -2,9 +2,8 @@
 // Optional synthetic angles (--synthetic) exercise the renderer independently.
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../..');
-const es=fs.existsSync(path.join(root,'node_modules/esbuild'))?require('esbuild'):require('../../../tools/video/node_modules/esbuild');
-const dep=path.resolve(root,fs.existsSync(path.join(root,'node_modules/three'))?'node_modules':'../outputs/opensim-walk/node_modules');
-const bundle=es.buildSync({stdin:{contents:"export * from './src/retarget.js'; export * as T from 'three'; export {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'",resolveDir:root},platform:'node',bundle:true,format:'cjs',write:false,nodePaths:[dep]});
+const es=require('esbuild');
+const bundle=es.buildSync({stdin:{contents:"export * from './src/retarget.js'; export * as T from 'three'; export {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'",resolveDir:root},platform:'node',bundle:true,format:'cjs',write:false});
 const mod={};new Function('module','require',bundle.outputFiles[0].text)(mod,require);
 const {retarget,barOffset,GLTFLoader,T}=mod.exports;
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),deg=a=>a*180/Math.PI;

@@ -1,13 +1,12 @@
 # 动作研究室 · Motion Studio
 
-在浏览器中导入单人健身视频，对照原片与三维肌骨人体，逐帧查看关节角、动作阶段和参与肌群。当前公开版本提供真人视频的姿态和肌群教学对照。自重深蹲条目提供独立的 OpenSim Moco 拉力仿真。
+[数据、模型与参考资源](docs/resources.md) · [邀请协作者与第一次提交](docs/collaboration.md) · [贡献指南](CONTRIBUTING.md) · [提问题或建议](https://github.com/mts-best/motion-studio/issues/new/choose)
 
-[邀请协作者与第一次提交](docs/collaboration.md) · [贡献指南](CONTRIBUTING.md) · [提问题或建议](https://github.com/mts-best/motion-studio/issues/new/choose)
+在浏览器中导入单人健身视频，对照原片与三维肌骨人体，逐帧查看关节角、动作阶段和参与肌群。内置杠铃背蹲还可以比较不同负重假设下的 OpenSim 肌肉拉力估计。
 
+![真人背蹲关键点和 OpenSim 估计拉力](docs/opensim-squat.png)
 
-![基础视频复刻示例，左侧为真人杠铃背蹲，右侧为三维人体](docs/squat.png)
-
-上图为引入 OpenSim 逆运动学（IK）之前的基础姿态复刻效果。原片来自 Goulart / [wger](https://wger.de/api/v2/video/145/)，画面经节选、裁切和标注，按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 分享。
+上图为原片 7.27 秒的背蹲，按 **20 kg 假设负重** 着色。关节接近模型限位，部分肌束已达到设定上限。[基础姿态对照](docs/squat.png) · [全部任务](https://github.com/mts-best/motion-studio/issues)。原片来自 Goulart / [wger](https://wger.de/api/v2/video/145/)，画面经节选、裁切和标注，按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 分享。
 
 ## 在本机运行
 
@@ -26,8 +25,8 @@ node server.cjs
 ## 先看一组对照
 
 1. 在“真人对照”选择“杠铃深蹲”。左边是画面和识别关键点，右边是相同时刻的通用解剖人体。“近似原视角”按全段肩轴对应的平均水平方向布置相机，没有做摄像机标定。可拖动旋转。点“最大角度”或“蹲底”，再切正面、侧面、背面观察。
-2. **基础视频复刻**中，“双脚支撑”按站距固定、双侧对称重建下肢。“背杠”用模型的肩、肘、腕骨段长度求解握姿。关闭“背杠”能看识别到的上肢，关闭“双脚支撑”可看未经对称约束的三维重定向，遮挡时可能出现腿交叉或悬脚。肌肉着色表示典型肌群的作用。原视频保持不变。
-3. **真人杠铃背蹲**可切换双脚支撑和背杠握姿假设。不同负重下的 OpenSim 逆运动学与肌力分析正在独立开发，未包含在本次基础版中。
+2. 点击 **OpenSim IK** 可切回基础视频复刻。在此模式，“双脚支撑”按站距固定、双侧对称重建下肢。“背杠”用模型的肩、肘、腕骨段长度求解握姿。关闭“背杠”能看识别到的上肢，关闭“双脚支撑”可看未经对称约束的三维重定向，遮挡时可能出现腿交叉或悬脚。肌肉着色表示典型肌群的作用。原视频保持不变。
+3. **真人杠铃背蹲的力学对照**可以在原有姿态数据和 OpenSim Gait2392 的条件拉力估计之间切换。点 **133 点** 可切换 [RTMW 与 MediaPipe 叠图](wholebody/README.md)，不改变已经求好的关节角。固定同一帧，比较 **0、20、40 kg** 三档假设负重对肌肉拉力的影响。视频中的实际重量和杠铃尺寸均未标定，0 kg 代表模型中不加外部负重。默认 20 kg。按单侧显示 46 个单元，左右对称，90 个单元有网格映射。切到 40 kg 时，146 帧中有 40 帧的残差超过 1 N·m，界面隐藏这些帧的拉力，导出 CSV 时对应栏留空。JSON 保留基础的 33 点记录。这些预计算结果仅对应内置片段，不能视为受试者的实测肌力。详见[力学方法与限制](biomechanics/README.md)和[杠铃标记与误差](bar-track/README.md)。
 4. **自重深蹲**在“动作库”里。选择“作用 / 拉力”可查看另一组独立的 [OpenSim Moco 预测性仿真数据](public/assets/squat.json)。仿真使用一条固定足的矢状面支链和九个等效肌肉单元，左右镜像，不能将双侧读数相加。股广肌群接近激活饱和。拉力色标的六个位置依次为 0、100、350、900、2000、8400 N，区间内线性插值。灰色部分没有单独求解。“作用”按主力、协同、稳定分类，点名称可单独显示并查看作用。
 5. **哑铃弯举和侧平举**在“真人对照”中使用实拍片段，在“动作库”中使用合成教学动画。实拍片段的下肢未完全入镜，默认采用站姿补全，画面中的腿不能用来评价站姿。右侧要点是按角度分段提供的通用教学说明，不能诊断动作或评估受伤风险。
 
@@ -42,6 +41,8 @@ node server.cjs
 本次导入和记录在刷新页面后消失。要保存时，请在刷新前点“导出动作记录 · JSON”。下次用“动作记录 → 打开”恢复三维回放。JSON 含文件名、时间、动作类型、采样率、画面纵横比、画面与三维坐标及可见度，不含原视频。CSV 适合分析角度、计数和逐帧坐标。视频只有姿态与教学肌群，无法凭单个机位得到个体肌力、肌电、关节载荷或地面反力。身体坐标也有隐私属性，请谨慎分享。
 
 ## 已完成的实验
+
+下表列出基础姿态结果，未施加 OpenSim 约束。背蹲的 IK 膝屈曲峰值约 119.9°，接近关节限位。两个结果都缺少实测对照，不能用角度差证明精度提高。
 
 以下为在本机用应用的“重新识别示例”功能按 15 Hz 实际运行得到的记录。点击“真人对照”加载相同的原片与 JSON。可重新计算或导出后再检查。下表是算法输出，原视频无同步测角、测力或肌电真值。计次只覆盖完整的起止周期。
 
@@ -64,6 +65,8 @@ npm run build
 node test/exercises/check.mjs --atlas
 node test/retarget/check.cjs
 node test/records/check.mjs
+node test/study.mjs
+node test/retarget/backbar.cjs
 node test/retarget/support.cjs
 node test/retarget/support.cjs public/assets/squat-record.json --bar
 node test/retarget/support.cjs public/assets/curl-record.json
@@ -90,6 +93,6 @@ pwsh -File docs/prepare-video.ps1 -SourceDirectory downloads -OutputDirectory bu
 ## 说明与素材许可
 
 - [识别模型、来源和限制](docs/detection.md) · [姿态重建](docs/retarget.md) · [动作和肌肉说明](docs/exercises.md)
-- [视频改编命令](docs/prepare-video.ps1) · [参与协作](CONTRIBUTING.md)
+- [视频改编命令](docs/prepare-video.ps1) · [OpenSim 力学](biomechanics/README.md) · [参与协作](CONTRIBUTING.md)
 - 三段真人视频来自 Goulart / wger，视频编号 [145](https://wger.de/api/v2/video/145/)、[224](https://wger.de/api/v2/video/224/)、[184](https://wger.de/api/v2/video/184/)。经过节选、裁切或缩放、转码和本机关键点提取。真人视频片段、对照图和配套姿态数据按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 分享。
 - human-muscle-rig © 2026 Robin Neubauer，改编自 BodyParts3D © The Database Center for Life Science，均按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。本项目新增骨骼重定向及着色，见[原始声明](public/assets/attribution.txt)、[Three.js](public/assets/three-LICENSE.txt)、[MediaPipe 资源](public/vendor/vision/SOURCES.txt)及[许可](public/vendor/vision/LICENSE.txt)。

@@ -127,14 +127,14 @@ function despike(raw, t, i) {
  * and MediaPipe normalized and world landmark arrays. Angles are in degrees.
  * Null angle means no reliable estimate. Quality is landmark observability.
  */
-export function analyze(frames, name = 'free') {
+export function analyze(frames, name = 'free', fittedAngle = null) {
     if (!Object.hasOwn(rules, name)) name = 'free'
     const { ids, rest, target, phases } = rules[name]
     const t = frames.map(f => f?.t)
     const obs = frames.map(f => measure(f, ids, name === 'raise'))
     const raw = obs.map(o => o.angle)
     const quality = obs.map(o => Math.round(o.quality * 1000) / 1000)
-    const angle = raw.map((a, i) => a === null ? null : Math.round(despike(raw, t, i) * 10) / 10)
+    const angle = fittedAngle ?? raw.map((a, i) => a === null ? null : Math.round(despike(raw, t, i) * 10) / 10)
     const phase = Array(frames.length).fill(0)
     const reps = Array(frames.length).fill(0)
     const result = { angle, phase, reps, quality, phases: phases.slice() }

@@ -27,9 +27,9 @@
 </nav>
 <section class="workspace">
 <div id="stage">
-<div class="scene"><div id="screen" hidden><div id="screenCredit"></div><div id="frame"><canvas id="overlay"></canvas></div><button class="subtle" id="overlayBtn">隐藏关键点</button></div>
+<div class="scene"><div id="screen" hidden><div id="screenCredit"></div><div id="frame"><canvas id="overlay"></canvas></div><div id="landmarks" hidden><button id="density" title="切换 MediaPipe 33 点与 RTMW 133 点">133 点</button><button id="face" title="面部被遮挡，位置为推断">面部</button></div><button class="subtle" id="overlayBtn">隐藏关键点</button></div>
 <div id="viewport"><canvas id="vis" aria-label="拖动旋转三维人体，滚轮缩放"></canvas><div id="loading">加载本地人体模型…</div></div></div>
-<div id="topbar"><div><h1 id="title">自重深蹲</h1><div class="source" id="source">OpenSim Moco · 纯仿真</div></div><div class="tools"><button id="bar" hidden title="用模型补全背杠手臂姿势，杠铃重量未知">背杠</button><button id="support" hidden title="深蹲按双脚固定和双腿对称重建，点击切换原始姿态估计">双脚支撑</button><button id="showRaw" hidden>隐藏原片</button><button id="bones">骨骼</button><button id="reset" title="复位视角" aria-label="复位视角"><svg><use href="#reset"/></svg></button></div></div>
+<div id="topbar"><div><h1 id="title">自重深蹲</h1><div class="source" id="source">OpenSim Moco · 纯仿真</div></div><div class="tools"><button id="solve" hidden>OpenSim IK</button><button id="bar" hidden title="用模型补全背杠手臂姿势，杠铃重量未知">背杠</button><button id="support" hidden title="深蹲按双脚固定和双腿对称重建，点击切换原始姿态估计">双脚支撑</button><button id="showRaw" hidden>隐藏原片</button><button id="bones">骨骼</button><button id="reset" title="复位视角" aria-label="复位视角"><svg><use href="#reset"/></svg></button></div></div>
 <div class="stagefoot"><div id="views"><button data-view="source" id="match" hidden>近似原视角</button><button data-view="front">正面</button><button data-view="side">侧面</button><button data-view="back">背面</button><button class="on" data-view="angle">斜视</button></div><span class="guide">拖动旋转 · 滚轮缩放</span></div>
 </div>
 <div class="timeline"><div class="timehead"><b id="metric"></b><span id="metricVal"></span><span class="space"></span><span id="count"></span><span id="confidence"></span></div>
@@ -40,7 +40,7 @@
 <aside>
 <div class="coach"><div class="line"><h2>动作要点</h2><span id="phase"></span></div><div id="phases"></div><p id="tip"></p></div>
 <div class="muscles"><div class="line"><h2>肌肉分布</h2><div class="seg" id="mode"><button id="roles" class="on">作用</button><button id="forces">拉力</button></div></div>
-<div id="legend"></div><div id="muscleRows"></div><div id="explain"></div></div>
+<div id="weight" hidden><label>假设负重</label><div class="seg"><button data-kg="0">0 kg</button><button class="on" data-kg="20">20 kg</button><button data-kg="40">40 kg</button></div></div><div id="legend"></div><div id="limitsIK" hidden></div><div id="muscleRows"></div><div id="explain"></div></div>
 </aside>
 </main>
 <dialog id="upload">
@@ -57,6 +57,9 @@
 <dialog id="about"><div class="line"><h2>使用说明与边界</h2><button class="x" data-close="about">×</button></div>
 <p><b>看动作</b>　选择动作，拖动曲线逐帧查看，点肌肉名称突出显示。作用色来自该动作的教学分类，同类肌肉始终同色，与个人发力大小无关。</p>
 <p><b>看仿真</b>　深蹲示例的拉力来自 OpenSim Moco 对九个等效单元的优化。矢状面、固定足、刚性肌腱、忽略激活延迟。左右镜像，读数属同一条支链，不可叠加。上肢补全姿态。每个力值均对应模型，非人体实测。</p>
+<p><b>真人背蹲与 OpenSim</b>　仅内置杠铃视频接入预计算分析。RTMW 133 点和 MediaPipe 33 点用于估计姿态，结合两处杠铃跟踪特征重建 13 个虚拟标记。IK 按 Gait2392 通用模型拟合，使用双足支撑、左右对称和固定躯干等假设。背面看不到的脸和手也可能被推测出来。切换“133 点”只改变原片叠加。</p>
+<p><b>拉力估计</b>　假设 75.16 kg 人体，两侧平分支撑。杠铃质量未知，三档负重均使用相同动作。逆动力学结合有界静态优化估计 92 条主动拉力，忽略被动张力与力长速度效应。每行显示右侧数值，左右近似对称。共用分区显示其中最大单束，单选可分辨。灰色也可能表示无网格或残差超标。力矩残差超过 1 N·m 的帧隐藏拉力，此阈值只服务本例。<a href="./assets/analysis.json" download>下载求解及点位数据</a></p>
+<p><b>真人杠铃深蹲</b>　点 OpenSim IK 切换基础重建。点 133 点切回 33 点。金色圆环来自杠铃跟踪，面部及遮挡处的位置可能错误。负重为假设值。Gait2392 双侧对称，静态优化估计 92 个肌肉单元的拉力。共用分区取最大值，第三腓骨肌无网格。色阶为 0、50、200、500、1000、1900 N。力矩残差超过 1 N·m 时隐藏拉力。仅内置深蹲有此分析。</p>
 <p><b>看视频</b>　MediaPipe 单人姿态估计提取 33 个关键点，三维骨骼按标准人体比例重建。遮挡、镜头角度、透视和出画都可能造成误差。计次和动作阶段由角度阈值近似。背杠选项会把手固定在模拟杠铃上，弯举和侧平举默认采用站姿补全下肢。深蹲默认将双腿按左右对称、双足固定重建，严重遮挡时以对侧手臂近似。可关闭“双脚支撑”查看未施加该约束的结果。视频无法直接测量肌电、肌力或关节载荷。</p>
 <p><b>保留记录</b>　新视频和记录只在本次页面中保留。关闭前请导出 JSON，下次用“打开”恢复动作。文件含姿态坐标，不含原视频。可使用真人示例，也有一段仿真生成的回归测试视频。</p>
 <details><summary>视频、模型与许可</summary><p id="credits"></p><p>真人片段经过截取、裁切或缩放，配套关键点由本机识别。视频改编与配套示例记录按 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> 分享。</p><p>human-muscle-rig © 2026 Robin Neubauer，改编自 BodyParts3D © The Database Center for Life Science，均为 CC BY 4.0。<a href="./assets/attribution.txt" target="_blank">详细署名</a>。本项目加入动态姿态和肌肉着色。<a href="./assets/three-LICENSE.txt" target="_blank">Three.js</a> · <a href="./vendor/vision/LICENSE.txt" target="_blank">MediaPipe</a></p></details>

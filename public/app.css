@@ -23,3 +23,6 @@ dialog{width:min(92vw,520px);max-height:95dvh;overflow:auto;border:1px solid #39
 
 #still{background:#1e464c;color:#b2fff1}#realList .liveClip.on{background:#1a393c}@media(max-width:1000px){#views button{padding-inline:6px}}#views:has(#match:not([hidden]))+.guide{display:none}
 
+#landmarks{position:absolute;left:10px;bottom:68px;display:flex;gap:3px}#landmarks button,#overlayBtn{border:1px solid #4d657688;background:#0d1a2cea;color:#ecf3f8;padding:4px 7px;font-size:11px}#landmarks button.on,.tools #solve.on{color:var(--a);background:#173e41;border-color:#34736b}#weight{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:5px;color:#bfd0dd;font-size:12px}#weight button{padding:4px 8px}#weight button.on{color:var(--a);background:#183e42}#limitsIK{font-size:11px;color:#9ec9cf;line-height:1.5;margin-bottom:5px}#limitsIK.alert{color:#ffbe67}#muscleRows.many .val{padding:5px 6px;min-height:28px}#muscleRows.many .val b{font-size:12px}
+@media(max-width:1100px){#topbar:has(#solve:not([hidden])) .tools{gap:2px}#topbar:has(#solve:not([hidden])) .tools button{padding-inline:5px;font-size:10px}#landmarks{left:6px;bottom:97px}}@media(max-width:740px){#landmarks{bottom:32px}#topbar:has(#solve:not([hidden])) .source{max-width:49vw;font-size:10px}}
+

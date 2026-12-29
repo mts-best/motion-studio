@@ -34,15 +34,13 @@ real-exercise/
 test/*.jpg
 test/retarget/*.json
 test/retarget/*.jpg
-biomechanics/probe.py
+!test/retarget/*-preview.jpg
 biomechanics/native-test*
 review/
 .cache/
 build/
-test/retarget/*preview.py
 biomechanics/*_0kg.csv
 biomechanics/*_20kg.csv
 biomechanics/*_40kg.csv
 biomechanics/*.npz
 biomechanics/native-ik.mot
-

@@ -1,3 +1,5 @@
+import {drawDetails} from './detail.js'
+import {loadCase,validForce,visibleRegions} from './study.js'
 import {comparison} from './comparison.js'
 import {createBody} from './body.js'
 import {analyze, exercises} from './exercises.js'
@@ -44,28 +46,43 @@ function forceColor(f){
   return s.at(-1)[1]
 }
 function paint(){
+  const hasIK=force&&!!d.ik
+  const valid=!hasIK||validForce(d.sim,frame)
+  if(hasIK){
+    const messages=[]
+    if(!valid)messages.push('已隐藏拉力 · 残差 '+d.sim.residual[frame].toFixed(1)+' N·m')
+    else if(d.sim.capacity[frame]>=.999)messages.push('部分肌束达上限')
+    if(Math.max(d.ik.knee[frame],d.ik.hip[frame])>=119)messages.push('接近关节限位')
+    $('limitsIK').classList.toggle('alert',messages.length>0)
+    put('limitsIK',messages.join(' · ')||'左右对称 · 单侧 46 个肌肉单元')
+  }
   for(const r of rows){
     if(force){
       const f=d.sim.force[r.id][frame]
-      r.color=forceColor(f)
-      r.value.textContent=f.toFixed(1)+' N'
+      r.forceN=f
+      r.color=valid?forceColor(f):'#7f93a8'
+      r.value.textContent=valid?f.toFixed(1)+' N':'—'
     }
     r.dot.style.backgroundColor=r.color
   }
-  body.color(rows,solo,bones)
+  body.color(hasIK&&solo<0?visibleRegions(rows):rows,solo,bones)
 }
 function describe(){
   for(const [i,r] of rows.entries())r.btn.classList.toggle('on',i===solo)
   $('bones').classList.toggle('on',bones)
   let msg
   if(bones)msg='正在显示骨骼。点选肌肉名称可以单独观察这组肌肉。'
-  else if(force){
+  else if(force&&d.ik){
+    const r=rows[solo]
+    msg=r?r.group+' · 有效帧单侧峰值 '+r.peak.toFixed(1)+' N。'+(r.cells.length?'再点一次恢复。':'无独立网格，仅显示数值。')
+      :'单侧拉力估计，左右对称。共用分区显示拉力最大的肌束。灰色区域无估计值。'
+  }else if(force){
     msg=solo>=0?rows[solo].group+' · 模型峰值 '+Math.max(...d.sim.force[rows[solo].id]).toFixed(1)+' N。再点一次可显示全部肌肉。'
            :'颜色表示等效肌腱拉力，按上方刻度分段映射。左右镜像显示，数值不相加。'
   }else if(solo>=0)msg=rows[solo].note+' 再点一次返回全部肌肉。'
   else if(!rows.length)msg='自由动作不预设参与肌肉。导入时可选深蹲、弯举或侧平举查看对应示意。'
   else msg=(d.record?d.support?(d.exercise==='squat'?'双腿按对称支撑重建，遮挡时可用对侧手臂补全。肌肉仅为教学标注。':'下肢采用站立姿势补全，遮挡时可能镜像手臂。肌肉仅为教学标注。'):'肌肉按所选动作标注，无法从视频测得个人肌力。':'颜色表示肌肉在动作中的典型作用。')+'点击肌肉可单独查看。'
-  if(d.bar&&d.support&&!bones&&solo<0)msg='双腿按对称支撑重建。背杠握姿由模型补全，重量未知。颜色仅表示典型肌肉作用。'
+  if(!force&&d.bar&&d.support&&!bones&&solo<0)msg='双腿按对称支撑重建。背杠握姿由模型补全，重量未知。颜色仅表示典型肌肉作用。'
   put('explain',msg)
 }
 function isolate(i){
@@ -75,6 +92,9 @@ function isolate(i){
 function mode(isForce){
   force=isForce&&!!d.sim;solo=-1;bones=false
   $('mode').hidden=!d.sim
+  $('limitsIK').hidden=$('weight').hidden=!d.ik||!force
+  for(const b of all('[data-kg]'))b.classList.toggle('on',+b.dataset.kg===d.kg)
+  $('muscleRows').classList.toggle('many',!!d.ik&&force)
   $('roles').classList.toggle('on',!force);$('forces').classList.toggle('on',force)
   const legend=$('legend');legend.replaceChildren()
   if(force){
@@ -88,7 +108,7 @@ function mode(isForce){
     }
   }
   const list=$('muscleRows');list.replaceChildren()
-  rows=(force?units:d.ex.muscles).map((r,i)=>{
+  rows=(force?(d.sim.paired||units):d.ex.muscles).map((r,i)=>{
     const btn=elt('button',null,force?'muscle val':'muscle'),dot=elt('i'),value=elt('b',r.role)
     if(!force)value.style.color=roleColors[r.role]
     btn.append(dot,elt('span',r.zh||r.name),value);btn.title=r.note||r.id
@@ -122,6 +142,10 @@ function skeleton(){
   if(!video()||$('screen').hidden||$('overlay').hidden)return
   const c=$('overlay'),g=c.getContext('2d'),{width:w,height:h}=c
   g.clearRect(0,0,w,h)
+  if(d.study&&d.density){
+    drawDetails(c,d.study.dense[frame],d.study.bar[frame],d.face)
+    return
+  }
   const p=d.frames[frame].p
   if(!p)return
   const ok=i=>p[i].visibility>=.45
@@ -201,7 +225,7 @@ function load(clip){
     $('overlay').hidden=false;put('overlayBtn','隐藏关键点');put('showRaw','隐藏原片')
   }
   const wide=d.exercise==='raise'||(d.record&&!d.support)
-  body.set(d.rig,wide||d.bar,d.bar&&d.support);look(d.support?'source':wide?'front':'angle')
+  body.set(d.rig,wide||d.bar,d.bar&&d.support,d.ik);look(d.support?'source':wide?'front':'angle')
   for(const s of samples)s.btn?.classList.toggle('on',s.clip===d)
   for(const b of choices)b.classList.toggle('on',library[b.dataset.id]===d)
   for(const [b,r] of recordings)b.classList.toggle('on',r===d)
@@ -230,18 +254,23 @@ function load(clip){
   elapsed=0;force=false;drawFrame(0);mode(!!d.sim);plot();play(true)
 }
 function syncSupport(){
+  $('solve').hidden=!d.study
+  $('solve').classList.toggle('on',!!d.ik)
+  $('solve').setAttribute('aria-pressed',String(!!d.ik))
+  $('solve').title=d.ik?'切换至基础视频重建':'切换至预计算的 OpenSim 逆运动学'
+  pointOptions()
   $('match').hidden=!d.support
-  $('bar').hidden=!d.canSupport||d.exercise!=='squat'
+  $('bar').hidden=!!d.ik||!d.canSupport||d.exercise!=='squat'
   $('bar').classList.toggle('on',!!(d.bar&&d.support))
   $('bar').setAttribute('aria-pressed',String(!!(d.bar&&d.support)))
-  $('support').hidden=!d.canSupport
+  $('support').hidden=!!d.ik||!d.canSupport
   put('support',d.exercise==='squat'?'双脚支撑':'站姿补全')
   $('support').title='启用对称支撑并补全被遮挡的肢体，点击可切换'
   $('support').classList.toggle('on',!!d.support)
   $('support').setAttribute('aria-pressed',String(!!d.support))
   if(d.record){
     put('title',d.bar&&d.support?'杠铃背蹲':({squat:'深蹲',curl:'弯举',raise:'侧平举',free:'自由动作'})[d.exercise])
-    put('source',(video()?'视频估计':'动作记录')+(d.support?(d.exercise==='squat'?' · 双脚固定，左右对称':' · 下肢为站姿示意'):'')+' · '+d.name)
+    put('source',d.ik?'OpenSim IK · Gait2392 · 视频估计':(video()?'视频估计':'动作记录')+(d.support?(d.exercise==='squat'?' · 双脚固定，左右对称':' · 下肢为站姿示意'):'')+' · '+d.name)
     $('source').title=$('source').textContent
   }
 }
@@ -262,7 +291,7 @@ function addRecording(data){
   const canSupport=exercise!=='free'&&stats.angle.some(Number.isFinite)
   const param=exercise==='squat'?stats.angle:'standing'
   let rig
-  try{rig=body.fromFrames(frames,canSupport?param:null,data.bar)}
+  try{rig=body.fromFrames(frames,canSupport?param:null,data.bar,data.study?.ik)}
   catch(e){if(d)body.pose(frame);throw e}
   let x=0,z=0
   for(const {w} of frames)if(w){
@@ -273,6 +302,11 @@ function addRecording(data){
   const azimuth=Math.atan2(z,x)
   const r={...data,record:true,stats,rig,param,azimuth,support:canSupport,canSupport}
   if(data.builtin){
+    if(data.study){
+      r.density=true;r.kg=20;r.rawStats=stats;r.ik=data.study.ik
+      r.ikStats=analyze(frames,exercise,r.ik.knee);r.stats=r.ikStats
+      r.sim=loadCase(r.study,r.kg)
+    }
     data.example.clip=r;load(r);return
   }
   const row=elt('div'),b=elt('button',r.name,'clip'),del=elt('button','×','remove')
@@ -399,11 +433,33 @@ async function previewDemo(s){
     const [text]=await Promise.all([fetch('./assets/'+s.exercise+'-record.json').then(r=>r.text()),ready])
     v.onloadeddata=v.onerror=null
     const data=decodeRecord(text)
-    addRecording({...data,video:v,builtin:true,bar:!!s.bar,example:s,end:v.duration})
+    const study=s.exercise==='squat'?await (await fetch('./assets/analysis.json')).json():null
+    addRecording({...data,video:v,study,builtin:true,bar:!!s.bar,example:s,end:v.duration})
   }catch(e){console.error(e);toast('真人示例加载失败，请通过导入视频重新识别。')}
   finally{loadingDemo=false}
 }
+function pointOptions(){
+  $('landmarks').hidden=!d.study||$('overlay').hidden
+  put('density',d.density?'133 点':'33 点')
+  $('density').classList.toggle('on',!!d.density)
+  $('face').hidden=!d.density
+  $('face').classList.toggle('on',!!d.face)
+}
 function controls(){
+  $('solve').onclick=()=>{
+    const i=frame,on=playing
+    d.ik=d.ik?null:d.study.ik
+    d.stats=d.ik?d.ikStats:d.rawStats
+    d.sim=d.ik?loadCase(d.study,d.kg):null
+    d.support=d.bar=true
+    d.rig=body.fromFrames(d.frames,d.param,true,d.ik)
+    load(d);jump(i);if(on)play(true)
+  }
+  $('density').onclick=()=>{d.density=!d.density;pointOptions();skeleton()}
+  $('face').onclick=()=>{d.face=!d.face;pointOptions();skeleton()}
+  for(const b of all('[data-kg]'))b.onclick=()=>{
+    d.kg=+b.dataset.kg;d.sim=loadCase(d.study,d.kg);mode(true)
+  }
   for(const b of choices)b.onclick=()=>load(library[b.dataset.id])
   for(const b of lookButtons)b.onclick=()=>look(b.dataset.view)
   for(const b of all('[data-close]'))b.onclick=()=>$(b.dataset.close).close()
@@ -431,7 +487,7 @@ function controls(){
   })
   $('help').onclick=()=>$('about').showModal()
   $('showRaw').onclick=()=>{const hide=$('screen').hidden=!$('screen').hidden;put('showRaw',hide?'显示原片':'隐藏原片');skeleton()}
-  $('overlayBtn').onclick=()=>{const hide=$('overlay').hidden=!$('overlay').hidden;put('overlayBtn',hide?'显示关键点':'隐藏关键点');skeleton()}
+  $('overlayBtn').onclick=()=>{const hide=$('overlay').hidden=!$('overlay').hidden;put('overlayBtn',hide?'显示关键点':'隐藏关键点');pointOptions();skeleton()}
   for(const sample of samples){
     const show=elt('button',sample.name,'liveClip');sample.btn=show
     show.prepend(elt('i'));show.onclick=()=>previewDemo(sample);$('realList').append(show)
@@ -455,7 +511,7 @@ function controls(){
     if(video())play(false)
     $('still').hidden=!video()||$('screen').hidden
     $('json').hidden=!d.record
-    put('saveText',d.record?'JSON 可重新打开三维动作，文件包含关键点和文件名，不包含视频。CSV 适合做数值分析。':d.sim?'导出关节角度、阶段及九个等效肌肉单元的拉力（N）。':'导出教学示范的合成关键点、角度及动作阶段。')
+    put('saveText',d.ik?'CSV 含模型关节角、假设负重和 92 个单元的估计拉力。力矩残差超 1 N·m 的帧留空。JSON 只保留原始 33 点记录。':d.record?'JSON 可重新打开三维动作，文件包含关键点和文件名，不包含视频。CSV 适合做数值分析。':d.sim?'导出关节角度、阶段及九个等效肌肉单元的拉力（N）。':'导出教学示范的合成关键点、角度及动作阶段。')
     $('save').showModal()
   }
   $('still').onclick=async()=>{

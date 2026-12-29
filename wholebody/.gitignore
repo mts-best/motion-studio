@@ -1,0 +1,3 @@
+# Local model cache. See README.md for the OpenMMLab URL and SHA-256.
+/rtmw-x-384x288.zip
+/__pycache__/
