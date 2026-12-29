@@ -1,6 +1,9 @@
 # 动作研究室 · Motion Studio
 
-在浏览器中导入单人健身视频，对照原片与三维肌骨人体，逐帧查看关节角、动作阶段和参与肌群。内置杠铃背蹲还可以比较不同负重假设下的 OpenSim 肌肉拉力估计。
+在浏览器中导入单人健身视频，对照原片与三维肌骨人体，逐帧查看关节角、动作阶段和参与肌群。当前公开版本提供真人视频的姿态和肌群教学对照。自重深蹲条目提供独立的 OpenSim Moco 拉力仿真。
+
+[邀请协作者与第一次提交](docs/collaboration.md) · [贡献指南](CONTRIBUTING.md) · [提问题或建议](https://github.com/mts-best/motion-studio/issues/new/choose)
+
 
 ![基础视频复刻示例，左侧为真人杠铃背蹲，右侧为三维人体](docs/squat.png)
 
@@ -24,7 +27,7 @@ node server.cjs
 
 1. 在“真人对照”选择“杠铃深蹲”。左边是画面和识别关键点，右边是相同时刻的通用解剖人体。“近似原视角”按全段肩轴对应的平均水平方向布置相机，没有做摄像机标定。可拖动旋转。点“最大角度”或“蹲底”，再切正面、侧面、背面观察。
 2. **基础视频复刻**中，“双脚支撑”按站距固定、双侧对称重建下肢。“背杠”用模型的肩、肘、腕骨段长度求解握姿。关闭“背杠”能看识别到的上肢，关闭“双脚支撑”可看未经对称约束的三维重定向，遮挡时可能出现腿交叉或悬脚。肌肉着色表示典型肌群的作用。原视频保持不变。
-3. **真人杠铃背蹲的力学对照**可以在原有姿态数据和 OpenSim Gait2392 的条件拉力估计之间切换。固定同一帧，比较 **0、20、40 kg** 三档假设负重对肌肉拉力的影响。视频中的实际重量和杠铃尺寸均未标定，0 kg 代表模型中不加外部负重。这些预计算结果仅对应内置片段，不能视为受试者的实测肌力。详见[力学方法与限制](biomechanics/README.md)和[杠铃标记与误差](bar-track/README.md)。
+3. **真人杠铃背蹲**可切换双脚支撑和背杠握姿假设。不同负重下的 OpenSim 逆运动学与肌力分析正在独立开发，未包含在本次基础版中。
 4. **自重深蹲**在“动作库”里。选择“作用 / 拉力”可查看另一组独立的 [OpenSim Moco 预测性仿真数据](public/assets/squat.json)。仿真使用一条固定足的矢状面支链和九个等效肌肉单元，左右镜像，不能将双侧读数相加。股广肌群接近激活饱和。拉力色标的六个位置依次为 0、100、350、900、2000、8400 N，区间内线性插值。灰色部分没有单独求解。“作用”按主力、协同、稳定分类，点名称可单独显示并查看作用。
 5. **哑铃弯举和侧平举**在“真人对照”中使用实拍片段，在“动作库”中使用合成教学动画。实拍片段的下肢未完全入镜，默认采用站姿补全，画面中的腿不能用来评价站姿。右侧要点是按角度分段提供的通用教学说明，不能诊断动作或评估受伤风险。
 
@@ -87,7 +90,6 @@ pwsh -File docs/prepare-video.ps1 -SourceDirectory downloads -OutputDirectory bu
 ## 说明与素材许可
 
 - [识别模型、来源和限制](docs/detection.md) · [姿态重建](docs/retarget.md) · [动作和肌肉说明](docs/exercises.md)
-- [视频改编命令](docs/prepare-video.ps1) · [OpenSim 力学](biomechanics/README.md) · [参与协作](CONTRIBUTING.md)
+- [视频改编命令](docs/prepare-video.ps1) · [参与协作](CONTRIBUTING.md)
 - 三段真人视频来自 Goulart / wger，视频编号 [145](https://wger.de/api/v2/video/145/)、[224](https://wger.de/api/v2/video/224/)、[184](https://wger.de/api/v2/video/184/)。经过节选、裁切或缩放、转码和本机关键点提取。真人视频片段、对照图和配套姿态数据按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 分享。
 - human-muscle-rig © 2026 Robin Neubauer，改编自 BodyParts3D © The Database Center for Life Science，均按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。本项目新增骨骼重定向及着色，见[原始声明](public/assets/attribution.txt)、[Three.js](public/assets/three-LICENSE.txt)、[MediaPipe 资源](public/vendor/vision/SOURCES.txt)及[许可](public/vendor/vision/LICENSE.txt)。
-

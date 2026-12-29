@@ -1,0 +1,33 @@
+name: 提议功能或实验
+description: 提议新动作、力学验证方法、对照数据或可视化工具。
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: 主要协作方向
+      options:
+        - 单人视频姿态
+        - OpenSim 力学
+        - 可视化与交互
+        - 跨模块协作
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 要解决的问题
+      description: 哪个动作、哪一类用户或哪项研究需要这项改动？
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 最小验证方法
+      description: 描述输入、对照、可观察结果或误差指标。仿真建议写明外力、模型和假设。
+    validations:
+      required: true
+  - type: textarea
+    id: materials
+    attributes:
+      label: 可复用材料或协作需求
+      description: 可附公开来源、许可证、论文链接或已有示例。请勿粘贴私人视频或身体数据。

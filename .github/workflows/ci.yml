@@ -1,0 +1,36 @@
+name: Motion Studio CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build and test with Node.js 24
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build browser bundle
+        run: npm run build
+      - name: Check angles, repetitions and muscle atlas
+        run: node test/exercises/check.mjs --atlas
+      - name: Check skeleton retargeting
+        run: node test/retarget/check.cjs
+      - name: Check JSON records and CSV export
+        run: node test/records/check.mjs
+      - name: Check foot support and bar grip on the squat recording
+        run: node test/retarget/support.cjs public/assets/squat-record.json --bar
