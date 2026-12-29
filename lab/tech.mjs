@@ -5,7 +5,17 @@ const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replace
 const link=x=>repo+(x.startsWith('#')?'issues/'+x.slice(1):'blob/main/'+x)
 export function milestones(tree){
   const has=id=>tree.algorithms.some(a=>a.id===id)
-  const candidate=(id,title,text,ref)=>[title,has(id)?text:'已锁定对照方案',has(id)?ref:'docs/reference-projects.md',has(id)?1:2]
+  const result=id=>tree.runs.find(r=>r.id===id)?.metrics
+  const reps=id=>result(id)?.reps
+  const counts=id=>reps(id).pass+'/'+reps(id).n
+  const turns=result('coach-events')
+  const repNote=reps('r24-full')&&reps('r24-direct')&&reps('r24-mp33')
+    ?'计次 '+counts('r24-mp33')+' → '+counts('r24-full')+' · 直连 '+counts('r24-direct'):null
+  const coachNote=turns?.paired
+    ?'转折误差 '+turns.baseline.mean.toFixed(2)+' → '+turns.candidate.mean.toFixed(2)+' 秒':null
+  const sportNote=reps('r61-sports')&&reps('r61-mp33')
+    ?'计次 '+counts('r61-mp33')+' → '+counts('r61-sports'):null
+  const candidate=(id,title,note,ref)=>[title,note||(has(id)?'待登记实测结果':'已锁定对照方案'),has(id)?ref:'docs/reference-projects.md',note?1:2]
   return [
     ['#50E2CD','人体重建',
       ['骨架重定向','真人视频驱动三维人体','docs/retarget.md'],
@@ -20,13 +30,13 @@ export function milestones(tree){
     ['#BEA3FF','动作解析',
       ['20 个动作模板','单片分析与双片对齐','docs/paired-video.md'],
       ['31 个动作模板','增加自重、器械与拉伸','docs/movements.md'],
-      candidate('repchek-v1','Repchek','起算门槛与逐次计数','lab/repchek/README.md'),
-      candidate('motioncoach-v1','MotionCoach','双片转折时刻对齐','lab/motioncoach/README.md')],
+      candidate('repchek-v1','Repchek',repNote,'lab/repchek/README.md'),
+      candidate('motioncoach-v1','MotionCoach',coachNote,'lab/motioncoach/README.md')],
     ['#FFBC74','真人复测',
       ['43 段实拍','40 段有参照 · 3 段复核','docs/real-video-validation.md'],
       ['61 段实拍','10,721 帧 · 冻结基线','docs/dense-results.md'],
       ['RTMW 133 点','共同关节纠偏 · 整段持平','docs/dense-results.md',1],
-      candidate('sports2d-v1','Sports2D','二维关节定位误差','lab/sports2d/README.md')]
+      candidate('sports2d-v1','Sports2D',sportNote,'lab/sports2d/README.md')]
   ]
 }
 export function techLinks(tree){

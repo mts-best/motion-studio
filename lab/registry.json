@@ -32,6 +32,15 @@
         "test/real-video/jack-audit.json"
       ],
       "digest": "add598ac521c0b5207d22729a66589ab84a1abad70877ffacf142f76beb63fe0"
+    },
+    {
+      "id": "rep24-v1",
+      "parent": "real61-v1",
+      "sha": "80d74b081b0a13797ee923cb145bfc58fd61ea39",
+      "files": [
+        "test/real-video/repchek24.json"
+      ],
+      "digest": "1c4b2c56c9cf212f91b90acf0feb50ac5bff22182c73a852934bdf24663f94c0"
     }
   ],
   "algorithms": [
@@ -91,6 +100,73 @@
       ],
       "status": "experiment",
       "digest": "c132234ab202d5bf0432f1d76552867888f879a835f9fbd2ba70b70e44c575b6"
+    },
+    {
+      "id": "repchek-v1",
+      "parent": "mp33-v1",
+      "sha": "80d74b081b0a13797ee923cb145bfc58fd61ea39",
+      "files": [
+        "src/exercises.js",
+        "src/movements.js",
+        "src/records.js",
+        "test/real-video/batch.py",
+        "test/real-video/analyze.mjs",
+        "test/real-video/requirements.txt",
+        "public/vendor/vision/pose_landmarker_full.task",
+        "src/stretch.js",
+        "lab/repchek/run.mjs"
+      ],
+      "title": "Repchek · 完整起算与计数器直连",
+      "status": "experiment",
+      "digest": "de2fc45c06e480bf83c517574c07bb47dc3c979b9e549b8457c3c954b0112e81"
+    },
+    {
+      "id": "motioncoach-v1",
+      "parent": "mp33-v1",
+      "sha": "80d74b081b0a13797ee923cb145bfc58fd61ea39",
+      "files": [
+        "src/exercises.js",
+        "src/movements.js",
+        "src/records.js",
+        "test/real-video/batch.py",
+        "test/real-video/analyze.mjs",
+        "test/real-video/requirements.txt",
+        "public/vendor/vision/pose_landmarker_full.task",
+        "src/stretch.js",
+        "lab/motioncoach/run.py",
+        "lab/motioncoach/prepare.py",
+        "lab/motioncoach/upstream.sha256",
+        "lab/motioncoach/studio.mjs",
+        "lab/retime/run.py",
+        "lab/retime/studio.mjs",
+        "src/alignment.js"
+      ],
+      "title": "MotionCoach · 双阶段时间对齐",
+      "status": "experiment",
+      "digest": "42c40cce61de98b19526141ea720a8219ee61c553ec2bd2103b846777a83a49e"
+    },
+    {
+      "id": "sports2d-v1",
+      "parent": "mp33-v1",
+      "sha": "a81a948b3b0172f799371beb10071744681dc076",
+      "files": [
+        "src/exercises.js",
+        "src/movements.js",
+        "src/records.js",
+        "test/real-video/batch.py",
+        "test/real-video/analyze.mjs",
+        "test/real-video/requirements.txt",
+        "public/vendor/vision/pose_landmarker_full.task",
+        "src/stretch.js",
+        "lab/sports2d/run.py",
+        "lab/sports2d/check.py",
+        "lab/sports2d/sample.py",
+        "lab/bench/lift.mjs",
+        "wholebody/fusion.mjs"
+      ],
+      "title": "Sports2D · 主体轨迹与逐帧候选",
+      "status": "experiment",
+      "digest": "e2c7c1f2370bdc2f4cfc439cd8d4da3ddf2df75067928d3d9cf5a2ae4546e889"
     }
   ],
   "runs": [
@@ -138,6 +214,87 @@
       "file": "docs/jack-audit.csv",
       "column": "enhanced",
       "digest": "51cb01dfd9021281ef0f82e171f9c4e9e9fc1e27aa97545017db58bad5bce881"
+    },
+    {
+      "id": "r24-mp33",
+      "data": "rep24-v1",
+      "algorithm": "mp33-v1",
+      "sha": "80d74b081b0a13797ee923cb145bfc58fd61ea39",
+      "file": "lab/results/repchek24.csv",
+      "column": "baseline",
+      "digest": "b0b717680cc79107c4e6f310ee7b692d9ed07939c43fdf09701691d7758d581f"
+    },
+    {
+      "id": "r24-full",
+      "data": "rep24-v1",
+      "algorithm": "repchek-v1",
+      "sha": "80d74b081b0a13797ee923cb145bfc58fd61ea39",
+      "file": "lab/results/repchek24.csv",
+      "column": "enhanced",
+      "digest": "51163afd1070d2770c35e6b46eeb78598a4429d80b767a678356d2b57af94fd5"
+    },
+    {
+      "id": "r24-direct",
+      "data": "rep24-v1",
+      "algorithm": "repchek-v1",
+      "sha": "80d74b081b0a13797ee923cb145bfc58fd61ea39",
+      "file": "lab/results/repchek24.csv",
+      "column": "direct",
+      "digest": "620f537cf2901aafc494428b2551c436bdf3918642cb42ef9bb5a000e3cccfeb"
+    },
+    {
+      "id": "coach-events",
+      "data": "real61-v1",
+      "algorithm": "motioncoach-v1",
+      "sha": "80d74b081b0a13797ee923cb145bfc58fd61ea39",
+      "file": "lab/results/coach-turns.csv",
+      "column": "turnTime",
+      "digest": "5eb9e742434ab7ff72dc3849f1fbb6657f7a208bb971feacff1303e407d853a6"
+    },
+    {
+      "id": "coach-speed",
+      "data": "real61-v1",
+      "algorithm": "motioncoach-v1",
+      "sha": "80d74b081b0a13797ee923cb145bfc58fd61ea39",
+      "file": "lab/results/coach-speed.csv",
+      "column": "speedMatch",
+      "digest": "5a6adbb2bd41edb23cd317be0a6a1eaa3d6718698f823f9269a27bf79fda37e8"
+    },
+    {
+      "id": "sport-tracked",
+      "data": "real61-v1",
+      "algorithm": "sports2d-v1",
+      "sha": "a81a948b3b0172f799371beb10071744681dc076",
+      "file": "lab/results/sports-native-errors.csv",
+      "column": "trackedDiag",
+      "digest": "8151038ad9a63982159a0045f88401ce532678cd49a2c07e79b0b69454af921a"
+    },
+    {
+      "id": "sport-candidates",
+      "data": "real61-v1",
+      "algorithm": "sports2d-v1",
+      "sha": "a81a948b3b0172f799371beb10071744681dc076",
+      "file": "lab/results/sports-errors.csv",
+      "column": "pointDiag",
+      "digest": "26bf1bf07cde34b54dec5c38f73b1fc2520d9e524a1c0e31853370fe5ae86061"
+    },
+    {
+      "id": "r61-sports",
+      "data": "real61-v1",
+      "algorithm": "sports2d-v1",
+      "sha": "a81a948b3b0172f799371beb10071744681dc076",
+      "file": "lab/results/sports-replay.csv",
+      "column": "enhanced",
+      "digest": "161d5bf38d3b3ab048c3a9a181d2de1ea16811de73b45de047352102197cb9fd"
+    },
+    {
+      "id": "r61-sports-probe",
+      "data": "real61-v1",
+      "algorithm": "sports2d-v1",
+      "sha": "a81a948b3b0172f799371beb10071744681dc076",
+      "file": "lab/results/sports-probe.csv",
+      "column": "enhanced",
+      "digest": "2bf106b145bb1c722770d5b6f3530d5e7c73272be03c5d8d90c5d9fb48da84da"
     }
   ]
 }

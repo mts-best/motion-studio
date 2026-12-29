@@ -41,7 +41,7 @@ function delta(run,base,key) {
 }
 const paired=tree=>tree.runs.filter(r=>r.metrics.kind)
 const interpretation = '每格先列相符段数 / 样本数，再列与同一数据集默认算法相比的相符段数变化。缺少唯一基准或分母不同时不算差值。复核片段不评分。'
-const errors = '开合跳复核组 J10 与 J11 有重叠，单独列出。MAE 是平均绝对误差。计次按次，计时按秒。负例单列。横线表示没有可报告的值。'
+const errors = '开合跳复核组 J10 与 J11 有重叠，单独列出。MAE 是平均绝对误差。计次按次，计时按秒。各自的 MAE 只计有效输出，拒判在相符率中计为未通过。输出覆盖不同时，请查看共同样本误差。负例单列。横线表示没有可报告的值。'
 const identifiers = x => '<div class="hash"><span>Git 提交</span><code>'+esc(x.sha)+
   '</code><span>SHA-256</span><code>'+esc(x.digest)+'</code></div>'
 const badge = state => '<span class="tag '+(state==='默认'?'live':state==='实验'?'trial':'')+'">'+state+'</span>'
@@ -119,7 +119,7 @@ export function renderHTML(tree) {
     '<title>Motion Studio · 算法与数据开发树</title><style>'+style+'</style></head><body><main>'+
     '<header><small>MOTION STUDIO</small><h1>算法与数据开发树</h1><div>'+defaults+'</div></header>'+
     '<div class="tech">'+renderTech(tree,true)+'</div>'+
-    (paired(tree).length?'<h2>定位与对齐 · 共同样本绝对误差</h2><p>基线 → 候选。数值越小越好，覆盖率另列。</p>'+paired(tree).map(r=>
+    (paired(tree).length?'<h2>定位与对齐 · 共同样本绝对误差</h2><p>基线 → 候选。数值越小越好。同轨变速按片段等权，另见<a href="https://github.com/mts-best/motion-studio/blob/main/lab/retime/README.md">按帧统计</a>。</p>'+paired(tree).map(r=>
       '<article class="run"><div class="head"><strong>'+esc(r.metrics.title)+'</strong><a href="#algorithm-'+esc(r.algorithm)+'">'+esc(r.algorithm)+'</a>'+codeLink(r.sha,true)+'</div>'+
       '<div>'+errorLine(r.metrics).map(esc).join(' · ')+'</div><details><summary>'+esc(r.id)+' · '+esc(r.data)+'</summary>'+identifiers(r)+'</details></article>').join(''):'')+
     '<div class="columns">'+trees+'</div><h2>同一数据集上的算法对比</h2><p>'+interpretation+'</p><p>'+errors+'</p>'+
@@ -140,7 +140,7 @@ function mdTree(tree,type,nodes,depth=0) {
 
 export function renderMarkdown(tree) {
   const out=['# Motion Studio 算法与数据开发树','',
-    '[版本工具与协作命令](../lab/README.md) · [61 段对照](dense-results.md) · [开合跳协作复核](jack-audit.md)','',
+    '[三项上游实测与取舍](upstream-results.md) · [版本工具与协作命令](../lab/README.md) · [61 段对照](dense-results.md) · [开合跳协作复核](jack-audit.md)','',
       '默认数据集 **'+md(tree.defaults.data)+'**，默认算法 **'+md(tree.defaults.algorithm)+'**。','',
     '![Motion Studio 技术演进图](tech-tree.svg)','',...techLinks(tree),'',
     ...(paired(tree).length?['## 定位与对齐误差','',
