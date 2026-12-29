@@ -6,6 +6,18 @@
 
 优先核对了仓库[候选表](../../docs/video-sources.md)中的 18 条索引。与本任务直接关联的有[俯卧撑 BV1uv4y1A75Z](https://www.bilibili.com/video/BV1uv4y1A75Z/)、[登山跑变式 BV1CK411V7Me](https://www.bilibili.com/video/BV1CK411V7Me/)、[平板支撑 BV1Rt411W7Ld](https://www.bilibili.com/video/BV1Rt411W7Ld/)。这批转载的使用权限和连续示范段未核实，只保留链接，未用作推理样本。BV1VG411R7Jb 为腿弯举，不能替代伸膝。没有确认含连续后坐、前移屈肘、再后坐的泰森俯卧撑。该项缺样。
 
+## 维护端补充的候选时间窗
+
+[维护者在 #8 给出的定位线索](https://github.com/mts-best/motion-studio/issues/8#issuecomment-8175293808)仅作后续选片索引。下面的时间由维护者提供，未独立确认使用许可、原片内容或计数，未下载或纳入本轮读数。
+
+| 动作 | 候选与后续核对点 |
+|---|---|
+| 坐姿腿屈伸 | [BV1NV411x79U，约 179–187 秒](https://www.bilibili.com/video/BV1NV411x79U/?t=179) 与 [202–209 秒](https://www.bilibili.com/video/BV1NV411x79U/?t=202)，按两个独立切镜检查双腿是否同步伸膝、回落 |
+| 地面臀桥 | [BV1P7411c7wV，约 183–191 秒](https://www.bilibili.com/video/BV1P7411c7wV/?t=183)，只选双足着地，排除后续单腿变式 |
+| 卷腹 | [BV1Dd4y1z7c1，约 276–290 秒](https://www.bilibili.com/video/BV1Dd4y1z7c1/?t=276)，保留平躺基线，排除动画及跨镜头半次 |
+| 泰森俯卧撑 | [Wall rocking pushup](https://auth.calistree.com/datasheet/wall-rocking-pushup-e0zz)，检查后坐、前移屈肘、后坐是否在同一镜头可见 |
+| 靠墙静蹲 | [BV1LK4y1a7yS，约 57 秒起](https://www.bilibili.com/video/BV1LK4y1a7yS/?t=57)，区分侧面与正面，不能合并计时 |
+
 ## 其他来源
 
 | 组别 | 来源与署名 | 本地处理和限制 |
