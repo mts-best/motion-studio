@@ -70,10 +70,19 @@ table('coach-speed',observations,controlled.map(r=>{
   return [r.id,r.id,1,ms(r.studio_common_mae_s),ms(r.coach_common_mae_s)]
 }))
 if(process.argv.includes('--private')){
+  let observationsByKey
   for(const name of ['errors','native-errors']){
-    if(name==='native-errors'&&process.argv.includes('--preliminary'))continue
     const data=JSON.parse(read('build/bench-sports/'+name+'.json'))
     assert.equal(data.length,66)
+    const keys=data.map(e=>{
+      assert(Number.isInteger(e.index)&&[11,12,13,14,15,16,23,24,25,26,27,28].includes(e.index))
+      assert([e.mp,e.sports].every(x=>x===null||Number.isFinite(x)&&x>=0))
+      return [e.id,e.frame,e.index]
+    })
+    assert.equal(new Set(keys.map(k=>k.join('/'))).size,66)
+    const order=keys.map((key,i)=>[...key,data[i].mp])
+    if(observationsByKey)assert.deepEqual(order,observationsByKey,'Sports2D sample or reference mismatch')
+    observationsByKey=order
     const counters={}
     const percent=x=>x==null?'':(x*100).toFixed(9)
     table('sports-'+name,observations,data.map(e=>{

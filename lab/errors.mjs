@@ -2,7 +2,8 @@
 // Values are anonymous distances, never the original landmark or event location.
 import assert from 'node:assert/strict'
 export const errorKinds=Object.freeze({
-  pointDiag:{title:'二维关节定位',unit:'% 画面对角线',item:'点',digits:3},
+  trackedDiag:{title:'主体轨迹定位',unit:'% 画面对角线',item:'点',digits:3},
+  pointDiag:{title:'逐帧候选定位',unit:'% 画面对角线',item:'点',digits:3},
   speedMatch:{title:'同轨变速 · 逐片 MAE',unit:'毫秒',item:'段',digits:3},
   turnTime:{title:'动作转折对齐',unit:'秒',item:'事件',digits:3}
 })
@@ -29,7 +30,7 @@ export function readErrors(csv,kind,cohort){
     assert.equal(row.length,5)
     const [a,b,k,left,right]=row
     assert(clips.has(a)&&/^\d+$/.test(k))
-    if(kind==='pointDiag')assert(!b)
+    if(kind==='pointDiag'||kind==='trackedDiag')assert(!b)
     else if(kind==='speedMatch')assert.equal(a,b)
     else assert(kind==='turnTime'&&clips.has(b)&&a!==b)
     const key=[a,b,k].join('/')
@@ -52,7 +53,8 @@ export function errorStats(kind,rows){
 }
 export const errorLine=m=>{
   const f=v=>v==null?'—':v.toFixed(m.digits)
-  return ['基线覆盖 '+m.baseValid+'/'+m.total,'候选覆盖 '+m.trialValid+'/'+m.total,
+  const coverage=m.kind==='speedMatch'?['有共同帧 '+m.paired+'/'+m.total,'逐片等权']:['基线覆盖 '+m.baseValid+'/'+m.total,'候选覆盖 '+m.trialValid+'/'+m.total]
+  return [...coverage,
     '共同 '+m.paired+' '+m.item,
     ...[['mean','均值'],['median','中位数'],['p90','P90']].map(([k,label])=>
       label+' '+f(m.baseline[k])+' → '+f(m.candidate[k])+' '+m.unit)]

@@ -1,0 +1,10 @@
+sample,measure,unit,attempted,mp_available,sports_available,paired,median,p90
+marked_points,mp33,diagonal_fraction,66,65,50,49,0.00571481,0.01319282
+marked_points,sports2d,diagonal_fraction,66,65,50,49,0.00514572,0.0129192
+marked_angles,mp33,degrees,10,10,6,6,8.14580035,16.40472531
+marked_angles,sports2d,degrees,10,10,6,6,9.04253603,11.41797254
+points,absolute_difference,diagonal_fraction,128652,99377,113192,91169,0.00855042,0.0380704
+shoulder,absolute_difference,degrees,21442,13750,19170,12313,3.98505829,15.58903608
+elbow,absolute_difference,degrees,21442,13938,18960,12365,4.33786658,27.0837504
+hip,absolute_difference,degrees,21442,14557,18808,13976,4.73360124,16.27275581
+knee,absolute_difference,degrees,21442,12778,17726,12475,4.55333605,18.58442876

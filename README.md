@@ -2,9 +2,11 @@
 
 在浏览器中导入单人健身视频，对照原片与三维肌骨人体，逐帧查看关节角、动作阶段和参与肌群。内置杠铃背蹲还可以比较不同负重假设下的 OpenSim 肌肉拉力估计。
 
-**[开发树与实验数据](docs/development-tree.md)**　·　[版本工具](lab/README.md)　·　[开源项目实测](docs/reference-projects.md)　·　[协作看板](docs/work-board.md)　·　[提交问题](https://github.com/mts-best/motion-studio/issues/new/choose)
+**[开发树与实验数据](docs/development-tree.md)**　·　[版本工具](lab/README.md)　·　[开源项目实测](docs/upstream-results.md)　·　[协作看板](docs/work-board.md)　·　[提交问题](https://github.com/mts-best/motion-studio/issues/new/choose)
 
 [![运动分析技术树，从真人视频到人体重建、肌肉分析、动作解析和真人复测](docs/tech-tree.svg)](docs/development-tree.md)
+
+**真人视频对照**　[Sports2D、Repchek 与 MotionCoach](docs/upstream-results.md) 已分别验证关节定位、计次与双片对齐。61 段开发样本中，Sports2D 主体轨迹辅助前后均有 20/45 段计次相符。网页保留现有 33 点方案。
 
 [按动作找数据](docs/resources.md#按动作选择候选数据) · [参考项目与数据总表](docs/resources.md) · [邀请协作者与第一次提交](docs/collaboration.md) · [贡献指南](CONTRIBUTING.md)
 

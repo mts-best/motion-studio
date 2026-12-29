@@ -2,7 +2,11 @@
 
 [分工看板](work-board.md) · [验收标准](acceptance.md) · [操作和读数](paired-video.md) · [GitHub CI](https://github.com/mts-best/motion-studio/actions) · [版本历史](https://github.com/mts-best/motion-studio/commits/main/)
 
-## 上游计数与双片分析
+## 上游姿态、计数与双片分析
+
+[完整实测和失败案例](upstream-results.md) · [独立复跑](https://github.com/mts-best/motion-studio/issues/16#issuecomment-8177835629)
+
+[Sports2D](../lab/sports2d/README.md) 对 61 段、10,721 帧跑完原生输出与前置候选。逐帧核对时间、像素和基线记录，重复回放核对逐段表。原生辅助在 45 段计次上由 20 段相符到 20 段，摆腿改善、引体退化。计时均为 4/10。唯一负例保持零次。6 段抽查的 66 个目测点有 49 个双方可见，不足以评价跨人定位精度。原始轨迹、视频、模型、标注均留在本地。
 
 以 `eefaf9d` 冻结原始开发记录。候选方案只在离线评测运行，保留主程序的计数器、双片对齐器和肌群分区。
 
