@@ -2,6 +2,15 @@
 
 [分工看板](work-board.md) · [验收标准](acceptance.md) · [操作和读数](paired-video.md) · [GitHub CI](https://github.com/mts-best/motion-studio/actions) · [版本历史](https://github.com/mts-best/motion-studio/commits/main/)
 
+## V8 · 肩胛、脊柱与卧推握持
+
+[复现方法](../v8/README.md) · [OpenSim 与短缺口对照](../v8/diagnostics.json) · [男女网格](../v8/metrics.json) · [独立复验 #23](https://github.com/mts-best/motion-studio/issues/23)
+
+- 冻结 V7 `d3301d7` 的 14 段、2,564 个时刻。共同显示 2,339 帧，V8 新增 10 帧，均为弱证据。哑铃卧推 118 → 122 / 122，杠铃卧推 254 → 260 / 365。全部动作仍暂停 215 帧，保留两组体型，未把同一动作重复计入样本数。
+- 35 个额外掩码窗口中，双向追踪接受 21 个。接受子集的左右肘进度估计与保留轨迹比对，不能据此估算实际关节精度。杠铃高度差下降反映同杆几何约束。双哑铃保留各侧独立轨迹，未验证真实握力。
+- OpenSim 回读 60 段、2,349 行，核对约束、坐标、关节位置和路径长度。回放测试检查 208 个 GLB 姿态及 68 个器材显示帧。两版均未出现大于 400 mm 的单步腕跳，但肩推复核片第 16 → 17 帧切镜，男体型最大腕移约 215 → 232 mm。没有整体稳定性提升的结论。
+- 网页自动导入与计次逻辑保持原状，界面验证限于离线测试，独立验收待交付。所有实际视频、图像与逐帧求解只保存在本机。
+
 ## V7 · OpenSim 全身重建开发回放
 
 [方法与复现](../v7/README.md) · [公开汇总](../v7/metrics.json) · [独立复核 #22](https://github.com/mts-best/motion-studio/issues/22)

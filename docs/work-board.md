@@ -2,6 +2,8 @@
 
 [需求规格](requirements.md) · [双视频设计](paired-video.md) · [验收标准](acceptance.md) · [验证记录](verification.md) · [GitHub 任务](https://github.com/mts-best/motion-studio/issues) · [代码评审](https://github.com/mts-best/motion-studio/pulls) · [自动检查](https://github.com/mts-best/motion-studio/actions)
 
+**[V8 卧推遮挡与器械握持](../v8/README.md)**　主线交付 OpenSim 分段求解、腕部两向追踪、网格握持和同帧对照。lh912 已在 [#23](https://github.com/mts-best/motion-studio/issues/23#issuecomment-8184048799) 接手独立复核，分支 `test/v8-contact-review`。重点检查脱手、镜头切换、腕出画和计次隔离，真实接触、深度与跨人表现待验。
+
 **[V7 全身骨架对照](../v7/README.md)**　主线负责 OpenSim 约束求解、男女网格、缺测暂停与同帧回放。[#22](https://github.com/mts-best/motion-studio/issues/22) 已指派 lh912 独立复核。请把已验证项、缺样和反例分开记录。等待独立验收，不改默认导入。
 
 **当前要解决的问题**　用户选定一次参考动作后，能否看出自己第几次、哪个阶段、哪个关节相差多少，并回到两段原片核实？看板按交接节点更新，实时分支、评审和测试状态见 GitHub。

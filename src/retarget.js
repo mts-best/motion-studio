@@ -5,6 +5,7 @@ import {armQuality} from './arm-quality.js';
 import {isProneGuide} from './prone-guide.js';
 import {isBenchGuide} from './bench-guide.js';
 import {v7Posture,v7BackBar} from './v7-rig.js';
+import {v8Segments} from './v8-rig.js';
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), Q=()=>new T.Quaternion();
 const X=V(1,0,0), Y=V(0,1,0), Z=V(0,0,1), DOWN=V(0,-1,0);
@@ -417,11 +418,11 @@ function gripDigits(offset,suffix,sign,palm,palmAxis,palmNormal,rel){
 
 // A solved hand near a back bar may turn towards it. The palm and digits are
 // illustrative. Never move the wrist, prescribe grip width or run arm IK.
-function solvedHand(rig,shaft,trunk,suffix,sign,arm,fore,radius,abs,rel){
+function solvedHand(rig,shaft,trunk,suffix,sign,arm,fore,radius,abs,rel,shoulder){
   const {rest,offset}=rig,inv=trunk.clone().invert()
   const lower=apply(fore,offset['radius'+suffix]).add(apply(radius,offset['hand'+suffix]))
   const reach=apply(arm,offset['forearm'+suffix]).add(lower).applyQuaternion(inv)
-  const wrist=rest['upper_arm'+suffix].clone().add(reach)
+  const wrist=(shoulder??rest['upper_arm'+suffix]).clone().add(reach)
   const gap=rest.neck_01.clone().add(shaft).sub(wrist).setX(0)
   if(sign*wrist.x<.2||gap.y<.02||gap.length()>.12)return
   // Approximate contact is 74 mm along the palm and 34 mm into its pad.
@@ -436,6 +437,59 @@ function solvedHand(rig,shaft,trunk,suffix,sign,arm,fore,radius,abs,rel){
   palm.premultiply(axis(palmAxis,shortestAngle(apply(palm,knuckles),V(-sign,0,0),palmAxis)))
   abs('hand',trunk.clone().multiply(palm))
   gripDigits(offset,suffix,sign,palm,palmAxis,palmNormal,rel)
+}
+
+// V8 flexion is relative to the preceding segment. Distribute it over the
+// five moving spine links, then rotate the chain as a whole to match the
+// solver's hip-to-shoulder direction on each avatar's own bind skeleton.
+function articulateTorso({offset,rest},d,target,local,up){
+  const shoulders={}
+  for(const [s,sign,i] of sides){
+    const suffix='_'+s
+    // The scapula pivots near the acromion. Rotating only its medial bind
+    // origin would move the humeral head by most of the shoulder width.
+    const lift=clamp(d.segments.scapula[i],-15,60)
+    const n=V(-.48,0,.88*sign)
+    const girdle=local['girdle'+suffix]=axis(n,.22*lift)
+    const acromion=local['acromion'+suffix]=axis(n,.58*lift)
+    const scapula=local['scapula'+suffix]=axis(n,.20*lift)
+    const q=girdle.clone()
+    const point=diff(rest['girdle'+suffix],rest.spine_05)
+      .add(apply(q,offset['acromion'+suffix]))
+      .add(apply(q.multiply(acromion),offset['scapula'+suffix]))
+      .add(apply(q.multiply(scapula),offset['upper_arm'+suffix]))
+    shoulders[s]=point.add(rest.spine_05)
+  }
+  const l=clamp(d.segments.spine[0],-30,45),t=clamp(d.segments.spine[1],-25,40)
+  const pitch=[0,.30*l,.68*l,l,l+.48*t,l+t]
+  const chain=['pelvis','spine_01','spine_02','spine_03','spine_04','spine_05']
+  const span=V()
+  chain.forEach((name,j)=>{
+    const q=target[name].multiply(axis(X,pitch[j]))
+    const step=j===5?diff(mid(shoulders.l,shoulders.r),rest.spine_05):offset[chain[j+1]].clone()
+    if(!j)step.add(diff(rest.pelvis,mid(rest.thigh_l,rest.thigh_r)))
+    span.add(apply(q,step))
+  })
+  const correction=swing(span,up)
+  for(const name of chain)target[name].premultiply(correction)
+  return shoulders
+}
+
+// Infer a hand frame from the load direction and the transverse handle.
+// A shared shaft uses the bilateral wrist axis. Independent dumbbells follow
+// their own forearm. Rotate the radius first so axial roll is not all wrist.
+function frontGrip(d,across,f,sign){
+  const shared=d.segments.grip!=='dumbbell'
+  const shaft=shared?d(16,15):unit(across.clone().projectOnPlane(f),across)
+  if(!shaft)return null
+  const load=shared?d([13,14],[15,16]):f
+  const lift=load?.clone().projectOnPlane(shaft)
+  if(!lift||lift.lengthSq()<.01)return null
+  lift.normalize()
+  const palm=apply(axis(shaft,-Math.atan2(.034,.074)*180/Math.PI),lift)
+  const palmAxis=apply(constrainTurn(swing(f,palm),48),f)
+  const normal=unit(V().crossVectors(shaft,palmAxis))
+  return {palmAxis,normal,knuckles:shaft.clone().multiplyScalar(-sign)}
 }
 
 // OpenSim has already solved the joint centres. Never resample, despike or
@@ -465,6 +519,7 @@ function pose(rig,d,previous){
   let trunk=basis(across,up);
   // A supported supine trunk has no standing lumbar prior.
   const pelvis=d.solved?basis(hipAcross,up):d.bench?trunk:basis(hipAcross,unit(up.clone().lerp(Y,.22)));
+  let shoulders
   const useIK=Number.isFinite(d.support?.lean)
   if(useIK){
     squatSpine(rig,d.support,target)
@@ -472,6 +527,10 @@ function pose(rig,d,previous){
   }else{
     target.pelvis=pelvis;
     for(let j=1;j<=5;j++)target['spine_0'+j]=pelvis.clone().slerp(trunk,j/5);
+    if(d.segments){
+      shoulders=articulateTorso(rig,d,target,local,up)
+      trunk=target.spine_05
+    }
     const face=d([7,8],0),earAxis=d(8,7);
     let head=trunk.clone();
     if(face&&earAxis){
@@ -521,8 +580,15 @@ function pose(rig,d,previous){
     // on the anatomically plausible branch and the wrist only steers slightly.
     const handAxis=d(17+i,19+i),long=unit(f||apply(fore,foreRef));
     const handRef=diff(rest['index_01'+suffix],rest['little_01'+suffix]);
-    let pronation=-60;
-    if(handAxis){
+    const grip=d.segments?.grip&&f?frontGrip(d,across,f,sign):null
+    // With a flat palm the forearm is already pronated. Place this roll on
+    // the radius; using the free-hand rest angle would twist the hand alone.
+    const planted=d.segments&&d.solved==='pushup'
+    let pronation=planted?-155:-60;
+    if(grip){
+      const desired=apply(swing(grip.palmAxis,long),grip.knuckles)
+      pronation=clamp(-sign*shortestAngle(apply(fore,handRef),desired,long),-165,45)
+    }else if(handAxis){
       const a=shortestAngle(apply(fore,handRef),handAxis,long)*(-sign);
       const last=previous['radius'+s]??-60;
       const roll=a+360*Math.round((last-a)/360);
@@ -561,7 +627,14 @@ function pose(rig,d,previous){
       const curl=d.solved==='pushup'?[0,0,0,0]:d.bench||d.solved?[0,52,66,36]:[0,12,22,12]
       for(let j=1;j<=3;j++)rel(finger+'_0'+j,axis(V(-1,0,-sign*.16),curl[j]));
     }
-    if(d.grip)solvedHand(rig,d.grip,trunk,suffix,sign,arm,fore,radius,abs,rel)
+    if(d.grip)solvedHand(rig,d.grip,trunk,suffix,sign,arm,fore,radius,abs,rel,shoulders?.[s])
+    if(grip){
+      const palm=align(radius,offset['middle_01'+suffix],grip.palmAxis)
+      const roll=shortestAngle(apply(palm,handRef),grip.knuckles,grip.palmAxis)
+      palm.premultiply(axis(grip.palmAxis,roll))
+      abs('hand',palm)
+      gripDigits(offset,suffix,sign,palm,grip.palmAxis,grip.normal,rel)
+    }
     }
     if(useIK){
       supportedLeg(rig,d.support,suffix,sign,abs)
@@ -655,6 +728,8 @@ export function retarget(root,frames,squatAngles=null,bar=false,ik=null,kind='ma
   if(!Array.isArray(frames)||!frames.length)throw Error('没有可用于动作重建的帧');
   const rig=readBind(root),solved=v7Posture(frames),bench=isBenchGuide(frames)
   const raw=solved?frames.map(f=>solvedDirections(f,solved)):prepare(frames)
+  const segments=v8Segments(frames)
+  if(segments)raw.forEach((d,k)=>{if(d)d.segments=segments[k]})
   const hasIK=!solved&&squatAngles!=='standing'&&validIK(ik,frames.length)
   const angles=solved?null:hasIK?ik.knee:squatAngles
   const gripQuality=!hasIK&&(angles==='standing'||bar&&angles)?armQuality(frames):null

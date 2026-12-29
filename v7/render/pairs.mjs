@@ -30,17 +30,21 @@ const ff=(args,input)=>{const r=spawnSync('ffmpeg',['-loglevel','error','-y',...
  if(r.status!==0)throw Error(r.error?.message||r.stderr.toString())
  return r.stdout
 }
-function open(id){
- const row=catalog.find(r=>r.id===id)
- const line=read(v6+'data/'+id+'.js'),{raw,dense}=JSON.parse(gunzipSync(Buffer.from(JSON.parse(line.slice(line.indexOf('=')+1,-2)),'base64')))
+function original({row,id,raw,dense}){
  const a=legacy(row,{raw,dense}),b=json('build/v7/output/'+id+'.json')
  const tracks=[body.fromFrames(a.poses,a.angles,a.locked,null,row.exercise),body.fromFrames(v7Frames(b),null,false,null,row.exercise)]
  const flags=[a.state,b.frames],parity=json('build/v7/input/'+id+'.json')
+ return {tracks,flags,parity,sources:[parity,b],bar:a.locked}
+}
+function open(id,prepare=original){
+ const row=catalog.find(r=>r.id===id)
+ const line=read(v6+'data/'+id+'.js'),{raw,dense}=JSON.parse(gunzipSync(Buffer.from(JSON.parse(line.slice(line.indexOf('=')+1,-2)),'base64')))
+ const {tracks,flags,parity,sources,bar,props}=prepare({body,row,id,raw,dense})
  const lower=['squat','legCurl'].includes(row.exercise)
- if(b.frames.length!==a.state.length||b.frames.some((f,i)=>Math.abs(f.t-raw.frames[i].t)>.0001))throw Error('Unpaired time base '+id)
+ for(const fs of flags)if(fs.length!==raw.frames.length||fs.some((f,i)=>Math.abs(f.t-raw.frames[i].t)>.0001))throw Error('Unpaired time base '+id)
  // Select one camera azimuth per clip using the median shoulder/hip transverse
  // axis. Never counter-rotate individual frames or change the displayed pose.
- const cameras=[parity,b].map(source=>{
+ const cameras=sources.map(source=>{
   const ax=V()
   for(const {xyz} of source.frames)if(xyz)for(const i of [11,23])ax.add(V(...xyz[i]).sub(V(...xyz[i+1])).setY(0).normalize())
   ax.normalize()
@@ -51,7 +55,7 @@ function open(id){
   if(!flags[side][k].ok)return null
   body.set(tracks[side]);body.pose(k)
   const xyz=getPose()
-  if(!side){
+  if(!side&&parity){
     const reference=parity.frames[k]
     if(!reference.ok)throw Error('V6 visibility mismatch: '+id+' '+k)
     const worst=Math.max(...[11,12,13,14,15,16,23,24,25,26,27,28].map(i=>V(...xyz[i]).distanceTo(V(...reference.xyz[i]))))
@@ -59,8 +63,8 @@ function open(id){
   }
   const [h,j,end]=(lower?[24,26,28]:[12,14,16]).map(i=>V(...xyz[i]))
   const flex=h.sub(j).negate().angleTo(end.sub(j))*180/Math.PI
-  const frame=snapshot(body.current,cameras[side],a.locked)
-  return {...frame,flex,weak:!!flags[side][k].weak}
+  const frame=snapshot(body.current,cameras[side],bar,props?.(body.current,side,k))
+  return {...frame,flex,weak:!!flags[side][k].weak,recovered:!!flags[side][k].recovered}
  }
  return {pose,flags,lower,row,pts:k=>dense.frames[k].ptsTime??raw.frames[k].t,time:k=>raw.frames[k].t,cameras}
 }

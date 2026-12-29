@@ -27,9 +27,7 @@ function checkGroup(group,clips){
   }
 }
 
-export function opensimReplayMetrics(report,cohort){
-  assert.equal(report.protocol,'paired-v6-v7-glb-v1')
-  assert.equal(report.baseline,'b7a2617ef2c40201cb3a27c0b85f6b2a6ed0c50c')
+export function replayCohort(report,cohort){
   const expected=cohort.filter(r=>actions.includes(r.exercise))
   assert.equal(expected.length,14)
   assert.equal(report.clips.length,expected.length)
@@ -37,6 +35,13 @@ export function opensimReplayMetrics(report,cohort){
   for(const {id,exercise,role,frames} of expected)assert.deepEqual(clips.get(id),{id,exercise,role,frames})
   const positive=expected.filter(r=>r.role==='positive'),review=expected.filter(r=>r.role==='review')
   assert.deepEqual([positive.length,review.length],[12,2])
+  return {actions,expected,positive,review}
+}
+
+export function opensimReplayMetrics(report,cohort){
+  assert.equal(report.protocol,'paired-v6-v7-glb-v1')
+  assert.equal(report.baseline,'b7a2617ef2c40201cb3a27c0b85f6b2a6ed0c50c')
+  const {expected,positive,review}=replayCohort(report,cohort)
   const {male,female}=report.sexes
   for(const sex of [male,female]){
     checkGroup(sex.all,expected)

@@ -2,6 +2,7 @@
 // Version IDs are append-only. Output numbers are derived, not registry inputs.
 import {recognitionMetrics} from './recognition/metrics.mjs'
 import {opensimReplayMetrics} from './v7.mjs'
+import {opensimV8Metrics} from './v8.mjs'
 import {study,isStudy} from './studies.mjs'
 import {errorKinds,readErrors,errorStats} from './errors.mjs'
 import assert from 'node:assert/strict'
@@ -22,6 +23,14 @@ function exact(x,keys){
   assert.deepEqual(Object.keys(x).sort(),keys.split(' ').sort(),'Unexpected registry fields')
 }
 function safePath(file){
+  if(typeof file==='string'&&/^(?:v8\/|src\/v8|test\/v8)/.test(file)){
+    const allowed=/^v8\/(?:(?:occlusion|refine|solve|check)\.py|audit\.mjs|metrics\.json)$/.test(file)||
+      /^v8\/viewer\/(?:panel\.html|style\.css|build\.mjs|(?:comparison|viewer)\.js)$/.test(file)||
+      /^v8\/render\/(?:pairs|compare|movie)\.mjs$/.test(file)||
+      file==='src/v8-rig.js'||/^test\/v8-(?:viewer|audit|rig)\.mjs$/.test(file)
+    assert(allowed,'Expected a public V8 replay file')
+    return
+  }
   if(typeof file==='string'&&/^(?:v7\/|src\/v7|test\/v7)/.test(file)){
     const allowed=/^v7\/(?:(?:model|fit|targets|solve|check|arm_ablation)\.py|(?:audit|baseline)\.mjs|metrics\.json)$/.test(file)||
       /^v7\/viewer\/(?:index\.html|style\.css|build\.mjs|(?:pair|stage|viewer)\.js)$/.test(file)||
@@ -191,11 +200,12 @@ export function evaluate(registry,newId=null){
         for(const scope of [set.item,alg])for(const file of scope.files){
           assert.equal(oid(sha,file),oid(scope.sha,file),'Run source mismatch '+file)
         }
-        if(item.column==='opensimReplay'){
+        if(item.column==='opensimReplay'||item.column==='opensimReplayV8'){
+          const v8=item.column==='opensimReplayV8'
           assert.equal(item.data,'real61-v1')
-          assert.equal(item.file,'v7/metrics.json')
+          assert.equal(item.file,v8?'v8/metrics.json':'v7/metrics.json')
           const report=JSON.parse(read(sha,item.file))
-          item.metrics=opensimReplayMetrics(report,set.rows)
+          item.metrics=v8?opensimV8Metrics(report,set.rows):opensimReplayMetrics(report,set.rows)
           lock(item,{protocol,data:set.item.digest,algorithm:alg.digest,kind:item.column,report})
           results.set(id,report.clips)
           continue

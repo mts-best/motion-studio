@@ -48,7 +48,7 @@ def smoke(rig):
     print('OpenSim smoke passed, neutral sockets, ROM, coupling, muscle geometry and missing frames')
 
 
-def export_and_check(rig, obj):
+def export_and_check(rig, obj, work=WORK, version='V7', reduced=None):
     # Export one table per unbroken valid interval. Never invent a row in
     # a rejected interval. The unobservable generalized coordinates stay at
     # the very same initialized state as used by the reduced IK solver.
@@ -61,7 +61,7 @@ def export_and_check(rig, obj):
     yaw=obj['yawDeg']*RAD
     x,z=math.cos(yaw),math.sin(yaw)
     axes=np.array([[x,0,z],[0,1,0],[-z,0,x]])
-    directory=WORK/'motions'/obj['id']
+    directory=work/'motions'/obj['id']
     directory.mkdir(parents=True,exist_ok=True)
     segments=rows=0
     for block in runs([f['ok'] for f in obj['frames']]):
@@ -71,7 +71,7 @@ def export_and_check(rig, obj):
         time=np.array([f['t'] for f in group])
         segments+=1
         path=directory/f"{obj['id']}-{block.start:04d}-{block.stop-1:04d}.mot"
-        header=f"MotionStudioV7\nversion=1\nnRows={len(group)}\nnColumns={len(labels)+1}\ninDegrees=yes\nendheader\n"
+        header=f"MotionStudio{version}\nversion=1\nnRows={len(group)}\nnColumns={len(labels)+1}\ninDegrees=yes\nendheader\n"
         np.savetxt(path,np.column_stack((time,a)),fmt='%.12g',delimiter='\t',
                    header=header+'time\t'+'\t'.join(labels),comments='')
         table=osim.TimeSeriesTable(str(path))
@@ -79,7 +79,8 @@ def export_and_check(rig, obj):
         np.testing.assert_allclose(table.getIndependentColumn(),time,atol=1e-8)
         for k,f in enumerate(group):
             data=table.getRowAtIndex(k).to_numpy()*factors
-            np.testing.assert_allclose(data[columns],rig.expand(data[columns[:len(NAMES)]],data[columns[-3:]]),atol=4e-8)
+            q=data[columns[:len(NAMES)]] if reduced is None else reduced(data[columns],f)
+            np.testing.assert_allclose(data[columns],rig.expand(q,data[columns[-3:]]),atol=4e-8)
             for c,v in zip(coords,data):
                 if not c.getLocked(rig.s): c.setValue(rig.s,float(v),False)
             rig.model.realizePosition(rig.s)

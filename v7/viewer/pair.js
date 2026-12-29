@@ -62,7 +62,7 @@ export function summary(state){
 }
 export function nextChange(a,b,k){
   const index=a.flatMap((x,i)=>{
-    const tag=j=>!a[j].ok?1:!b[j].ok?2:b[j].weak?3:a[j].weak?4:0
+    const tag=j=>b[j].ok&&b[j].recovered?5:!a[j].ok?1:!b[j].ok?2:b[j].weak?3:a[j].weak?4:0
     return tag(i)&&(!i||tag(i)!==tag(i-1))?[i]:[]
   })
   return index.find(j=>j>k)??index[0]??null

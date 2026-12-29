@@ -1,0 +1,84 @@
+{
+  "modelCoordinates": 173,
+  "segments": 60,
+  "frames": 2349,
+  "coverage": "OpenSim model wrist centres on common frames. Elbow MAE in degrees relative to V7 estimates on artificial gaps. No independent ground truth.",
+  "bench": {
+    "benchPress__d": {
+      "v7": {
+        "verticalWristDifferenceMm": {
+          "n": 118,
+          "median": 2.376,
+          "p95": 35.763,
+          "max": 44.971
+        },
+        "wristSeparationMm": {
+          "n": 118,
+          "median": 767.365,
+          "p95": 881.208,
+          "max": 885.658
+        }
+      },
+      "v8": {
+        "verticalWristDifferenceMm": {
+          "n": 118,
+          "median": 5.532,
+          "p95": 54.606,
+          "max": 71.609
+        },
+        "wristSeparationMm": {
+          "n": 118,
+          "median": 766.506,
+          "p95": 889.722,
+          "max": 894.25
+        }
+      },
+      "maskedTrials": {
+        "windows": 11,
+        "accepted": 5,
+        "elbowSamples": 40,
+        "allLinearMAE": 1.93,
+        "matchedLinearMAE": 1.743,
+        "matchedTrackMAE": 1.377
+      }
+    },
+    "benchPress": {
+      "v7": {
+        "verticalWristDifferenceMm": {
+          "n": 254,
+          "median": 2.163,
+          "p95": 12.165,
+          "max": 14.993
+        },
+        "wristSeparationMm": {
+          "n": 254,
+          "median": 734.316,
+          "p95": 736.535,
+          "max": 738.113
+        }
+      },
+      "v8": {
+        "verticalWristDifferenceMm": {
+          "n": 254,
+          "median": 0.036,
+          "p95": 0.383,
+          "max": 0.774
+        },
+        "wristSeparationMm": {
+          "n": 254,
+          "median": 730.087,
+          "p95": 730.191,
+          "max": 730.226
+        }
+      },
+      "maskedTrials": {
+        "windows": 24,
+        "accepted": 16,
+        "elbowSamples": 128,
+        "allLinearMAE": 0.97,
+        "matchedLinearMAE": 0.611,
+        "matchedTrackMAE": 0.586
+      }
+    }
+  }
+}

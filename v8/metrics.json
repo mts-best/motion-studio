@@ -1,0 +1,2070 @@
+{
+  "protocol": "paired-v7-v8-glb-v1",
+  "baseline": "d3301d7585cfb2d68a3d6faa1745e5a512541ff2",
+  "clips": [
+    {
+      "id": "squat__d",
+      "exercise": "squat",
+      "role": "positive",
+      "frames": 218
+    },
+    {
+      "id": "squat",
+      "exercise": "squat",
+      "role": "positive",
+      "frames": 331
+    },
+    {
+      "id": "pushup",
+      "exercise": "pushup",
+      "role": "positive",
+      "frames": 153
+    },
+    {
+      "id": "pushup__b",
+      "exercise": "pushup",
+      "role": "positive",
+      "frames": 80
+    },
+    {
+      "id": "benchPress__d",
+      "exercise": "benchPress",
+      "role": "positive",
+      "frames": 122
+    },
+    {
+      "id": "benchPress",
+      "exercise": "benchPress",
+      "role": "positive",
+      "frames": 365
+    },
+    {
+      "id": "shoulderPress__nv",
+      "exercise": "shoulderPress",
+      "role": "positive",
+      "frames": 88
+    },
+    {
+      "id": "shoulderPress",
+      "exercise": "shoulderPress",
+      "role": "positive",
+      "frames": 166
+    },
+    {
+      "id": "shoulderPress__d",
+      "exercise": "shoulderPress",
+      "role": "review",
+      "frames": 117
+    },
+    {
+      "id": "latPulldown__nv",
+      "exercise": "latPulldown",
+      "role": "positive",
+      "frames": 44
+    },
+    {
+      "id": "latPulldown",
+      "exercise": "latPulldown",
+      "role": "positive",
+      "frames": 288
+    },
+    {
+      "id": "latPulldown__d",
+      "exercise": "latPulldown",
+      "role": "review",
+      "frames": 128
+    },
+    {
+      "id": "legCurl__d",
+      "exercise": "legCurl",
+      "role": "positive",
+      "frames": 90
+    },
+    {
+      "id": "legCurl",
+      "exercise": "legCurl",
+      "role": "positive",
+      "frames": 374
+    }
+  ],
+  "notes": [
+    "两种体型回放同一组开发片。动作汇总含两段复核片，体型不能合并计算样本量。关节位置差是两版模型差异，不能作为真实三维误差或肌力证据。",
+    "paired 仅含相同源帧均显示的结果。own 为各版所有显示帧。weak 只计显示帧。only8 为新增显示，recovered 为算法标记恢复，recoveredNew 取两者交集，weakNew 为新增中的弱证据。",
+    "相邻源帧任一腕位移超过 400 毫米记一次 jumps，跨缺测不连线。newSteps 与 newJumps 只计至少一个端点为新增帧的相邻步。flips 为肩髋方向与体位明显矛盾的帧数。",
+    "pairedWristStepMm 取相邻共同帧中位移较大的手腕。tracking 记录短缺口数量、双手追踪样本数、最低归一化互相关及双向位置最大分歧占画高的百分比，不能作为识别准确率。",
+    "reducedSides 按共同帧检查屈肘或屈膝。共同帧至少 12，旧版角度跨度至少 20 度且新版低于一半才标记。关节差取双侧肩肘腕髋膝踝 12 点，髋中心仅作平移对齐。",
+    "卧推分片的 v7 和 v8 指共同帧，allV8 含新增。spanDeg 为第 95 百分位减第 5 百分位，肩角取上臂相对躯干朝髋方向的夹角。腕序反向按左右腕连线相对肩线点积为负，不能判定左右标注真实无误。",
+    "contact 四种状态覆盖原片所有时间点。shown 按道具实际绘制帧计，runs 为连续段数。道具位移和轴向夹角取左右较大值，握距变化取双手代理点间距差绝对值。",
+    "前侧道具从手部构造。握持代理点至有限杆轴距离仅校验绘制自洽，腕中心另列。没有独立观测器械、接触力或真实握持。"
+  ],
+  "sexes": {
+    "male": {
+      "all": {
+        "clips": 14,
+        "coverage": {
+          "total": 2564,
+          "v7": 2339,
+          "v8": 2349,
+          "common": 2339,
+          "only7": 0,
+          "only8": 10,
+          "neither": 215,
+          "weak7": 1087,
+          "weak8": 1097,
+          "recovered": 10,
+          "recoveredNew": 10,
+          "weakNew": 10,
+          "newSteps": 13,
+          "newJumps": 0
+        },
+        "paired": {
+          "v7": {
+            "shown": 2339,
+            "steps": 2276,
+            "flips": 0,
+            "jumps": 0
+          },
+          "v8": {
+            "shown": 2339,
+            "steps": 2276,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "own": {
+          "v7": {
+            "shown": 2339,
+            "steps": 2276,
+            "flips": 0,
+            "jumps": 0
+          },
+          "v8": {
+            "shown": 2349,
+            "steps": 2289,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "meanJointMm": {
+          "world": 8.035,
+          "pelvisCentered": 8.007
+        },
+        "reducedSides": 0,
+        "pairedWristStepMm": {
+          "v7": {
+            "n": 2276,
+            "mean": 19.252,
+            "max": 214.607
+          },
+          "v8": {
+            "n": 2276,
+            "mean": 19.309,
+            "max": 231.844
+          }
+        }
+      },
+      "positive": {
+        "clips": 12,
+        "coverage": {
+          "total": 2319,
+          "v7": 2154,
+          "v8": 2164,
+          "common": 2154,
+          "only7": 0,
+          "only8": 10,
+          "neither": 155,
+          "weak7": 902,
+          "weak8": 912,
+          "recovered": 10,
+          "recoveredNew": 10,
+          "weakNew": 10,
+          "newSteps": 13,
+          "newJumps": 0
+        },
+        "paired": {
+          "v7": {
+            "shown": 2154,
+            "steps": 2121,
+            "flips": 0,
+            "jumps": 0
+          },
+          "v8": {
+            "shown": 2154,
+            "steps": 2121,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "own": {
+          "v7": {
+            "shown": 2154,
+            "steps": 2121,
+            "flips": 0,
+            "jumps": 0
+          },
+          "v8": {
+            "shown": 2164,
+            "steps": 2134,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "meanJointMm": {
+          "world": 7.966,
+          "pelvisCentered": 7.936
+        },
+        "reducedSides": 0,
+        "pairedWristStepMm": {
+          "v7": {
+            "n": 2121,
+            "mean": 18.527,
+            "max": 185.31
+          },
+          "v8": {
+            "n": 2121,
+            "mean": 18.646,
+            "max": 189.499
+          }
+        }
+      },
+      "review": {
+        "clips": 2,
+        "coverage": {
+          "total": 245,
+          "v7": 185,
+          "v8": 185,
+          "common": 185,
+          "only7": 0,
+          "only8": 0,
+          "neither": 60,
+          "weak7": 185,
+          "weak8": 185,
+          "recovered": 0,
+          "recoveredNew": 0,
+          "weakNew": 0,
+          "newSteps": 0,
+          "newJumps": 0
+        },
+        "paired": {
+          "v7": {
+            "shown": 185,
+            "steps": 155,
+            "flips": 0,
+            "jumps": 0
+          },
+          "v8": {
+            "shown": 185,
+            "steps": 155,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "own": {
+          "v7": {
+            "shown": 185,
+            "steps": 155,
+            "flips": 0,
+            "jumps": 0
+          },
+          "v8": {
+            "shown": 185,
+            "steps": 155,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "meanJointMm": {
+          "world": 8.845,
+          "pelvisCentered": 8.832
+        },
+        "reducedSides": 0,
+        "pairedWristStepMm": {
+          "v7": {
+            "n": 155,
+            "mean": 29.179,
+            "max": 214.607
+          },
+          "v8": {
+            "n": 155,
+            "mean": 28.386,
+            "max": 231.844
+          }
+        }
+      },
+      "actions": {
+        "squat": {
+          "clips": 2,
+          "coverage": {
+            "total": 549,
+            "v7": 548,
+            "v8": 548,
+            "common": 548,
+            "only7": 0,
+            "only8": 0,
+            "neither": 1,
+            "weak7": 0,
+            "weak8": 0,
+            "recovered": 0,
+            "recoveredNew": 0,
+            "weakNew": 0,
+            "newSteps": 0,
+            "newJumps": 0
+          },
+          "paired": {
+            "v7": {
+              "shown": 548,
+              "steps": 545,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 548,
+              "steps": 545,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "own": {
+            "v7": {
+              "shown": 548,
+              "steps": 545,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 548,
+              "steps": 545,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "meanJointMm": {
+            "world": 11.204,
+            "pelvisCentered": 11.206
+          },
+          "reducedSides": 0,
+          "pairedWristStepMm": {
+            "v7": {
+              "n": 545,
+              "mean": 18.487,
+              "max": 88.556
+            },
+            "v8": {
+              "n": 545,
+              "mean": 18.661,
+              "max": 88.59
+            }
+          }
+        },
+        "benchPress": {
+          "clips": 2,
+          "coverage": {
+            "total": 487,
+            "v7": 372,
+            "v8": 382,
+            "common": 372,
+            "only7": 0,
+            "only8": 10,
+            "neither": 105,
+            "weak7": 372,
+            "weak8": 382,
+            "recovered": 10,
+            "recoveredNew": 10,
+            "weakNew": 10,
+            "newSteps": 13,
+            "newJumps": 0
+          },
+          "paired": {
+            "v7": {
+              "shown": 372,
+              "steps": 365,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 372,
+              "steps": 365,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "own": {
+            "v7": {
+              "shown": 372,
+              "steps": 365,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 382,
+              "steps": 378,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "meanJointMm": {
+            "world": 9.856,
+            "pelvisCentered": 9.856
+          },
+          "reducedSides": 0,
+          "pairedWristStepMm": {
+            "v7": {
+              "n": 365,
+              "mean": 12.597,
+              "max": 58.081
+            },
+            "v8": {
+              "n": 365,
+              "mean": 14.208,
+              "max": 64.424
+            }
+          }
+        },
+        "legCurl": {
+          "clips": 2,
+          "coverage": {
+            "total": 464,
+            "v7": 458,
+            "v8": 458,
+            "common": 458,
+            "only7": 0,
+            "only8": 0,
+            "neither": 6,
+            "weak7": 84,
+            "weak8": 84,
+            "recovered": 0,
+            "recoveredNew": 0,
+            "weakNew": 0,
+            "newSteps": 0,
+            "newJumps": 0
+          },
+          "paired": {
+            "v7": {
+              "shown": 458,
+              "steps": 455,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 458,
+              "steps": 455,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "own": {
+            "v7": {
+              "shown": 458,
+              "steps": 455,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 458,
+              "steps": 455,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "meanJointMm": {
+            "world": 1.457,
+            "pelvisCentered": 1.457
+          },
+          "reducedSides": 0,
+          "pairedWristStepMm": {
+            "v7": {
+              "n": 455,
+              "mean": 10.516,
+              "max": 107.764
+            },
+            "v8": {
+              "n": 455,
+              "mean": 10.542,
+              "max": 108.53
+            }
+          }
+        },
+        "shoulderPress": {
+          "clips": 3,
+          "coverage": {
+            "total": 371,
+            "v7": 330,
+            "v8": 330,
+            "common": 330,
+            "only7": 0,
+            "only8": 0,
+            "neither": 41,
+            "weak7": 149,
+            "weak8": 149,
+            "recovered": 0,
+            "recoveredNew": 0,
+            "weakNew": 0,
+            "newSteps": 0,
+            "newJumps": 0
+          },
+          "paired": {
+            "v7": {
+              "shown": 330,
+              "steps": 300,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 330,
+              "steps": 300,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "own": {
+            "v7": {
+              "shown": 330,
+              "steps": 300,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 330,
+              "steps": 300,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "meanJointMm": {
+            "world": 9.54,
+            "pelvisCentered": 9.515
+          },
+          "reducedSides": 0,
+          "pairedWristStepMm": {
+            "v7": {
+              "n": 300,
+              "mean": 38.942,
+              "max": 214.607
+            },
+            "v8": {
+              "n": 300,
+              "mean": 39.177,
+              "max": 231.844
+            }
+          }
+        },
+        "latPulldown": {
+          "clips": 3,
+          "coverage": {
+            "total": 460,
+            "v7": 398,
+            "v8": 398,
+            "common": 398,
+            "only7": 0,
+            "only8": 0,
+            "neither": 62,
+            "weak7": 398,
+            "weak8": 398,
+            "recovered": 0,
+            "recoveredNew": 0,
+            "weakNew": 0,
+            "newSteps": 0,
+            "newJumps": 0
+          },
+          "paired": {
+            "v7": {
+              "shown": 398,
+              "steps": 380,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 398,
+              "steps": 380,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "own": {
+            "v7": {
+              "shown": 398,
+              "steps": 380,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 398,
+              "steps": 380,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "meanJointMm": {
+            "world": 9.178,
+            "pelvisCentered": 9.166
+          },
+          "reducedSides": 0,
+          "pairedWristStepMm": {
+            "v7": {
+              "n": 380,
+              "mean": 25.284,
+              "max": 147.185
+            },
+            "v8": {
+              "n": 380,
+              "mean": 23.844,
+              "max": 122.541
+            }
+          }
+        },
+        "pushup": {
+          "clips": 2,
+          "coverage": {
+            "total": 233,
+            "v7": 233,
+            "v8": 233,
+            "common": 233,
+            "only7": 0,
+            "only8": 0,
+            "neither": 0,
+            "weak7": 84,
+            "weak8": 84,
+            "recovered": 0,
+            "recoveredNew": 0,
+            "weakNew": 0,
+            "newSteps": 0,
+            "newJumps": 0
+          },
+          "paired": {
+            "v7": {
+              "shown": 233,
+              "steps": 231,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 233,
+              "steps": 231,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "own": {
+            "v7": {
+              "shown": 233,
+              "steps": 231,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 233,
+              "steps": 231,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "meanJointMm": {
+            "world": 6.523,
+            "pelvisCentered": 6.287
+          },
+          "reducedSides": 0,
+          "pairedWristStepMm": {
+            "v7": {
+              "n": 231,
+              "mean": 13.289,
+              "max": 67.006
+            },
+            "v8": {
+              "n": 231,
+              "mean": 12.905,
+              "max": 62.398
+            }
+          }
+        }
+      },
+      "bench": {
+        "benchPress__d": {
+          "clips": 1,
+          "coverage": {
+            "total": 122,
+            "v7": 118,
+            "v8": 122,
+            "common": 118,
+            "only7": 0,
+            "only8": 4,
+            "neither": 0,
+            "weak7": 118,
+            "weak8": 122,
+            "recovered": 4,
+            "recoveredNew": 4,
+            "weakNew": 4,
+            "newSteps": 5,
+            "newJumps": 0
+          },
+          "paired": {
+            "v7": {
+              "shown": 118,
+              "steps": 116,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 118,
+              "steps": 116,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "own": {
+            "v7": {
+              "shown": 118,
+              "steps": 116,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 122,
+              "steps": 121,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "meanJointMm": {
+            "world": 9.291,
+            "pelvisCentered": 9.291
+          },
+          "reducedSides": 0,
+          "pairedWristStepMm": {
+            "v7": {
+              "n": 116,
+              "mean": 19.412,
+              "max": 58.081
+            },
+            "v8": {
+              "n": 116,
+              "mean": 22.063,
+              "max": 64.424
+            }
+          },
+          "v7": {
+            "spanDeg": {
+              "elbowL": 96.629,
+              "elbowR": 93.496,
+              "shoulderL": 23.496,
+              "shoulderR": 23.25
+            },
+            "wristStepMm": {
+              "n": 116,
+              "mean": 19.412,
+              "p95": 52.339,
+              "max": 58.081
+            },
+            "wristSeparationMm": {
+              "n": 118,
+              "mean": 639.741,
+              "p95": 818.142,
+              "max": 822.81
+            },
+            "wristWidthStepMm": {
+              "n": 116,
+              "mean": 17.276,
+              "p95": 56.155,
+              "max": 64.915
+            },
+            "reversedWrists": 0,
+            "orderChanges": 0
+          },
+          "v8": {
+            "spanDeg": {
+              "elbowL": 102.658,
+              "elbowR": 98.892,
+              "shoulderL": 22.225,
+              "shoulderR": 22.198
+            },
+            "wristStepMm": {
+              "n": 116,
+              "mean": 22.063,
+              "p95": 57.241,
+              "max": 64.424
+            },
+            "wristSeparationMm": {
+              "n": 118,
+              "mean": 649.596,
+              "p95": 835.726,
+              "max": 840.428
+            },
+            "wristWidthStepMm": {
+              "n": 116,
+              "mean": 17.54,
+              "p95": 56.09,
+              "max": 64.382
+            },
+            "reversedWrists": 0,
+            "orderChanges": 0
+          },
+          "allV8": {
+            "spanDeg": {
+              "elbowL": 102.658,
+              "elbowR": 98.892,
+              "shoulderL": 22.225,
+              "shoulderR": 22.198
+            },
+            "wristStepMm": {
+              "n": 121,
+              "mean": 21.271,
+              "p95": 57.241,
+              "max": 64.424
+            },
+            "wristSeparationMm": {
+              "n": 122,
+              "mean": 655.374,
+              "p95": 835.726,
+              "max": 840.428
+            },
+            "wristWidthStepMm": {
+              "n": 121,
+              "mean": 16.95,
+              "p95": 56.09,
+              "max": 64.382
+            },
+            "reversedWrists": 0,
+            "orderChanges": 0
+          },
+          "newWristStepMm": {
+            "n": 5,
+            "mean": 2.889,
+            "p95": 3.349,
+            "max": 3.349
+          },
+          "contact": {
+            "none": 0,
+            "paused": 0,
+            "prior": 118,
+            "inferred": 4,
+            "shown": 122,
+            "suppressed": 0,
+            "runs": 1,
+            "steps": 121,
+            "centerStepMm": {
+              "n": 121,
+              "mean": 21.704,
+              "p95": 57.188,
+              "max": 64.585
+            },
+            "axisStepDeg": {
+              "n": 121,
+              "mean": 0.827,
+              "p95": 2.649,
+              "max": 3.229
+            },
+            "gripWidthStepMm": {
+              "n": 121,
+              "mean": 18.352,
+              "p95": 56.011,
+              "max": 63.241
+            },
+            "crossedHands": 0,
+            "wristToShaftMm": {
+              "n": 244,
+              "mean": 81.985,
+              "p95": 81.985,
+              "max": 81.985
+            },
+            "gripProxyToShaftMm": {
+              "n": 244,
+              "mean": 0,
+              "p95": 0,
+              "max": 0
+            }
+          },
+          "tracking": {
+            "gaps": 1,
+            "handSamples": 8,
+            "minNcc": 0.6433,
+            "maxDisagreementPctHeight": 3.965
+          }
+        },
+        "benchPress": {
+          "clips": 1,
+          "coverage": {
+            "total": 365,
+            "v7": 254,
+            "v8": 260,
+            "common": 254,
+            "only7": 0,
+            "only8": 6,
+            "neither": 105,
+            "weak7": 254,
+            "weak8": 260,
+            "recovered": 6,
+            "recoveredNew": 6,
+            "weakNew": 6,
+            "newSteps": 8,
+            "newJumps": 0
+          },
+          "paired": {
+            "v7": {
+              "shown": 254,
+              "steps": 249,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 254,
+              "steps": 249,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "own": {
+            "v7": {
+              "shown": 254,
+              "steps": 249,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 260,
+              "steps": 257,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "meanJointMm": {
+            "world": 10.119,
+            "pelvisCentered": 10.119
+          },
+          "reducedSides": 0,
+          "pairedWristStepMm": {
+            "v7": {
+              "n": 249,
+              "mean": 9.422,
+              "max": 33.166
+            },
+            "v8": {
+              "n": 249,
+              "mean": 10.548,
+              "max": 39.98
+            }
+          },
+          "v7": {
+            "spanDeg": {
+              "elbowL": 91.077,
+              "elbowR": 70.752,
+              "shoulderL": 26.262,
+              "shoulderR": 26.318
+            },
+            "wristStepMm": {
+              "n": 249,
+              "mean": 9.422,
+              "p95": 23.982,
+              "max": 33.166
+            },
+            "wristSeparationMm": {
+              "n": 254,
+              "mean": 679.564,
+              "p95": 683.288,
+              "max": 685.585
+            },
+            "wristWidthStepMm": {
+              "n": 249,
+              "mean": 0.251,
+              "p95": 0.982,
+              "max": 3.963
+            },
+            "reversedWrists": 0,
+            "orderChanges": 0
+          },
+          "v8": {
+            "spanDeg": {
+              "elbowL": 93.671,
+              "elbowR": 85.339,
+              "shoulderL": 24.511,
+              "shoulderR": 25.659
+            },
+            "wristStepMm": {
+              "n": 249,
+              "mean": 10.548,
+              "p95": 25.59,
+              "max": 39.98
+            },
+            "wristSeparationMm": {
+              "n": 254,
+              "mean": 681.256,
+              "p95": 684.341,
+              "max": 685.503
+            },
+            "wristWidthStepMm": {
+              "n": 249,
+              "mean": 0.232,
+              "p95": 0.683,
+              "max": 1.644
+            },
+            "reversedWrists": 0,
+            "orderChanges": 0
+          },
+          "allV8": {
+            "spanDeg": {
+              "elbowL": 93.671,
+              "elbowR": 85.339,
+              "shoulderL": 24.511,
+              "shoulderR": 25.818
+            },
+            "wristStepMm": {
+              "n": 257,
+              "mean": 10.812,
+              "p95": 25.412,
+              "max": 39.98
+            },
+            "wristSeparationMm": {
+              "n": 260,
+              "mean": 681.293,
+              "p95": 684.341,
+              "max": 685.503
+            },
+            "wristWidthStepMm": {
+              "n": 257,
+              "mean": 0.243,
+              "p95": 0.686,
+              "max": 1.644
+            },
+            "reversedWrists": 0,
+            "orderChanges": 0
+          },
+          "newWristStepMm": {
+            "n": 8,
+            "mean": 19.05,
+            "p95": 25.412,
+            "max": 25.412
+          },
+          "contact": {
+            "none": 0,
+            "paused": 105,
+            "prior": 254,
+            "inferred": 6,
+            "shown": 260,
+            "suppressed": 0,
+            "runs": 3,
+            "steps": 257,
+            "centerStepMm": {
+              "n": 257,
+              "mean": 10.863,
+              "p95": 25.619,
+              "max": 40.295
+            },
+            "axisStepDeg": {
+              "n": 257,
+              "mean": 0.008,
+              "p95": 0.034,
+              "max": 0.086
+            },
+            "gripWidthStepMm": {
+              "n": 257,
+              "mean": 0.243,
+              "p95": 0.686,
+              "max": 1.644
+            },
+            "crossedHands": 0,
+            "wristToShaftMm": {
+              "n": 520,
+              "mean": 81.985,
+              "p95": 81.985,
+              "max": 81.985
+            },
+            "gripProxyToShaftMm": {
+              "n": 520,
+              "mean": 0,
+              "p95": 0,
+              "max": 0
+            }
+          },
+          "tracking": {
+            "gaps": 2,
+            "handSamples": 12,
+            "minNcc": 0.876,
+            "maxDisagreementPctHeight": 1.126
+          }
+        }
+      }
+    },
+    "female": {
+      "all": {
+        "clips": 14,
+        "coverage": {
+          "total": 2564,
+          "v7": 2339,
+          "v8": 2349,
+          "common": 2339,
+          "only7": 0,
+          "only8": 10,
+          "neither": 215,
+          "weak7": 1087,
+          "weak8": 1097,
+          "recovered": 10,
+          "recoveredNew": 10,
+          "weakNew": 10,
+          "newSteps": 13,
+          "newJumps": 0
+        },
+        "paired": {
+          "v7": {
+            "shown": 2339,
+            "steps": 2276,
+            "flips": 0,
+            "jumps": 0
+          },
+          "v8": {
+            "shown": 2339,
+            "steps": 2276,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "own": {
+          "v7": {
+            "shown": 2339,
+            "steps": 2276,
+            "flips": 0,
+            "jumps": 0
+          },
+          "v8": {
+            "shown": 2349,
+            "steps": 2289,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "meanJointMm": {
+          "world": 7.273,
+          "pelvisCentered": 7.241
+        },
+        "reducedSides": 0,
+        "pairedWristStepMm": {
+          "v7": {
+            "n": 2276,
+            "mean": 17.611,
+            "max": 197.87
+          },
+          "v8": {
+            "n": 2276,
+            "mean": 17.67,
+            "max": 213.107
+          }
+        }
+      },
+      "positive": {
+        "clips": 12,
+        "coverage": {
+          "total": 2319,
+          "v7": 2154,
+          "v8": 2164,
+          "common": 2154,
+          "only7": 0,
+          "only8": 10,
+          "neither": 155,
+          "weak7": 902,
+          "weak8": 912,
+          "recovered": 10,
+          "recoveredNew": 10,
+          "weakNew": 10,
+          "newSteps": 13,
+          "newJumps": 0
+        },
+        "paired": {
+          "v7": {
+            "shown": 2154,
+            "steps": 2121,
+            "flips": 0,
+            "jumps": 0
+          },
+          "v8": {
+            "shown": 2154,
+            "steps": 2121,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "own": {
+          "v7": {
+            "shown": 2154,
+            "steps": 2121,
+            "flips": 0,
+            "jumps": 0
+          },
+          "v8": {
+            "shown": 2164,
+            "steps": 2134,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "meanJointMm": {
+          "world": 7.217,
+          "pelvisCentered": 7.184
+        },
+        "reducedSides": 0,
+        "pairedWristStepMm": {
+          "v7": {
+            "n": 2121,
+            "mean": 16.946,
+            "max": 169.3
+          },
+          "v8": {
+            "n": 2121,
+            "mean": 17.066,
+            "max": 173.141
+          }
+        }
+      },
+      "review": {
+        "clips": 2,
+        "coverage": {
+          "total": 245,
+          "v7": 185,
+          "v8": 185,
+          "common": 185,
+          "only7": 0,
+          "only8": 0,
+          "neither": 60,
+          "weak7": 185,
+          "weak8": 185,
+          "recovered": 0,
+          "recoveredNew": 0,
+          "weakNew": 0,
+          "newSteps": 0,
+          "newJumps": 0
+        },
+        "paired": {
+          "v7": {
+            "shown": 185,
+            "steps": 155,
+            "flips": 0,
+            "jumps": 0
+          },
+          "v8": {
+            "shown": 185,
+            "steps": 155,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "own": {
+          "v7": {
+            "shown": 185,
+            "steps": 155,
+            "flips": 0,
+            "jumps": 0
+          },
+          "v8": {
+            "shown": 185,
+            "steps": 155,
+            "flips": 0,
+            "jumps": 0
+          }
+        },
+        "meanJointMm": {
+          "world": 7.926,
+          "pelvisCentered": 7.914
+        },
+        "reducedSides": 0,
+        "pairedWristStepMm": {
+          "v7": {
+            "n": 155,
+            "mean": 26.703,
+            "max": 197.87
+          },
+          "v8": {
+            "n": 155,
+            "mean": 25.933,
+            "max": 213.107
+          }
+        }
+      },
+      "actions": {
+        "squat": {
+          "clips": 2,
+          "coverage": {
+            "total": 549,
+            "v7": 548,
+            "v8": 548,
+            "common": 548,
+            "only7": 0,
+            "only8": 0,
+            "neither": 1,
+            "weak7": 0,
+            "weak8": 0,
+            "recovered": 0,
+            "recoveredNew": 0,
+            "weakNew": 0,
+            "newSteps": 0,
+            "newJumps": 0
+          },
+          "paired": {
+            "v7": {
+              "shown": 548,
+              "steps": 545,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 548,
+              "steps": 545,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "own": {
+            "v7": {
+              "shown": 548,
+              "steps": 545,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 548,
+              "steps": 545,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "meanJointMm": {
+            "world": 9.963,
+            "pelvisCentered": 9.964
+          },
+          "reducedSides": 0,
+          "pairedWristStepMm": {
+            "v7": {
+              "n": 545,
+              "mean": 17.207,
+              "max": 82.546
+            },
+            "v8": {
+              "n": 545,
+              "mean": 17.361,
+              "max": 82.563
+            }
+          }
+        },
+        "benchPress": {
+          "clips": 2,
+          "coverage": {
+            "total": 487,
+            "v7": 372,
+            "v8": 382,
+            "common": 372,
+            "only7": 0,
+            "only8": 10,
+            "neither": 105,
+            "weak7": 372,
+            "weak8": 382,
+            "recovered": 10,
+            "recoveredNew": 10,
+            "weakNew": 10,
+            "newSteps": 13,
+            "newJumps": 0
+          },
+          "paired": {
+            "v7": {
+              "shown": 372,
+              "steps": 365,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 372,
+              "steps": 365,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "own": {
+            "v7": {
+              "shown": 372,
+              "steps": 365,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 382,
+              "steps": 378,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "meanJointMm": {
+            "world": 9.015,
+            "pelvisCentered": 9.015
+          },
+          "reducedSides": 0,
+          "pairedWristStepMm": {
+            "v7": {
+              "n": 365,
+              "mean": 11.581,
+              "max": 53.445
+            },
+            "v8": {
+              "n": 365,
+              "mean": 13.072,
+              "max": 59.315
+            }
+          }
+        },
+        "legCurl": {
+          "clips": 2,
+          "coverage": {
+            "total": 464,
+            "v7": 458,
+            "v8": 458,
+            "common": 458,
+            "only7": 0,
+            "only8": 0,
+            "neither": 6,
+            "weak7": 84,
+            "weak8": 84,
+            "recovered": 0,
+            "recoveredNew": 0,
+            "weakNew": 0,
+            "newSteps": 0,
+            "newJumps": 0
+          },
+          "paired": {
+            "v7": {
+              "shown": 458,
+              "steps": 455,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 458,
+              "steps": 455,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "own": {
+            "v7": {
+              "shown": 458,
+              "steps": 455,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 458,
+              "steps": 455,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "meanJointMm": {
+            "world": 1.581,
+            "pelvisCentered": 1.581
+          },
+          "reducedSides": 0,
+          "pairedWristStepMm": {
+            "v7": {
+              "n": 455,
+              "mean": 9.384,
+              "max": 98.111
+            },
+            "v8": {
+              "n": 455,
+              "mean": 9.405,
+              "max": 98.786
+            }
+          }
+        },
+        "shoulderPress": {
+          "clips": 3,
+          "coverage": {
+            "total": 371,
+            "v7": 330,
+            "v8": 330,
+            "common": 330,
+            "only7": 0,
+            "only8": 0,
+            "neither": 41,
+            "weak7": 149,
+            "weak8": 149,
+            "recovered": 0,
+            "recoveredNew": 0,
+            "weakNew": 0,
+            "newSteps": 0,
+            "newJumps": 0
+          },
+          "paired": {
+            "v7": {
+              "shown": 330,
+              "steps": 300,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 330,
+              "steps": 300,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "own": {
+            "v7": {
+              "shown": 330,
+              "steps": 300,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 330,
+              "steps": 300,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "meanJointMm": {
+            "world": 8.532,
+            "pelvisCentered": 8.509
+          },
+          "reducedSides": 0,
+          "pairedWristStepMm": {
+            "v7": {
+              "n": 300,
+              "mean": 35.594,
+              "max": 197.87
+            },
+            "v8": {
+              "n": 300,
+              "mean": 35.797,
+              "max": 213.107
+            }
+          }
+        },
+        "latPulldown": {
+          "clips": 3,
+          "coverage": {
+            "total": 460,
+            "v7": 398,
+            "v8": 398,
+            "common": 398,
+            "only7": 0,
+            "only8": 0,
+            "neither": 62,
+            "weak7": 398,
+            "weak8": 398,
+            "recovered": 0,
+            "recoveredNew": 0,
+            "weakNew": 0,
+            "newSteps": 0,
+            "newJumps": 0
+          },
+          "paired": {
+            "v7": {
+              "shown": 398,
+              "steps": 380,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 398,
+              "steps": 380,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "own": {
+            "v7": {
+              "shown": 398,
+              "steps": 380,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 398,
+              "steps": 380,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "meanJointMm": {
+            "world": 8.178,
+            "pelvisCentered": 8.168
+          },
+          "reducedSides": 0,
+          "pairedWristStepMm": {
+            "v7": {
+              "n": 380,
+              "mean": 23.113,
+              "max": 134.387
+            },
+            "v8": {
+              "n": 380,
+              "mean": 21.77,
+              "max": 111.355
+            }
+          }
+        },
+        "pushup": {
+          "clips": 2,
+          "coverage": {
+            "total": 233,
+            "v7": 233,
+            "v8": 233,
+            "common": 233,
+            "only7": 0,
+            "only8": 0,
+            "neither": 0,
+            "weak7": 84,
+            "weak8": 84,
+            "recovered": 0,
+            "recoveredNew": 0,
+            "weakNew": 0,
+            "newSteps": 0,
+            "newJumps": 0
+          },
+          "paired": {
+            "v7": {
+              "shown": 233,
+              "steps": 231,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 233,
+              "steps": 231,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "own": {
+            "v7": {
+              "shown": 233,
+              "steps": 231,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 233,
+              "steps": 231,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "meanJointMm": {
+            "world": 6.024,
+            "pelvisCentered": 5.752
+          },
+          "reducedSides": 0,
+          "pairedWristStepMm": {
+            "v7": {
+              "n": 231,
+              "mean": 11.888,
+              "max": 60.108
+            },
+            "v8": {
+              "n": 231,
+              "mean": 11.656,
+              "max": 55.94
+            }
+          }
+        }
+      },
+      "bench": {
+        "benchPress__d": {
+          "clips": 1,
+          "coverage": {
+            "total": 122,
+            "v7": 118,
+            "v8": 122,
+            "common": 118,
+            "only7": 0,
+            "only8": 4,
+            "neither": 0,
+            "weak7": 118,
+            "weak8": 122,
+            "recovered": 4,
+            "recoveredNew": 4,
+            "weakNew": 4,
+            "newSteps": 5,
+            "newJumps": 0
+          },
+          "paired": {
+            "v7": {
+              "shown": 118,
+              "steps": 116,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 118,
+              "steps": 116,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "own": {
+            "v7": {
+              "shown": 118,
+              "steps": 116,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 122,
+              "steps": 121,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "meanJointMm": {
+            "world": 8.469,
+            "pelvisCentered": 8.469
+          },
+          "reducedSides": 0,
+          "pairedWristStepMm": {
+            "v7": {
+              "n": 116,
+              "mean": 17.854,
+              "max": 53.445
+            },
+            "v8": {
+              "n": 116,
+              "mean": 20.292,
+              "max": 59.315
+            }
+          },
+          "v7": {
+            "spanDeg": {
+              "elbowL": 96.629,
+              "elbowR": 93.496,
+              "shoulderL": 23.415,
+              "shoulderR": 23.167
+            },
+            "wristStepMm": {
+              "n": 116,
+              "mean": 17.854,
+              "p95": 48.182,
+              "max": 53.445
+            },
+            "wristSeparationMm": {
+              "n": 118,
+              "mean": 578.154,
+              "p95": 741.65,
+              "max": 745.878
+            },
+            "wristWidthStepMm": {
+              "n": 116,
+              "mean": 15.868,
+              "p95": 51.677,
+              "max": 59.768
+            },
+            "reversedWrists": 0,
+            "orderChanges": 0
+          },
+          "v8": {
+            "spanDeg": {
+              "elbowL": 102.658,
+              "elbowR": 98.892,
+              "shoulderL": 22.225,
+              "shoulderR": 22.198
+            },
+            "wristStepMm": {
+              "n": 116,
+              "mean": 20.292,
+              "p95": 52.682,
+              "max": 59.315
+            },
+            "wristSeparationMm": {
+              "n": 118,
+              "mean": 587.146,
+              "p95": 757.075,
+              "max": 761.342
+            },
+            "wristWidthStepMm": {
+              "n": 116,
+              "mean": 16.08,
+              "p95": 51.625,
+              "max": 59.284
+            },
+            "reversedWrists": 0,
+            "orderChanges": 0
+          },
+          "allV8": {
+            "spanDeg": {
+              "elbowL": 102.658,
+              "elbowR": 98.892,
+              "shoulderL": 22.225,
+              "shoulderR": 22.198
+            },
+            "wristStepMm": {
+              "n": 121,
+              "mean": 19.562,
+              "p95": 52.682,
+              "max": 59.315
+            },
+            "wristSeparationMm": {
+              "n": 122,
+              "mean": 592.424,
+              "p95": 757.075,
+              "max": 761.342
+            },
+            "wristWidthStepMm": {
+              "n": 121,
+              "mean": 15.537,
+              "p95": 51.625,
+              "max": 59.284
+            },
+            "reversedWrists": 0,
+            "orderChanges": 0
+          },
+          "newWristStepMm": {
+            "n": 5,
+            "mean": 2.627,
+            "p95": 3.091,
+            "max": 3.091
+          },
+          "contact": {
+            "none": 0,
+            "paused": 0,
+            "prior": 118,
+            "inferred": 4,
+            "shown": 122,
+            "suppressed": 0,
+            "runs": 1,
+            "steps": 121,
+            "centerStepMm": {
+              "n": 121,
+              "mean": 19.958,
+              "p95": 52.633,
+              "max": 59.463
+            },
+            "axisStepDeg": {
+              "n": 121,
+              "mean": 0.827,
+              "p95": 2.649,
+              "max": 3.229
+            },
+            "gripWidthStepMm": {
+              "n": 121,
+              "mean": 16.826,
+              "p95": 51.523,
+              "max": 58.228
+            },
+            "crossedHands": 0,
+            "wristToShaftMm": {
+              "n": 244,
+              "mean": 75.919,
+              "p95": 75.919,
+              "max": 75.919
+            },
+            "gripProxyToShaftMm": {
+              "n": 244,
+              "mean": 0,
+              "p95": 0,
+              "max": 0
+            }
+          },
+          "tracking": {
+            "gaps": 1,
+            "handSamples": 8,
+            "minNcc": 0.6433,
+            "maxDisagreementPctHeight": 3.965
+          }
+        },
+        "benchPress": {
+          "clips": 1,
+          "coverage": {
+            "total": 365,
+            "v7": 254,
+            "v8": 260,
+            "common": 254,
+            "only7": 0,
+            "only8": 6,
+            "neither": 105,
+            "weak7": 254,
+            "weak8": 260,
+            "recovered": 6,
+            "recoveredNew": 6,
+            "weakNew": 6,
+            "newSteps": 8,
+            "newJumps": 0
+          },
+          "paired": {
+            "v7": {
+              "shown": 254,
+              "steps": 249,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 254,
+              "steps": 249,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "own": {
+            "v7": {
+              "shown": 254,
+              "steps": 249,
+              "flips": 0,
+              "jumps": 0
+            },
+            "v8": {
+              "shown": 260,
+              "steps": 257,
+              "flips": 0,
+              "jumps": 0
+            }
+          },
+          "meanJointMm": {
+            "world": 9.268,
+            "pelvisCentered": 9.268
+          },
+          "reducedSides": 0,
+          "pairedWristStepMm": {
+            "v7": {
+              "n": 249,
+              "mean": 8.658,
+              "max": 30.492
+            },
+            "v8": {
+              "n": 249,
+              "mean": 9.709,
+              "max": 36.858
+            }
+          },
+          "v7": {
+            "spanDeg": {
+              "elbowL": 91.077,
+              "elbowR": 70.752,
+              "shoulderL": 26.197,
+              "shoulderR": 26.251
+            },
+            "wristStepMm": {
+              "n": 249,
+              "mean": 8.658,
+              "p95": 22.055,
+              "max": 30.492
+            },
+            "wristSeparationMm": {
+              "n": 254,
+              "mean": 615.335,
+              "p95": 618.834,
+              "max": 620.638
+            },
+            "wristWidthStepMm": {
+              "n": 249,
+              "mean": 0.248,
+              "p95": 0.935,
+              "max": 3.798
+            },
+            "reversedWrists": 0,
+            "orderChanges": 0
+          },
+          "v8": {
+            "spanDeg": {
+              "elbowL": 93.671,
+              "elbowR": 85.339,
+              "shoulderL": 24.511,
+              "shoulderR": 25.659
+            },
+            "wristStepMm": {
+              "n": 249,
+              "mean": 9.709,
+              "p95": 23.547,
+              "max": 36.858
+            },
+            "wristSeparationMm": {
+              "n": 254,
+              "mean": 616.951,
+              "p95": 619.002,
+              "max": 619.27
+            },
+            "wristWidthStepMm": {
+              "n": 249,
+              "mean": 0.147,
+              "p95": 0.362,
+              "max": 1.575
+            },
+            "reversedWrists": 0,
+            "orderChanges": 0
+          },
+          "allV8": {
+            "spanDeg": {
+              "elbowL": 93.671,
+              "elbowR": 85.339,
+              "shoulderL": 24.511,
+              "shoulderR": 25.818
+            },
+            "wristStepMm": {
+              "n": 257,
+              "mean": 9.952,
+              "p95": 23.427,
+              "max": 36.858
+            },
+            "wristSeparationMm": {
+              "n": 260,
+              "mean": 616.98,
+              "p95": 619.002,
+              "max": 619.27
+            },
+            "wristWidthStepMm": {
+              "n": 257,
+              "mean": 0.153,
+              "p95": 0.412,
+              "max": 1.575
+            },
+            "reversedWrists": 0,
+            "orderChanges": 0
+          },
+          "newWristStepMm": {
+            "n": 8,
+            "mean": 17.528,
+            "p95": 23.427,
+            "max": 23.427
+          },
+          "contact": {
+            "none": 0,
+            "paused": 105,
+            "prior": 254,
+            "inferred": 6,
+            "shown": 260,
+            "suppressed": 0,
+            "runs": 3,
+            "steps": 257,
+            "centerStepMm": {
+              "n": 257,
+              "mean": 9.999,
+              "p95": 23.576,
+              "max": 37.141
+            },
+            "axisStepDeg": {
+              "n": 257,
+              "mean": 0.009,
+              "p95": 0.037,
+              "max": 0.086
+            },
+            "gripWidthStepMm": {
+              "n": 257,
+              "mean": 0.153,
+              "p95": 0.412,
+              "max": 1.575
+            },
+            "crossedHands": 0,
+            "wristToShaftMm": {
+              "n": 520,
+              "mean": 75.919,
+              "p95": 75.919,
+              "max": 75.919
+            },
+            "gripProxyToShaftMm": {
+              "n": 520,
+              "mean": 0,
+              "p95": 0,
+              "max": 0
+            }
+          },
+          "tracking": {
+            "gaps": 2,
+            "handSamples": 12,
+            "minNcc": 0.876,
+            "maxDisagreementPctHeight": 1.126
+          }
+        }
+      }
+    }
+  }
+}

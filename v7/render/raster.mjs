@@ -24,14 +24,16 @@ function equipment(m){
 const V=(...x)=>new Vector3(...x),clamp=x=>Math.max(0,Math.min(1,x))
 const colors={muscles:[134,179,213],bones:[247,235,208],connective:[99,139,167],shell:[151,181,207]}
 
-export function snapshot(curr,camera,bar=false){
+export function snapshot(curr,camera,bar=false,props=null){
  const view=camera.clone().normalize()
  const right=V(0,1,0).cross(view).normalize(),sky=view.clone().cross(right).normalize()
  const bounds=[1e9,-1e9,1e9,-1e9]
- const meshes=(bar?[...curr.meshes,...equipment(curr)]:curr.meshes).map(mesh=>{
+ const objects=bar?[...curr.meshes,...equipment(curr)]:[...curr.meshes]
+ props?.traverseVisible(obj=>{if(obj.isMesh)objects.push(obj)})
+ const meshes=objects.map(mesh=>{
   const {index,attributes:a}=mesh.geometry
   const p=new Float32Array(3*a.position.count),n=new Float32Array(p.length)
-  const col=mesh.col??colors[mesh.material.name]
+  const col=mesh.col??colors[mesh.material.name]??mesh.material.color.clone().convertLinearToSRGB().toArray().map(c=>255*c)
   const v=V()
   for(let i=0,j=0;i<a.position.count;i++,j+=3){
    mesh.getVertexPosition(i,v).applyMatrix4(mesh.matrixWorld)

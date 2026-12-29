@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {loadRegistry,evaluate,compare,protect,git} from '../lab/core.mjs'
 import {opensimReplayMetrics} from '../lab/v7.mjs'
+import {opensimV8Metrics} from '../lab/v8.mjs'
 import {readErrors,errorStats} from '../lab/errors.mjs'
 import {renderTech,milestones} from '../lab/tech.mjs'
 import {renderHTML,renderMarkdown} from '../lab/render.mjs'
@@ -28,7 +29,8 @@ const evaluation = evaluate(registry)
 const {tree,results} = evaluation
 assert.equal(milestones(tree).length,4)
 const replay=tree.runs.findLast(r=>r.column==='opensimReplay')
-assert.equal((renderTech(tree,true).match(/<a href=/g)||[]).length,replay?22:21)
+const recovery=tree.runs.findLast(r=>r.column==='opensimReplayV8')
+assert.equal((renderTech(tree,true).match(/<a href=/g)||[]).length,21+Number(!!replay)+Number(!!recovery))
 assert(!/<script|href=|<foreignObject/.test(renderTech(tree)))
 assert(results instanceof Map)
 const study=id=>tree.runs.find(r=>r.id===id).metrics
@@ -66,7 +68,7 @@ assert(renderHTML(tree).includes('87.78 → 11.86'))
     edit(copy)
     assert.throws(()=>opensimReplayMetrics(copy,cohort))
   }
-  const without={...tree,runs:tree.runs.filter(r=>r.column!=='opensimReplay')}
+  const without={...tree,runs:tree.runs.filter(r=>!['opensimReplay','opensimReplayV8'].includes(r.column))}
   const sample={id:'v7-example',column:m.kind,algorithm:'v7-demo',data:source.id,metrics:m,file:'v7/metrics.json'}
   const plus={...without,runs:[...without.runs,sample]}
   assert(!renderTech(without).includes('腕部跳变'))
@@ -81,6 +83,35 @@ assert(renderHTML(tree).includes('87.78 → 11.86'))
     assert.equal(replay.metrics.clips,14)
     assert.equal(results.get(replay.id).length,14)
     assert.throws(()=>compare(evaluation,base,replay.id))
+  }
+  const update=JSON.parse(readFileSync(new URL('../v8/metrics.json',import.meta.url),'utf8'))
+  const v8=opensimV8Metrics(update,cohort),c=v8.coverage
+  assert.equal(c.v7,m.coverage.v7)
+  assert.equal(c.total,m.coverage.total)
+  assert.equal(c.v8-c.v7,c.only8-c.only7)
+  for(const change of [
+    r=>{r.baseline='0'.repeat(40)},
+    r=>{r.sexes.male.all.coverage.recoveredNew++},
+    r=>{r.sexes.female.actions.squat.coverage.only8++},
+    r=>{r.sexes.male.bench.benchPress.contact.shown++},
+    r=>{r.sexes.male.bench.benchPress__d.contact.none++},
+    r=>{r.sexes.female.all.paired.v7.steps++}
+  ]){
+    const copy=structuredClone(update)
+    change(copy)
+    assert.throws(()=>opensimV8Metrics(copy,cohort))
+  }
+  const pair={...sample,id:'v8-example',column:v8.kind,metrics:v8,file:'v8/metrics.json'}
+  const added={...plus,runs:[...plus.runs,pair]}
+  assert(renderTech(added).includes(c.v7+' → '+c.v8+' / '+c.total))
+  assert(!renderTech(plus).includes('仅新版可显示'))
+  assert(renderTech(added,true).includes('/v8/README.md'))
+  assert(renderHTML(added).includes('/v8/metrics.json'))
+  assert(renderMarkdown(added).includes('../v8/README.md'))
+  if(recovery){
+    assert.equal(recovery.data,source.id)
+    assert.equal(results.get(recovery.id).length,14)
+    assert.throws(()=>compare(evaluation,replay.id,recovery.id))
   }
 }
 assert.equal(compare(evaluation,'r61-mp33','r61-recorded').reps.regressed.length,0)

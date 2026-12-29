@@ -2,6 +2,8 @@
 
 在浏览器中导入单人健身视频，对照原片与三维肌骨人体，逐帧查看关节角、动作阶段和参与肌群。内置杠铃背蹲还可以比较不同负重假设下的 OpenSim 肌肉拉力估计。
 
+**[V8 卧推遮挡与握持对照](v8/README.md)**　6 类动作、14 段同片复测。三处短缺口恢复 10 帧，均标为推断。查看[运动模型诊断](v8/diagnostics.json)和[两套教学网格结果](v8/metrics.json)。
+
 **[V7 全身肌骨重建与 V6 对照](v7/README.md)**　6 类动作、14 段真人视频，提供 OpenSim 求解器、回放工具和[汇总指标](v7/metrics.json)。原片与逐帧数据留在本地，网页导入仍沿用现有管线。
 
 **[在线查看器材与动作目录](https://mts-best.github.io/motion-studio/)**　·　[下载本地版 ZIP](https://github.com/mts-best/motion-studio/archive/refs/heads/main.zip)　·　[单文件离线目录](https://raw.githubusercontent.com/mts-best/motion-studio/main/docs/equipment/index.html)

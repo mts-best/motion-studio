@@ -3,6 +3,10 @@ import {legacy,validate,timeline,summary,nextChange,coordinate,references,length
 
 const $=id=>document.getElementById(id)
 const text=(id,s)=>$(id).textContent=s
+// V8 supplies the two solver tracks and additional readouts. Absence of
+// an adapter preserves the original V6 guide pipeline and media sources.
+export function start(upgrade=null){
+const [leftVersion,rightVersion]=upgrade?[7,8]:[6,7]
 const video=$('video'),seek=$('seek'),previous='../motion-studio-v6/'
 const option=(s,v)=>new Option(s,v)
 const fmt=x=>Number.isFinite(x)?x.toFixed(1)+'°':'—'
@@ -29,7 +33,7 @@ function local(name,old=true){
         resolve(bytes.buffer)
       }catch(e){reject(e)}
     }
-    s.onerror=()=>{s.remove();reject(Error('无法读取 '+key+'，请把 V6 和 V7 文件夹并排放置。'))}
+    s.onerror=()=>{s.remove();reject(Error('无法读取 '+key+'，请把 V6 和 V'+rightVersion+' 文件夹并排放置。'))}
     document.head.append(s)
   }).finally(()=>inFlight.delete(key))
   inFlight.set(key,promise)
@@ -59,7 +63,7 @@ function bind(key,fn){
   for(const b of $(key).children)b.onclick=()=>{check(key,b.dataset.v);fn(b.dataset.v)}
 }
 function color(state){
-  return !state.ok?'var(--off)':state.weak?'var(--weak)':'var(--good)'
+  return !state.ok?'var(--off)':state.recovered?'var(--recover)':state.weak?'var(--weak)':'var(--good)'
 }
 function coverage(n,state){
   const s=summary(state)
@@ -85,9 +89,20 @@ function muscleBars(refs){
     return {value,fill,delta,median}
   })
 }
+function chooseReadout(track){
+  const previous=pack.track?.coordinates?.[$('coordinate').selectedIndex]
+  pack.track=track
+  pack.bars=muscleBars(references(track))
+  const names=track.coordinates??[]
+  $('coordinate').replaceChildren(...names.map((s,i)=>option(/^shoulder_elv_/.test(s)?'|'+s+'|':s,i)))
+  const preferred=pack.lower?'knee_angle_r':pack.row.exercise==='shoulderPress'?'shoulder_elv_r':'elbow_flex_r'
+  $('coordinate').selectedIndex=Math.max(0,names.indexOf(names.includes(previous)?previous:preferred))
+  const m=track.model??{}
+  text('model',[m.name,m.bodies&&m.bodies+' 个刚体',m.muscles&&m.muscles+' 条肌肉'].filter(Boolean).join(' · '))
+}
 function readings(k){
-  const f=pack.output.frames[k]
-  text('value',coordinate(pack.output,k,$('coordinate').selectedIndex))
+  const f=pack.track.frames[k]
+  text('value',coordinate(pack.track,k,$('coordinate').selectedIndex))
   pack.bars.forEach(({value,fill,delta,median},i)=>{
     const entry=lengthChange(f,i,median),p=entry?.percent??0
     value.textContent=entry?entry.mm.toFixed(1)+' mm':'—'
@@ -98,19 +113,21 @@ function readings(k){
   })
 }
 function status(n,s){
-  const label=!s.ok?'暂停':n===6?(s.weak?'弱证据':'回放'):(s.weak?'弱证据推断':'模型推断')
+  const version=n===6?leftVersion:rightVersion
+  const label=!s.ok?'缺测暂停':s.recovered?'遮挡推断':version===6?(s.weak?'弱证据':'回放'):(s.weak?'弱证据推断':'模型推断')
   text('state'+n,label)
-  $('state'+n).className='status '+(!s.ok?'off':s.weak?'weak':'')
+  $('state'+n).className='status '+(!s.ok?'off':s.recovered?'recover':s.weak?'weak':'')
   $('mask'+n).hidden=s.ok
-  text('mask'+n,s.ok?'':'V'+n+' 暂停重建\n'+(s.reason||'本帧缺少可信输入'))
+  text('mask'+n,s.ok?'':'V'+version+' 暂停重建\n'+(s.reason||'本帧缺少可信输入'))
 }
 function render(k){
   if(!pack)return
-  const {row,times,v6,output,lower}=pack,a=v6.state[k],b=output.frames[k]
+  const {row,times,left,output,lower}=pack,a=left.state[k],b=output.frames[k]
   const [before,after]=scene.pose(k,[a.ok,b.ok],lower)
   for(const [n,values] of [[6,before],[7,after]])text('angles'+n,'左 '+fmt(values[0])+'　右 '+fmt(values[1]))
   status(6,a);status(7,b)
-  text('why','V6 · '+(a.reason||v6.label)+'　V7 · '+(b.reason||(b.weak?'弱证据下的模型推断':'约束求解')))
+  text('why','V'+leftVersion+' · '+(a.reason||left.label)+'　V'+rightVersion+' · '+(b.reason||(b.weak?'弱证据下的模型推断':'约束求解')))
+  upgrade?.show(b,scene.propsVisible)
   readings(k)
   text('stamp','原片 '+(row.offset+times[k]).toFixed(3)+' s')
   text('time','PTS '+times[k].toFixed(3)+' s')
@@ -132,32 +149,32 @@ async function open(row,k=0){
   $('clip').value=row.id
   text('position','片段 '+(rows.indexOf(row)+1)+' / '+rows.length+'　·　'+row.id)
   text('title',label(row));text('source',row.source)
-  document.title=label(row)+' · V6 / V7 · Motion Studio'
+  document.title=label(row)+' · V'+leftVersion+' / V'+rightVersion+' · Motion Studio'
   check('view','angle')
   try{
-    stageReady??=stage($('canvas'),local,()=>check('view',''))
+    stageReady??=stage($('canvas'),local,()=>check('view',''),upgrade)
     const [rig,record,{input,output}]=await Promise.all([stageReady,data(row.id,true),data(row.id,false),source(row.id)])
     if(token!==generation)return
     validate(row,input,output)
     const times=timeline(record.raw,record.dense,input)
-    const v6=legacy(row,record)
-    if(v6.state.some((s,i)=>s.ok!==input.frames[i].ok))throw Error('V6 基准已改变，请重新构建本地对照包。')
+    const left=upgrade?upgrade.baseline(input):legacy(row,record)
+    if(left.state.some((s,i)=>s.ok!==input.frames[i].ok))throw Error('基准已改变，请重新构建本地对照包。')
     scene=rig
-    scene.set(v6,output,sex,layer,input)
+    scene.set(left,output,sex,layer,input)
     const lower=row.exercise==='legCurl'||row.exercise==='squat'
-    pack={row,times,v6,output,lower,bars:muscleBars(references(output))}
+    pack={row,times,left,output,lower}
     for(const el of document.querySelectorAll('.joint'))el.textContent=lower?'GLB 屈膝':'GLB 屈肘'
-    const names=output.coordinates??[]
-    $('coordinate').replaceChildren(...names.map((s,i)=>option(/^shoulder_elv_/.test(s)?'|'+s+'|':s,i)))
-    const preferred=lower?'knee_angle_r':row.exercise==='shoulderPress'?'shoulder_elv_r':'elbow_flex_r'
-    $('coordinate').selectedIndex=Math.max(0,names.indexOf(preferred))
-    const m=output.model??{}
-    text('model',[m.name, m.bodies&&m.bodies+' 个刚体',m.muscles&&m.muscles+' 条肌肉'].filter(Boolean).join(' · '))
-    text('v6label',v6.label)
-    const shaft=v6.locked?'两侧背杠均为位置示意，V7 双臂按求解结果回放，未额外锁定握点。':''
+    chooseReadout(output)
+    upgrade?.setup(output,clock,useLeft=>{
+      if(token!==generation||!pack)return
+      chooseReadout(useLeft?input:output)
+      readings(clock.frame)
+    })
+    text('v6label',left.label)
+    const shaft=left.locked?'两侧背杠均为位置示意，未测量接触力。':''
     text('notes',[row.credit,row.note,row.id,'片段 '+row.offset.toFixed(3)+'–'+row.stop.toFixed(3)+' s',shaft].filter(Boolean).join(' · '))
-    coverage(6,v6.state);coverage(7,output.frames)
-    $('nextReview').disabled=nextChange(v6.state,output.frames,-1)===null
+    coverage(6,left.state);coverage(7,output.frames)
+    $('nextReview').disabled=nextChange(left.state,output.frames,-1)===null
     $('frame').max=seek.max=times.length-1
     text('total','/ '+(times.length-1))
     clock.load(times,k)
@@ -184,7 +201,7 @@ $('before').onclick=()=>clock.seek(clock.frame-1)
 $('after').onclick=()=>clock.seek(clock.frame+1)
 $('frame').onfocus=()=>clock.pause()
 $('jump').onsubmit=e=>{e.preventDefault();clock.seek($('frame').valueAsNumber);$('frame').blur()}
-$('nextReview').onclick=()=>{if(pack)clock.seek(nextChange(pack.v6.state,pack.output.frames,clock.frame))}
+$('nextReview').onclick=()=>{if(pack)clock.seek(nextChange(pack.left.state,pack.output.frames,clock.frame))}
 seek.oninput=()=>clock.seek(Number(seek.value))
 function playState(){
   $('play').setAttribute('aria-label',video.paused?'播放':'暂停')
@@ -209,10 +226,11 @@ if(rows.length&&rows.length===window.comparisonIds.length){
   const change=d=>open(rows[($('clip').selectedIndex+d+rows.length)%rows.length])
   $('prevClip').onclick=()=>change(-1);$('nextClip').onclick=()=>change(1)
   const params=new URLSearchParams(location.search)
-  const initial=rows.find(r=>r.id===(params.get('clip')||'pushup'))||rows[0]
+  const initial=rows.find(r=>r.id===(params.get('clip')||(upgrade?'benchPress__d':'pushup')))||rows[0]
   const frame=Number(params.get('k')??(initial.id==='pushup'?129:initial.id==='benchPress__d'?12:0))
   animate();open(initial,Number.isInteger(frame)?frame:0)
 }else{
   text('loading','缺少本地数据')
-  fail('请将 motion-studio-v6 与 motion-studio-v7 两个目录并排保存。')
+  fail('请将 motion-studio-v6 与 motion-studio-v'+rightVersion+' 两个目录并排保存。')
+}
 }

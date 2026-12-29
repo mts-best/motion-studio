@@ -68,7 +68,7 @@ export function createSide(roots){
 
 // A single OrbitControls camera and matched scissor viewports. No event
 // forwarding or separate animation clocks between the two model panels.
-export async function stage(canvas,load,moved){
+export async function stage(canvas,load,moved,upgrade=null){
   const loader=new GLTFLoader().register(parser=>({name:'PaletteOnly',beforeRoot(){
     for(const m of parser.json.materials||[])if(m.pbrMetallicRoughness)delete m.pbrMetallicRoughness.baseColorTexture
   }}))
@@ -78,13 +78,15 @@ export async function stage(canvas,load,moved){
   }))
   const copies={male:clone(roots.male),female:clone(roots.female)}
   const sides=[createSide(roots),createSide(copies)]
+  const props=upgrade?.createProps()
+  if(props)sides[1].scene.add(props)
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))
   renderer.autoClear=false
   const camera=new T.OrthographicCamera(-1,1,1,-1,.02,50)
   const orbit=new OrbitControls(camera,canvas)
   orbit.minZoom=.45;orbit.maxZoom=4;orbit.enablePan=false
-  let height=1,half=1,target=.87,slope=.1,dirty=true,visible=[false,false],exercise,locked,yaw=0
+  let height=1,half=1,target=.87,slope=.1,dirty=true,visible=[false,false],exercise,locked,yaw=0,current,propsVisible=false
   orbit.addEventListener('change',()=>dirty=true)
   orbit.addEventListener('start',moved)
   function resize(){
@@ -110,11 +112,11 @@ export async function stage(canvas,load,moved){
     sides.forEach(s=>{s.select(sex,locked);s.color(exercise,mode)})
     dirty=true
   }
-  function set(v6,output,sex,mode,input){
-    exercise=output.exercise;locked=v6.locked
+  function set(left,output,sex,mode,input){
+    exercise=output.exercise;locked=left.locked;current=output
     const [a,b]=sides.map(s=>s.body)
-    if(v6.state.some(f=>f.ok))a.set(a.fromFrames(v6.poses,v6.angles,locked,null,exercise))
-    if(output.frames.some(f=>f.ok))b.set(b.fromFrames(v7Frames(output),null,false,null,exercise))
+    if(left.state.some(f=>f.ok))a.set(a.fromFrames(left.poses,left.angles??null,!!left.angles&&locked,null,exercise))
+    if(output.frames.some(f=>f.ok))b.set(b.fromFrames((upgrade?.frames??v7Frames)(output),null,false,null,exercise))
     const horizontal=['supine','prone','pushup'].includes(output.posture)||['benchPress','pushup'].includes(exercise)
     const overhead=['shoulderPress','latPulldown'].includes(exercise)
     yaw=(output.yawDeg??0)*Math.PI/180
@@ -126,10 +128,11 @@ export async function stage(canvas,load,moved){
     look('angle')
   }
   function pose(k,flags,lower){
-    visible=flags;dirty=true
+    visible=flags;dirty=true;propsVisible=false
     return sides.map((s,i)=>{
       if(!visible[i])return [null,null]
       s.body.pose(k)
+      if(i===1&&props)propsVisible=props.update(s.body.current,current,k).length>0
       return s.measure(lower)
     })
   }
@@ -146,5 +149,5 @@ export async function stage(canvas,load,moved){
     }
     dirty=false
   }
-  return {set,style,pose,look,draw}
+  return {set,style,pose,look,draw,get propsVisible(){return propsVisible}}
 }

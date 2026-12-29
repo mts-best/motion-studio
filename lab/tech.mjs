@@ -4,6 +4,7 @@ const repo='https://github.com/mts-best/motion-studio/'
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const link=x=>repo+(x.startsWith('#')?'issues/'+x.slice(1):'blob/main/'+x)
 const replay=tree=>tree.runs.findLast(r=>r.metrics?.kind==='opensimReplay')?.metrics
+const recovery=tree=>tree.runs.findLast(r=>r.metrics?.kind==='opensimReplayV8')?.metrics
 export function milestones(tree){
   const has=id=>tree.algorithms.some(a=>a.id===id)
   const result=id=>tree.runs.find(r=>r.id===id)?.metrics
@@ -59,14 +60,15 @@ export function techLinks(tree){
     ...(tree.runs.some(r=>r.id==='actions-revised')?
       ['**[31 类动作自动识别](../lab/recognition/README.md)**　[逐片结果](../lab/recognition/results.json) · [33 点与 133 点辅助对照](../lab/recognition/pose-pair.json) · [独立复核 #19]('+link('#19')+')','']:[]),
     ...(replay(tree)?['**[V6 → V7 · OpenSim 离线重建](../v7/README.md)**　[同片回放指标](../v7/metrics.json) · 逐帧核对显示状态与腕部跳变，未验证真实三维精度。','']:[]),
+    ...(recovery(tree)?['**[V7 → V8 · 卧推遮挡与器材](../v8/README.md)**　[分动作指标](../v8/metrics.json) · 将遮挡推断单独标明，肩胛、腰椎和胸椎分段回放。','']:[]),
     '**本轮实验**　'+trials(tree).map(([title,note,ref])=>
       '['+title+']('+(ref.startsWith('#')?link(ref):'../'+ref)+') · '+note).join('　/　')]
 }
 export function renderTech(tree,live=false){
   const first=tree.runs.find(r=>r.id==='actions-first')?.metrics
   const latest=tree.runs.find(r=>r.id==='actions-revised')?.metrics
-  const v7=replay(tree)
-  const w=1240,h=(latest&&first?1130:1030)+(v7?142:0)
+  const v7=replay(tree),v8=recovery(tree)
+  const w=1240,h=(latest&&first?1130:1030)+(v7?142:0)+(v8?142:0)
   const out=[`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="msTitle msDesc" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
 <title id="msTitle">Motion Studio 技术树</title>
 <desc id="msDesc">从真人视频出发，展示人体重建、肌肉分析、动作解析、真人复测四条开发路线，以及录像计次、动作纠错和虚拟机位实验。图例区分已实现、实验和待解决事项。</desc>
@@ -182,7 +184,7 @@ export function renderTech(tree,live=false){
     })
   })
   if(v7)anchor('v7/README.md',()=>{
-    const y=h-200,c='#8FC2FF',mint='#64E5D0'
+    const y=h-200-(v8?142:0),c='#8FC2FF',mint='#64E5D0'
     const {coverage:cov,wrist}=v7
     label(38,y+48,'三维重建',20,'#F2F7FF',700)
     label(38,y+77,'V6 → V7',16,c,700)
@@ -205,6 +207,28 @@ export function renderTech(tree,live=false){
       label(x+70,y+69,values.join(' → ')+' 次',21,c,700)
     }
     label(733,y+103,v7.steps+' 对相邻帧 · 同片更换体型，样本不重复计入',15,'#BDD4DF')
+  })
+  if(v8)anchor('v8/README.md',()=>{
+    const y=h-200,c='#C7ABFF',m=v8.coverage
+    label(38,y+48,'遮挡推断',20,'#F2F7FF',700)
+    label(38,y+77,'V7 → V8',16,c,700)
+    rect(192,y,1012,122,14,'#1D233E',c,'stroke-opacity=".74"')
+    icon(217,y+34,1,c)
+    label(243,y+41,'肩胛与脊柱',21,'#F4F8FD',700)
+    label(243,y+68,'分段姿态估计',16,'#D4D9EE')
+    label(243,y+98,'器材接触示意',15,c)
+    line('M408 '+(y+18)+'v86','#424866',1)
+    label(436,y+32,'可回放帧 · 同一批 '+v8.clips+' 段样片',15,'#CBD0E8')
+    label(436,y+65,m.v7+' → '+m.v8+' / '+m.total,21,c,700)
+    label(436,y+99,'V8 仍暂停 '+(m.total-m.v8)+' 帧',15,'#C5CDE0')
+    line('M705 '+(y+18)+'v86','#424866',1)
+    label(733,y+32,'卧推 · 仅新版可显示的帧',15,'#CBD0E8')
+    for(const [i,[name,n]] of [['哑铃卧推',v8.dumbbell],['杠铃卧推',v8.bar]].entries()){
+      const x=733+i*220
+      label(x,y+68,name,17,'#D6E6F6')
+      label(x+93,y+69,'+'+n+' 帧',21,c,700)
+    }
+    label(733,y+99,'全组新增 '+m.only8+' 帧中，'+m.recoveredNew+' 帧来自遮挡推断',15,'#C5CDE0')
   })
   line('M36 '+(h-59)+'H1204','#263E58',1.3)
   label(38,h-25,live?'点击节点查看代码、实验和开放问题':'路线表示功能演进  ·  评分仅针对已有参照的开发样本',16,'#A8C2DF')
