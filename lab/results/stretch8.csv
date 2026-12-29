@@ -1,0 +1,9 @@
+id,frames,expected,baseline,candidate
+legSwing__clip,126,6,5,6
+quadStretch__clip,144,9.6,0,
+quadStretch__alternateClip,111,7.4,1.4,3.8667
+shoulderStretch__clip,122,8.1,7.7333,7.7333
+shoulderStretch__alternateClip,131,8.75,7.8667,8.6667
+childPose__clip,94,4.4,5.4667,4.6667
+hamstringStretch__clip,209,13.9,13.8667,13.8667
+lyingLegRaise__negative,164,0,0,0

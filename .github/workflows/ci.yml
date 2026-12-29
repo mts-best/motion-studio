@@ -44,6 +44,8 @@ jobs:
           node lab/explore/period/test.mjs
           node lab/explore/feedback/check.mjs
           node lab/explore/stretch/test.mjs
+          node lab/explore/dense/replay.mjs --summary
+          node lab/explore/snapshot.mjs
           node lab/multiview/check.mjs
           node test/lab-flow.mjs
           node test/dense-viewer.mjs

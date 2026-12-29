@@ -1,0 +1,86 @@
+[
+  {
+    "id": "legSwing__clip",
+    "exercise": "legSwing",
+    "mode": "reps",
+    "url": "https://www.dvidshub.net/video/551823/sagittal-leg-swing",
+    "offset": 16.5,
+    "stop": 24.82,
+    "frames": 126,
+    "expected": 6
+  },
+  {
+    "id": "quadStretch__clip",
+    "exercise": "quadStretch",
+    "mode": "hold",
+    "url": "https://www.dvidshub.net/video/699175/quad-stretch",
+    "offset": 1,
+    "stop": 10.6,
+    "crop": "scale=640:480,setsar=1,crop=282:376:0:52",
+    "frames": 144,
+    "expected": 9.6
+  },
+  {
+    "id": "quadStretch__alternateClip",
+    "exercise": "quadStretch",
+    "mode": "hold",
+    "url": "https://www.dvidshub.net/video/699175/quad-stretch",
+    "offset": 13.8,
+    "stop": 21.2,
+    "crop": "scale=640:480,setsar=1,crop=282:376:0:52",
+    "frames": 111,
+    "expected": 7.4
+  },
+  {
+    "id": "shoulderStretch__clip",
+    "exercise": "shoulderStretch",
+    "mode": "hold",
+    "url": "https://www.dvidshub.net/video/699176/shoulder-stretch",
+    "offset": 11.4,
+    "stop": 19.5,
+    "crop": "scale=640:480,setsar=1,crop=310:376:0:52",
+    "frames": 122,
+    "expected": 8.1
+  },
+  {
+    "id": "shoulderStretch__alternateClip",
+    "exercise": "shoulderStretch",
+    "mode": "hold",
+    "url": "https://www.dvidshub.net/video/699176/shoulder-stretch",
+    "offset": 0.25,
+    "stop": 9,
+    "crop": "scale=640:480,setsar=1,crop=310:376:0:52",
+    "frames": 131,
+    "expected": 8.75
+  },
+  {
+    "id": "childPose__clip",
+    "exercise": "childPose",
+    "mode": "hold",
+    "url": "https://www.dvidshub.net/video/753717/child-pose",
+    "offset": 7.7,
+    "stop": 13.9,
+    "frames": 94,
+    "expected": 4.4
+  },
+  {
+    "id": "hamstringStretch__clip",
+    "exercise": "hamstringStretch",
+    "mode": "hold",
+    "url": "https://www.dvidshub.net/video/551153/trx-active-straight-leg-raises",
+    "offset": 21.3,
+    "stop": 35.2,
+    "frames": 209,
+    "expected": 13.9
+  },
+  {
+    "id": "lyingLegRaise__negative",
+    "exercise": "lyingLegRaise",
+    "mode": "reps",
+    "url": "https://www.dvidshub.net/video/551841/supine-straight-leg-raise",
+    "offset": 23.4,
+    "stop": 34.3,
+    "frames": 164,
+    "expected": 0
+  }
+]
