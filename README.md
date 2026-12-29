@@ -1,6 +1,6 @@
 # 动作研究室 · Motion Studio
 
-[数据、模型与参考资源](docs/resources.md) · [邀请协作者与第一次提交](docs/collaboration.md) · [贡献指南](CONTRIBUTING.md) · [提问题或建议](https://github.com/mts-best/motion-studio/issues/new/choose)
+[参考项目与数据总表](docs/resources.md) · [按动作找数据](docs/resources.md#按动作选择候选数据) · [邀请协作者与第一次提交](docs/collaboration.md) · [贡献指南](CONTRIBUTING.md) · [提问题或建议](https://github.com/mts-best/motion-studio/issues/new/choose)
 
 在浏览器中导入单人健身视频，对照原片与三维肌骨人体，逐帧查看关节角、动作阶段和参与肌群。内置杠铃背蹲还可以比较不同负重假设下的 OpenSim 肌肉拉力估计。
 
@@ -59,6 +59,8 @@ node server.cjs
 | [哑铃侧平举](public/assets/raise.mp4) | 125 / 125 | 4 | 上臂相对躯干 95.7° | [JSON](public/assets/raise-record.json) |
 | [仿真侧面测试片](public/assets/sample.mp4) | 48 / 48 | 1 | 屈膝 88.5° | [JSON](test/records/sample.json) |
 
+**弯举和侧平举**　[真人片段测试](docs/exercises.md#真人上肢片段的回放检查)覆盖角度、计次、三维回放和逐帧 CSV。两者使用肌肉教学标签。当前训练过的肌电估计仅适用于深蹲，详见[肘部肌电与肩外展的候选数据](docs/resources.md#按动作选择候选数据)。
+
 **为什么保留未约束回放**　最后一行的来源是 Moco 仿真，原始模型膝屈曲峰值 100.0°。仅由这段渲染图像重估得到 88.5°，峰值相差 11.5°。在未约束的重建中两踝最大高差 24.9 cm，最小横向有符号间距约 −7.0 cm，出现了交叉。加约束后模型踝间距为 29.85 cm、等高。这个改进来自几何假设，不能用于证明个体测量精度。真人样本也不具备评价角度精度的地面真值。
 
 ## 复现与开发
@@ -74,9 +76,10 @@ node test/records/check.mjs
 node test/study.mjs
 node test/retarget/backbar.cjs
 node test/retarget/support.cjs
-node test/retarget/support.cjs public/assets/squat-record.json --bar
-node test/retarget/support.cjs public/assets/curl-record.json
-node test/retarget/support.cjs public/assets/raise-record.json
+node test/retarget/support.cjs public/assets/squat-record.json --bar --fixture
+node test/retarget/support.cjs public/assets/curl-record.json --fixture
+node test/retarget/support.cjs public/assets/raise-record.json --fixture
+node test/activity.mjs
 npm start
 ~~~
 
