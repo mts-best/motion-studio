@@ -25,7 +25,7 @@ assert.equal(registry.schema,1)
 const evaluation = evaluate(registry)
 const {tree,results} = evaluation
 assert.equal(milestones(tree).length,4)
-assert.equal((renderTech(tree,true).match(/<a href=/g)||[]).length,17)
+assert.equal((renderTech(tree,true).match(/<a href=/g)||[]).length,20)
 assert(!/<script|href=|<foreignObject/.test(renderTech(tree)))
 assert(results instanceof Map)
 const graphic=renderTech(tree)

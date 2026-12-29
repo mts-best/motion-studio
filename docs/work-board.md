@@ -4,9 +4,19 @@
 
 **当前要解决的问题**　用户选定一次参考动作后，能否看出自己第几次、哪个阶段、哪个关节相差多少，并回到两段原片核实？看板按交接节点更新，实时分支、评审和测试状态见 GitHub。
 
+## 录像计次、动作复核与多机位验证
+
+冻结起点 [8d1dfa2](https://github.com/mts-best/motion-studio/commit/8d1dfa293f44f5e2de8447c613a22116ed89194f)。主线维护单片复核入口、时间轴定位、版本与发布。候选与现有算法同帧比较，保留既有 CSV 和双片分段。旧样本能检验回归，独立验收单列。
+
+| 优先级 | 主线交付 | 独立复核与验收条件 |
+| --- | --- | --- |
+| P0 · [录像计次 #12](https://github.com/mts-best/motion-studio/issues/12) | 比较 61 段中的计次、计时、负例与无标注项。分开报告从中途开始的录像 | [lh912 复验 #8](https://github.com/mts-best/motion-studio/issues/8#issuecomment-8178316806)。固定既有窗口和首末残次口径，记录新增错误与拒判 |
+| P0 · [动作复核 #17](https://github.com/mts-best/motion-studio/issues/17) | 深蹲、过顶推举和杠铃划船。检查同侧的可见关节，在原片上定位动作差异 | lh912 核实机位、证据与拒判。转折匹配、受控扰动、教练标注的错误分类分别报告 |
+| P1 · 多机位验证 | 用同一批动作做 Pose2Sim 虚拟投影，比较相机夹角、不同步、遮挡和第三机位补偿 | 保留单机位拒判与模拟输入说明。缺少同步标定的多机位实拍，不能报告人体三维测量精度 |
+
 ## 上游项目对照
 
-[任务 #16](https://github.com/mts-best/motion-studio/issues/16) 冻结基线 `eefaf9d`。开发负责 Sports2D 与原片时钟核对，对话与派工负责 Repchek 计次和起算条件，需求与架构负责 MotionCoach 双片映射。主代理负责统一评测、登记版本和[科技树](development-tree.md)。[三项对照](upstream-results.md)均已完成。[lh912 已独立复测](https://github.com/mts-best/motion-studio/issues/16#issuecomment-8177835629)俯卧撑、弯举和登山跑。下一步在原任务下复核 Sports2D 主体轨迹的缺失处理和摆腿、引体变化。开发试验不直接改变网页默认行为。
+[任务 #16](https://github.com/mts-best/motion-studio/issues/16) 冻结基线 `eefaf9d`。开发负责 Sports2D 与原片时钟核对，对话与派工负责 Repchek 计次和起算条件，需求与架构负责 MotionCoach 双片映射。主代理负责统一评测、登记版本和[科技树](development-tree.md)。[三项对照](upstream-results.md)均已完成。[lh912 已独立复测](https://github.com/mts-best/motion-studio/issues/16#issuecomment-8177835629)俯卧撑、弯举和登山跑。[Sports2D 公开表复核](https://github.com/mts-best/motion-studio/issues/16#issuecomment-8178219177)已完成，未重跑模型。开发试验不直接改变网页默认行为。
 
 ## 版本与分支
 

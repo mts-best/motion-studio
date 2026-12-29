@@ -2,6 +2,10 @@
 
 [分工看板](work-board.md) · [验收标准](acceptance.md) · [操作和读数](paired-video.md) · [GitHub CI](https://github.com/mts-best/motion-studio/actions) · [版本历史](https://github.com/mts-best/motion-studio/commits/main/)
 
+## 本轮验收基线
+
+[交付分工](work-board.md)以 `8d1dfa2` 为冻结起点。单片只比较同一时钟下的原始 33 点记录。首批 36 段计次正例相符 16 段，计时 3/4。扩充至 61 段后为 20/45 和 4/10，另 1 段负例、5 段无参照。新增验证分别记录改善、退化、被拒绝的样本、重叠选段和模拟输入。
+
 ## 上游姿态、计数与双片分析
 
 [完整实测和失败案例](upstream-results.md) · [独立复跑](https://github.com/mts-best/motion-studio/issues/16#issuecomment-8177835629)

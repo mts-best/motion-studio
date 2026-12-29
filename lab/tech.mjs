@@ -39,24 +39,36 @@ export function milestones(tree){
       candidate('sports2d-v1','Sports2D',sportNote,'lab/sports2d/README.md')]
   ]
 }
+function trials(tree){
+  const run=id=>tree.runs.find(r=>r.id===id)?.metrics
+  const current=run('r61-mp33')?.reps, next=run('r61-recorded')?.reps
+  const form=run('form-seven'), views=run('virtual-seven')
+  return [
+    ['录像计次',next&&current?'相符 '+current.pass+'/'+current.n+' → '+next.pass+'/'+next.n:'截头、停顿与回位',next?'lab/counting/README.md':'#12',next?1:2],
+    ['动作纠错',form?'可测 '+form.measured+'/'+form.total+' 段 · 暂无教练盲标':'深蹲 · 推举 · 杠铃划船',form?'lab/form/README.md':'#17',form?1:2],
+    ['Pose2Sim',views?'虚拟双机位 · '+views.points.toLocaleString('en-US')+' 个点':'虚拟机位 · 预检几何误差',views?'lab/multiview/README.md':'docs/work-board.md',views?1:2]
+  ]
+}
 export function techLinks(tree){
   return ['图中连线表示能力的延伸。点击下表可查看实现、实测或待修问题。','',
     '| 路线 | 起点 | 扩展 | 分支一 | 分支二 |','| --- | --- | --- | --- | --- |',
     ...milestones(tree).map(([,name,...items])=>'| '+name+' | '+items.map(([title,,ref])=>
-      '['+title+']('+(ref.startsWith('#')?link(ref):'../'+ref)+')').join(' | ')+' |')]
+      '['+title+']('+(ref.startsWith('#')?link(ref):'../'+ref)+')').join(' | ')+' |'),'',
+    '**本轮实验**　'+trials(tree).map(([title,note,ref])=>
+      '['+title+']('+(ref.startsWith('#')?link(ref):'../'+ref)+') · '+note).join('　/　')]
 }
 export function renderTech(tree,live=false){
-  const w=1240,h=914
+  const w=1240,h=1030
   const out=[`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-labelledby="msTitle msDesc" font-family="Segoe UI, Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
 <title id="msTitle">Motion Studio 技术树</title>
-<desc id="msDesc">从真人视频出发，展示人体重建、肌肉分析、动作解析、真人复测四条开发路线。图例区分已实现、实验和待解决事项。</desc>
+<desc id="msDesc">从真人视频出发，展示人体重建、肌肉分析、动作解析、真人复测四条开发路线，以及录像计次、动作纠错和虚拟机位实验。图例区分已实现、实验和待解决事项。</desc>
 <defs>
   <linearGradient id="field" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#101F36"/><stop offset="1" stop-color="#080F20"/></linearGradient>
   <linearGradient id="start" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#17444F"/><stop offset="1" stop-color="#102137"/></linearGradient>
   <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#759aba" opacity=".18"/></pattern>
 </defs>
-<rect width="1240" height="914" rx="24" fill="url(#field)"/>
-<rect width="1240" height="914" rx="24" fill="url(#dots)"/>`]
+<rect width="1240" height="${h}" rx="24" fill="url(#field)"/>
+<rect width="1240" height="${h}" rx="24" fill="url(#dots)"/>`]
   const paint=s=>out.push(s)
   const label=(x,y,text,size,colour='#F1F7FF',weight=500,anchor='start',extra='')=>
     paint(`<text x="${x}" y="${y}" fill="${colour}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" ${extra}>${escape(text)}</text>`)
@@ -132,8 +144,18 @@ export function renderTech(tree,live=false){
     }))
   }
   line('M36 855H1204','#263E58',1.3)
-  label(38,889,live?'点击节点查看代码、实验和开放问题':'路线表示功能演进  ·  评分仅针对已有参照的开发样本',16,'#A8C2DF')
-  label(1204,889,tree.datasets.length+' 份数据    /    '+tree.algorithms.length+' 个算法版本    /    '+tree.runs.length+' 次运行',17,'#D5E5FA',600,'end')
+  label(38,899,'专项实验',20,'#F2F7FF',700)
+  label(38,928,'本轮迭代',15,'#B6CBE3')
+  trials(tree).forEach(([title,note,target,state],i)=>anchor(target,()=>{
+    const x=192+344*i,c=['#50E2CD','#BEA3FF','#7FB9FF'][i]
+    rect(x,872,324,80,14,'#14253C',c,'stroke-opacity=".68"'+(state===2?' stroke-dasharray="5 5"':''))
+    icon(x+25,899,state,c)
+    label(x+46,905,title,21,'#F4F8FD',700)
+    label(x+46,932,note,16,'#BDCEE3')
+  }))
+  line('M36 971H1204','#263E58',1.3)
+  label(38,1005,live?'点击节点查看代码、实验和开放问题':'路线表示功能演进  ·  评分仅针对已有参照的开发样本',16,'#A8C2DF')
+  label(1204,1005,tree.datasets.length+' 份数据    /    '+tree.algorithms.length+' 个算法版本    /    '+tree.runs.length+' 次运行',17,'#D5E5FA',600,'end')
   paint('</svg>')
   return out.join('\n')+'\n'
 }

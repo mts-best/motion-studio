@@ -15,6 +15,8 @@
 | 动作解析 | [20 个动作模板](../docs/paired-video.md) | [31 个动作模板](../docs/movements.md) | [Repchek](../lab/repchek/README.md) | [MotionCoach](../lab/motioncoach/README.md) |
 | 真人复测 | [43 段实拍](../docs/real-video-validation.md) | [61 段实拍](../docs/dense-results.md) | [RTMW 133 点](../docs/dense-results.md) | [Sports2D](../lab/sports2d/README.md) |
 
+**本轮实验**　[录像计次](https://github.com/mts-best/motion-studio/issues/12) · 截头、停顿与回位　/　[动作纠错](https://github.com/mts-best/motion-studio/issues/17) · 深蹲 · 推举 · 杠铃划船　/　[Pose2Sim](../docs/work-board.md) · 虚拟机位 · 预检几何误差
+
 ## 定位与对齐误差
 
 基线在左，候选在右，误差越小越好。只比较双方共同覆盖的观测。同轨变速按有共同帧的片段等权，每段先取共同帧平均绝对误差，详见[按帧统计](../lab/retime/README.md)。
