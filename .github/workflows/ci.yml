@@ -33,6 +33,7 @@ jobs:
         run: |
           node test/catalog.mjs
           node test/equipment-catalog.mjs
+          node test/shared-equipment.mjs
           node test/side-observation.mjs
           node test/seat-pivot.mjs
           node test/observation.mjs

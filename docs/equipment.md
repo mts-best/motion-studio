@@ -1,6 +1,6 @@
 # 器材说明与分侧观察
 
-[本地器材目录](http://127.0.0.1:8787/catalog.html?feature=equipment) · [回放说明](../wholebody/viewer/README.md) · [复测记录](verification.md) · [侧别代码](../src/side-observation.js)
+[在线器材目录](https://mts-best.github.io/motion-studio/) · [本地器材目录](http://127.0.0.1:8787/catalog.html?feature=equipment) · [回放说明](../wholebody/viewer/README.md) · [复测记录](verification.md) · [侧别代码](../src/side-observation.js)
 
 启动本地服务后打开目录，展开「器材说明」，核对器材、接触位置、练法和肌群。通过该行的「导入分析」打开视频时，导入框会选好对应练法。也可以在导入框按动作选择器材。目录中有 12 个精确对应的条目，其中 11 个可使用已有分析模板。站姿绳索弯举目前只提供资料。视频不会自动识别品牌、机型、配重或真实接触。
 
@@ -35,6 +35,10 @@
 1. 背杠深蹲用给定的杠位、72 cm 握距和双脚支撑重建手臂。查看[重定向说明](retarget.md)。腕点深度突变不会把模型手臂拉离杠铃。观测异常仍会标出，结果不能证明真人保持握杠。
 2. 坐姿腿屈伸和坐姿腿弯举用同一侧髋到膝的二维投影方向检查持续偏移。小腿和脚仍可自由摆动。滚垫遮挡、视角不合适或画面尺度变化大时放弃判断。这项检查不追踪转轴，不强制修改骨架，无法区分所有镜头运动与真实位移。俯卧腿弯举不套用坐姿规则。
 3. 其他练法只提供参考和已有模板的测角。绳头可分开，两只哑铃可以独立移动，不能统一按一根横杆锁死。缺少可靠器材位置时不反推接触或负重。
+
+## 共享目录
+
+GitHub Pages 仅部署 `gh-pages` 分支根目录的 `index.html` 和空的 `.nojekyll`。主分支的 [同一 HTML](equipment/index.html) 可下载后离线打开。运行 `node catalog/build-equipment.mjs` 生成，运行 `node test/shared-equipment.mjs` 验证。公开目录不包含上传接口、私有视频或姿态回放。
 
 ## 复现
 

@@ -3,13 +3,13 @@
 import {profiles} from './equipment.js'
 
 const guides=new Map(profiles.flatMap(profile=>profile.catalogIds.map(id=>[id,profile])))
-const groups = {
+export const groups = {
   abdominals:'腹肌', abductors:'髋外展肌群', adductors:'髋内收肌群', biceps:'肱二头肌',
   calves:'小腿肌群', chest:'胸肌', forearms:'前臂肌群', glutes:'臀肌', hamstrings:'腘绳肌',
   lats:'背阔肌', 'lower back':'下背部', 'middle back':'中背部', neck:'颈部',
   quadriceps:'股四头肌', shoulders:'肩部', traps:'斜方肌', triceps:'肱三头肌'
 }
-const equipment = {
+export const equipment = {
   bands:'弹力带', barbell:'杠铃', 'body only':'自重', cable:'绳索', dumbbell:'哑铃',
   'e-z curl bar':'曲杆杠铃', 'exercise ball':'健身球', 'foam roll':'泡沫轴',
   kettlebells:'壶铃', machine:'固定器械', 'medicine ball':'药球', other:'其他器械'
@@ -17,11 +17,11 @@ const equipment = {
 const quickGear=['','body only','dumbbell','barbell','cable','machine']
 const standaloneGear={tyson:'body only',wallSit:'body only'}
 const standaloneMuscles={quadStretch:['quadriceps'],wallSit:['quadriceps','glutes'],tyson:['chest','triceps','shoulders']}
-const categories = {
+export const categories = {
   strength:'力量训练', stretching:'拉伸', cardio:'有氧运动', powerlifting:'力量举',
   'olympic weightlifting':'奥林匹克举重', plyometrics:'增强式训练', strongman:'大力士项目'
 }
-const levels = {beginner:'初级', intermediate:'中级', expert:'高级'}
+export const levels = {beginner:'初级', intermediate:'中级', expert:'高级'}
 const synonyms = {
   'body only':'徒手 bodyweight', machine:'器械 固定式器械 器械式 健身器械 机器',
   cable:'拉力器 龙门架 拉索 钢索 滑轮 绳索器械', bands:'阻力带 弹力绳',
@@ -348,7 +348,8 @@ async function load(file){
   if(!response.ok)throw Error(file)
   return response.json()
 }
-if(typeof document!=='undefined'){
+// The single-file edition bundles the same search functions with its own data.
+if(typeof document!=='undefined'&&typeof MOTION_SHARED_CATALOG==='undefined'){
   Promise.all([load('exercise-catalog'),load('movement-support')])
     .then(([catalog,templates])=>mount(catalog,templates))
     .catch(error=>{

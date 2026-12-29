@@ -2,6 +2,10 @@
 
 [分工看板](work-board.md) · [验收标准](acceptance.md) · [操作和读数](paired-video.md) · [GitHub CI](https://github.com/mts-best/motion-studio/actions) · [版本历史](https://github.com/mts-best/motion-studio/commits/main/)
 
+## 可分享器材目录
+
+[在线目录](https://mts-best.github.io/motion-studio/) 使用独立发布分支。核对分支只包含单个 HTML 和空的 `.nojekyll`，对公开 HTTPS 页面检查 HTTP 200。Node 执行内嵌脚本测试默认器材筛选、12 条指南、切换 897 项资料、全文检索、翻页和离线使用，未实测浏览器排版。
+
 ## 器材说明与左右分侧观察
 
 [使用说明](equipment.md)覆盖 12 条器材指引，精确映射到 11 个可导入目录条目，绳索弯举仅作资料。原始观测、主计次、肌电和力值不被这些检查覆盖。两路回放在 61 段、10,721 帧上保持已有计次或计时结果。以下为工程回归，使用已保存观测，未重做检测或标注。界面由 Node 模拟操作，未做浏览器实机验收。

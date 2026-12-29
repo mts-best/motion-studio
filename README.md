@@ -2,6 +2,10 @@
 
 在浏览器中导入单人健身视频，对照原片与三维肌骨人体，逐帧查看关节角、动作阶段和参与肌群。内置杠铃背蹲还可以比较不同负重假设下的 OpenSim 肌肉拉力估计。
 
+**[在线查看器材与动作目录](https://mts-best.github.io/motion-studio/)**　·　[下载本地版 ZIP](https://github.com/mts-best/motion-studio/archive/refs/heads/main.zip)　·　[单文件离线目录](https://raw.githubusercontent.com/mts-best/motion-studio/main/docs/equipment/index.html)
+
+在线版仅提供目录和器材说明。分析自己的视频请下载 ZIP 并完整解压，安装 Node.js 24 后，在 Windows 双击 `Start.cmd`，其他系统可在解压目录运行 `node server.cjs`。打开终端显示的本地网址。运行已构建的分析页无需安装开发依赖。下载包包含三维男女模型和公开示例，不包含 61 段本地实拍回放与私人数据。
+
 **[开发树与实验数据](docs/development-tree.md)**　·　[探索科技树](https://github.com/mts-best/motion-studio/blob/explore/docs/development-tree.md)　·　[研究记录](https://github.com/mts-best/motion-studio/tree/explore/lab/explore)　·　[版本工具](lab/README.md)　·　[开源项目实测](docs/upstream-results.md)　·　[协作看板](docs/work-board.md)　·　[提交问题](https://github.com/mts-best/motion-studio/issues/new/choose)
 
 [![运动分析技术树，从真人视频到人体重建、肌肉分析、动作解析和真人复测](docs/tech-tree.svg)](docs/development-tree.md)
