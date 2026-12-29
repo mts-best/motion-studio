@@ -18,7 +18,7 @@ export function milestones(tree){
   const candidate=(id,title,note,ref)=>[title,note||(has(id)?'待登记实测结果':'已锁定对照方案'),has(id)?ref:'docs/reference-projects.md',note?1:2]
   return [
     ['#50E2CD','人体重建',
-      ['骨架重定向','真人视频驱动三维人体','docs/retarget.md'],
+      ['骨架重定向','卧姿与静蹲校正 · 异常帧复核','docs/retarget.md'],
       ['骨长标定','关节约束与肌肉形变','calibration/README.md'],
       ['男女肌骨模型','同帧切换 · 118 个关节','docs/physiques.md'],
       has('equipment-v1')?['器材识别与分侧观察','61 段复测 · 2 段背蹲启用杆线','equipment/README.md',1]:

@@ -31,7 +31,7 @@
 <section class="workspace">
 <div id="stage">
 <div class="scene"><div id="screen" hidden><div id="screenCredit"></div><div id="frame"><canvas id="overlay"></canvas></div><div id="landmarks" hidden><button id="density" title="切换 MediaPipe 33 点与 RTMW 133 点">133 点</button><button id="face" title="面部被遮挡，位置为推断">面部</button></div><button class="subtle" id="overlayBtn">隐藏关键点</button></div>
-<div id="viewport"><canvas id="vis" aria-label="拖动旋转三维人体，滚轮缩放"></canvas><div id="loading">加载本地人体模型…</div></div></div>
+<div id="viewport"><canvas id="vis" aria-label="拖动旋转三维人体，滚轮缩放"></canvas><div id="loading">加载本地人体模型…</div><div id="poseWarning" role="status" hidden></div></div></div>
 <div id="topbar"><div><h1 id="title">自重深蹲</h1><div class="source" id="source">OpenSim Moco · 纯仿真</div></div><div class="tools"><button id="solve" hidden>OpenSim IK</button><button id="bar" hidden title="用模型补全背杠手臂姿势，杠铃重量未知">背杠</button><button id="support" hidden title="深蹲按双脚固定和双腿对称重建，点击切换原始姿态估计">双脚支撑</button><button id="showRaw" hidden>隐藏原片</button><button id="bones">骨骼</button><button id="reset" title="复位视角" aria-label="复位视角"><svg><use href="#resetIcon"/></svg></button></div></div>
 <div class="stagefoot"><div id="views"><button data-view="source" id="match" hidden>近似原视角</button><button data-view="front">正面</button><button data-view="side">侧面</button><button data-view="back">背面</button><button class="on" data-view="angle">斜视</button></div><span class="guide">拖动旋转 · 滚轮缩放</span>
 <div class="seg" id="physique" role="group" aria-label="切换教学体型" aria-describedby="physiqueHelp" title="同源肌骨图谱的两种教学体型，切换不会重新估算肌力">

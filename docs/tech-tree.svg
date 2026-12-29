@@ -91,7 +91,7 @@
 <path d="M-4 0l3 3 6-7" fill="none" stroke="#0B1628" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" />
 </g>
 <text x="289" y="216" fill="#F4F8FD" font-size="23" font-weight="700" text-anchor="start" >骨架重定向</text>
-<text x="289" y="248" fill="#BDCEE3" font-size="16" font-weight="500" text-anchor="start" >真人视频驱动三维人体</text>
+<text x="289" y="248" fill="#BDCEE3" font-size="16" font-weight="500" text-anchor="start" >卧姿与静蹲校正 · 异常帧复核</text>
 <rect x="566" y="153" width="229" height="116" rx="14" fill="#14253C" stroke="#50E2CD" stroke-width="1.5" stroke-opacity=".62"/>
 <text x="584" y="180" fill="#50E2CD" font-size="15" font-weight="700" text-anchor="start" >个体化</text>
 <g transform="translate(770 175)">

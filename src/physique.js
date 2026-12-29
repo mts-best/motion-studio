@@ -2,6 +2,7 @@
 // palette cells, but NOT bind positions or skin weights. See docs/physiques.md.
 import {Quaternion,Vector3} from 'three'
 import {retarget} from './retarget.js'
+import {isBenchGuide} from './bench-guide.js'
 
 export const PHYSIQUES=Object.freeze({
   male:'./assets/body.glb',
@@ -144,7 +145,7 @@ export function createPhysiques(roots,initial='male'){
   if(roots.male===roots.female)throw Error('请分别载入两种体型。')
   const models={male:bindModel(roots.male),female:bindModel(roots.female)}
   const paired=new WeakMap(),transfer=squatTransfer(models.male,models.female)
-  let kind,frame=-1,anchor,overhead=false
+  let kind,frame=-1,anchor,overhead=false,bench=false
   function select(next){
     if(!Object.hasOwn(models,next))throw RangeError('未知体型')
     if(kind===next)return
@@ -157,7 +158,7 @@ export function createPhysiques(roots,initial='male'){
     // retarget reads the immutable inverse bind matrices, never the last pose.
     const track=retarget(models.male.root,frames,angles,bar,ik)
     paired.set(track,{female:retarget(models.female.root,frames,angles,bar,ik,'female'),
-      anchor:overheadMoves.has(exercise)?'thigh':floorAnchors.get(exercise),overhead:overheadMoves.has(exercise)})
+      bench:isBenchGuide(frames),anchor:overheadMoves.has(exercise)?'thigh':floorAnchors.get(exercise),overhead:overheadMoves.has(exercise)})
     return track
   }
   function set(track){
@@ -165,6 +166,7 @@ export function createPhysiques(roots,initial='male'){
     const pairedTrack=paired.get(track)
     anchor=pairedTrack.anchor
     overhead=!!pairedTrack.overhead
+    bench=!!pairedTrack.bench
     models.male.set(track,anchor)
     models.female.set(pairedTrack.female,anchor)
     frame=-1
@@ -173,6 +175,6 @@ export function createPhysiques(roots,initial='male'){
     models[kind].pose(i)
     frame=i
   }
-  return {models,select,fromFrames,set,pose,get ground(){return !!anchor&&!overhead},get overhead(){return overhead},
+  return {models,select,fromFrames,set,pose,get ground(){return !!anchor&&!overhead},get overhead(){return overhead},get bench(){return bench},
     get current(){return models[kind]},get kind(){return kind}}
 }

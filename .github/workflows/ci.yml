@@ -59,6 +59,11 @@ jobs:
           node test/lab-flow.mjs
           node test/dense-viewer.mjs
           node test/physique.mjs
+          node test/bench-guide.mjs
+          node test/prone-guide.mjs
+          node test/wall-guide.mjs
+          node test/upper-guide.mjs
+          node test/pose-review.mjs
           node test/alignment.mjs
           node test/review.mjs
           node test/real-video/check.mjs

@@ -9,6 +9,7 @@ const readModel=async (kind,url)=>(await new GLTFLoader().loadAsync(url)).scene
 // Only exercises with explicit framing use these dimensions. Fixed per
 // exercise, so the camera does not zoom in and out as the limbs move.
 export function framing(people,wide,aspect,compact){
+  if(people.bench)return {y:.60,z:0,eye:1.90,half:Math.max(.88,.98/aspect)}
   if(people.ground)return {y:.44,z:0,eye:2.15,half:Math.max(.84,1.13/aspect)}
   if(people.overhead)return {y:1.04,z:.035,eye:1.38,half:Math.max(1.21,1.22/aspect)}
   return {y:.85,z:wide?.035:.095,eye:1.19,half:Math.max(1.055,(wide?.91:.605)/aspect,compact?1.16:0)}
@@ -64,6 +65,19 @@ export async function createBody(el,pick,rotated,{initial='male',loadModel=readM
     o.material=new T.MeshStandardMaterial(opts)
   }
   scene.add(roots.male,roots.female)
+  // A schematic flat pad, sized relative to the selected rig's hips.
+  const pad=new T.Group(),hip=new T.Vector3()
+  const piece=(x,y,z,cy,cz,color)=>{
+    const block=new T.Mesh(new T.BoxGeometry(x,y,z),new T.MeshStandardMaterial({color,roughness:.75}))
+    block.position.set(0,cy,cz);pad.add(block)
+  }
+  piece(.29,.15,1.06,.925,-.275,0x27465b)
+  piece(.085,.1,.97,.8,-.27,0x486980)
+  for(const z of [-.64,.09]){
+    piece(.06,.68,.065,.425,z,0x39586d)
+    piece(.44,.09,.08,.045,z,0x314b61)
+  }
+  pad.visible=false;scene.add(pad)
   // The bar is a visual reference for the grip. Its mass is unspecified.
   const bar=new T.Group()
   let barFit=null,barFrames=0
@@ -94,12 +108,14 @@ export async function createBody(el,pick,rotated,{initial='male',loadModel=readM
     people.set(data)
     barFit=ik;barFrames=data.pos.root.length
     mountBar()
+    pad.visible=people.bench
     bar.visible=equipment
     shoulder=wide
     resize();dirty=true
   }
   function pose(i){
     people.pose(i)
+    if(pad.visible)pad.scale.y=people.current.bones.get('thigh_l').getWorldPosition(hip).y-.09
     dirty=true
   }
   function color(groups,selected,bones){

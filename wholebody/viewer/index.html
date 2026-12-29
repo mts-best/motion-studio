@@ -16,19 +16,20 @@
 <div class="query">
 <div class="row"><h2>实拍样本</h2><span id="count"></span></div>
 <input id="search" placeholder="搜索动作、素材" aria-label="搜索">
-<select id="filter" aria-label="筛选"><option value="">全部片段</option><option value="stretch">拉伸与动态活动</option><option value="diff">读数有变化</option><option value="improved">由错转对</option><option value="regressed">由对转错</option><option value="extra">负例与单列复核</option></select>
+<select id="filter" aria-label="筛选"><option value="">全部片段</option><option value="stretch">拉伸与动态活动</option><option value="pose">骨架需复核</option><option value="diff">读数有变化</option><option value="improved">由错转对</option><option value="regressed">由对转错</option><option value="extra">负例与单列复核</option></select>
 </div>
 <div id="list"></div>
 </aside>
 <section>
-<div class="heading"><div><h1 id="title">正在加载</h1><span class="sub" id="source"></span></div><div class="group" id="branch"><button data-v="a">33 点</button><button data-v="b" aria-pressed="true">133 点辅助</button></div></div>
+<div class="heading"><div><h1 id="title">正在加载</h1><span class="sub" id="source"></span></div><div class="group" id="branch"><button data-v="a">33 点</button><button data-v="b" aria-pressed="true">133 点辅助</button><button data-v="guide" id="benchToggle" hidden title="用 133 点和仰卧支撑约束重建。角度与计次仍使用 133 点辅助原始读数。">卧推校正</button></div></div>
+<div id="poseReview" hidden><span id="reviewText"></span><button id="nextIssue">下一处疑点 ›</button></div>
 <div class="pair">
 <div class="panel"><div class="bar"><b>真人原片</b><div class="group" id="dots"><button data-v="off">原片</button><button data-v="body">共同关节</button><button data-v="all" aria-pressed="true">全身点</button></div></div>
 <div class="visual" id="vidBox"><video id="video" playsinline muted preload="auto"></video><canvas id="landmarks"></canvas><span class="tag" id="clock"></span></div>
 <div class="bar"><span id="visible"></span><a id="origin" target="_blank" rel="noopener noreferrer">素材出处 ↗</a></div></div>
 <div class="panel"><div class="bar"><b>三维肌骨</b><div class="group" id="sex"><button data-v="male" aria-pressed="true">男</button><button data-v="female">女</button></div><button id="bones" aria-pressed="false">骨骼</button></div>
-<div class="visual" id="scene"><canvas id="model" aria-label="三维人体，拖动旋转，滚轮缩放"></canvas><span class="tag" id="phase"></span><span id="gripHint" class="tag" hidden></span><p id="error" hidden></p></div>
-<div class="bar"><span id="orbitHint">拖动旋转 · 滚轮缩放</span><button id="grip" hidden aria-pressed="false" title="切换背杠与双脚支撑约束。关闭后查看未经握杠约束的三维重建。">握杠约束</button><div class="group" id="camera"><button data-v="front" aria-pressed="true">正面</button><button data-v="side">侧面</button><button data-v="back">背面</button></div></div></div>
+<div class="visual" id="scene"><canvas id="model" aria-label="三维人体，拖动旋转，滚轮缩放"></canvas><span class="tag" id="phase"></span><span id="gripHint" class="tag" hidden></span><p id="poseMessage" hidden></p><p id="error" hidden></p></div>
+<div class="bar"><span id="orbitHint">拖动旋转 · 滚轮缩放</span><button id="grip" hidden aria-pressed="false" title="切换背杠与双脚支撑约束。关闭后查看未经握杠约束的三维重建。">握杠约束</button><div class="group" id="camera"><button data-v="front" aria-pressed="true">正面</button><button data-v="side">侧面</button><button data-v="back">背面</button><button data-v="angle" id="oblique" hidden>斜视</button></div></div></div>
 </div>
 <div class="transport"><button id="play" class="accent">播放</button><button id="prev" aria-label="前一帧">‹</button><button id="next" aria-label="后一帧">›</button><input type="range" id="seek" min="0" value="0" step="1" aria-label="按采样帧定位"><span id="time">—</span><select id="speed" aria-label="播放速率"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select></div>
 <section id="recognition" aria-label="自动识别对照" hidden>

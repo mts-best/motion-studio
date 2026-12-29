@@ -6,6 +6,7 @@ import {observe,visibleCells,inspectionPanel} from './observation.js'
 import {drawDetails} from './detail.js'
 import {loadCase,validForce,visibleRegions} from './study.js'
 import {comparison} from './comparison.js'
+import {poseReview,displayFrames} from './pose-review.js'
 import {createBody} from './body.js'
 import {analyze, exercises} from './exercises.js'
 import {makeDemo} from './retarget.js'
@@ -207,6 +208,7 @@ function skeleton(){
   if(!video()||$('screen').hidden||$('overlay').hidden)return
   const c=$('overlay'),g=c.getContext('2d'),{width:w,height:h}=c
   g.clearRect(0,0,w,h)
+  if(d.reasons?.[frame]&&d.exercise!=='benchPress')return
   if(d.study&&d.density){
     drawDetails(c,d.study.dense[frame],d.study.bar[frame],d.face)
     return
@@ -227,7 +229,12 @@ function skeleton(){
 }
 function drawFrame(i){
   if(i===frame)return
-  frame=i;body.pose(i)
+  frame=i
+  const issue=d.reasons?.[i]
+  $('vis').style.visibility=issue?'hidden':'visible'
+  $('poseWarning').hidden=!issue
+  if(issue)put('poseWarning',issue+'，暂停三维重建。'+(d.exercise==='benchPress'?'左侧为原始 33 点，仅供排查。':'原片与原始读数仍可复核。'))
+  else body.pose(i)
   put('equipmentStatus',equipmentStatus(d.auto,i,d.preview))
   inspect(d.observation,i,Number.isFinite(d.stats.angle[i]))
   if(force||showActivity||d.ex.category==='stretching'||d.observation?.sides)paint()
@@ -243,7 +250,11 @@ function drawFrame(i){
   put('phase',missing?'关键点不足':(side&&d.exercise!=='childPose'?side+' · ':'')+phases[phase[i]]+duration)
   const noHold=seconds&&d.ex.category==='stretching'&&!seconds.at(-1)
   put('tip',noHold?'未确认连续保持。请复核动作类型、可见侧和遮挡。0 秒仅表示没有满足计时条件的区间。':missing?'当前帧的关节估计不可靠。曲线保留缺口，三维回放可能使用相邻姿态补全。':d.ex.tips[phase[i]])
-  for(const [j,b] of Array.from($('phases').children).entries())b.classList.toggle('on',!missing&&j===phase[i])
+  if(issue){
+    put('phase','暂停重建')
+    put('tip',issue+'。本帧不提供动作提示，角度与计次仅供复核。')
+  }
+  for(const [j,b] of Array.from($('phases').children).entries())b.classList.toggle('on',!issue&&!missing&&j===phase[i])
   $('cursor').style.left=100*i/last()+'%';$('scrub').value=i
   put('clock',(d.frames[i].t-d.frames[0].t).toFixed(2)+' / '+d.duration.toFixed(2)+' s')
   skeleton()
@@ -371,7 +382,7 @@ function syncSupport(){
 }
 function rebuildPose(){
   const frames=d.preview&&d.auto?.frames?d.auto.frames:d.frames
-  d.rig=body.fromFrames(frames,d.support?d.param:null,d.bar,null,d.exercise)
+  d.rig=body.fromFrames(displayFrames(frames,d.reasons),d.support?d.param:null,d.bar,null,d.exercise)
   body.set(d.rig,d.exercise==='raise'||!d.support||d.bar,d.bar&&d.support)
   body.pose(frame)
   put('equipmentStatus',equipmentStatus(d.auto,frame,d.preview))
@@ -392,8 +403,9 @@ function addRecording(data){
   const stats=analyze(frames,exercise)
   const canSupport=['squat','curl','raise'].includes(exercise)&&stats.angle.some(Number.isFinite)
   const param=exercise==='squat'?stats.angle:'standing'
+  const reasons=data.study?.ik?null:poseReview(frames,aspect,exercise)
   let rig
-  try{rig=body.fromFrames(frames,canSupport?param:null,data.bar,data.study?.ik,exercise)}
+  try{rig=body.fromFrames(displayFrames(frames,reasons),canSupport?param:null,data.bar,data.study?.ik,exercise)}
   catch(e){if(d)body.pose(frame);throw e}
   let x=0,z=0
   for(const {w} of frames)if(w){
@@ -403,7 +415,7 @@ function addRecording(data){
   }
   const azimuth=Math.atan2(z,x)
   const auto=previewEquipment(frames,aspect,data.apparatus)
-  const r={...data,record:true,stats,rig,param,azimuth,support:canSupport,canSupport,auto}
+  const r={...data,record:true,reasons,stats,rig,param,azimuth,support:canSupport,canSupport,auto}
   if(data.builtin){
     if(data.study){
       r.density=true;r.kg=20;r.rawStats=stats;r.ik=data.study.ik
@@ -525,7 +537,7 @@ function controls(){
     d.stats=d.ik?d.ikStats:d.rawStats
     d.sim=d.ik?loadCase(d.study,d.kg):null
     d.support=d.bar=true
-    d.rig=body.fromFrames(d.frames,d.param,true,d.ik)
+    d.rig=body.fromFrames(displayFrames(d.frames,d.reasons),d.param,true,d.ik)
     load(d);jump(i);if(on)play(true)
   }
   $('density').onclick=()=>{d.density=!d.density;pointOptions();skeleton()}
@@ -575,7 +587,7 @@ function controls(){
   $('export').onclick=()=>{
     if(video())play(false)
     // The existing image exporter has only teaching and force legends.
-    $('still').hidden=!video()||$('screen').hidden||showActivity
+    $('still').hidden=!video()||$('screen').hidden||showActivity||!!d.reasons?.[frame]
     $('semgCSV').hidden=!prediction
     $('json').hidden=!d.record
     put('saveText',d.ik?'CSV 含模型关节角、假设负重和 92 个单元的估计拉力。力矩残差超 1 N·m 的帧留空。JSON 只保留原始 33 点记录。':d.record?'JSON 可重新打开三维动作，文件包含关键点和文件名，不包含视频。CSV 适合做数值分析。':d.sim?'导出关节角度、阶段及九个等效肌肉单元的拉力（N）。':'导出教学示范的合成关键点、角度及动作阶段。')
@@ -584,6 +596,7 @@ function controls(){
     $('save').showModal()
   }
   $('still').onclick=async()=>{
+    if(d.reasons?.[frame])return toast('本帧姿态不可用，不能导出对照图。')
     $('still').disabled=true
     try{
       const caption=!d.support?'未启用支撑约束':d.bar?'双足固定，双腿对称，背杠握姿由模型补全':d.exercise==='squat'?'双足固定，双腿对称':'下肢为站姿补全，遮挡侧可能由对侧近似'

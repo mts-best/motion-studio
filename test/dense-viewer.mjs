@@ -8,6 +8,9 @@ import {runInNewContext} from 'node:vm'
 import {observe,visibleCells,inspectionPanel} from '../src/observation.js'
 import {analyze,exercises} from '../src/exercises.js'
 import {support} from '../src/movements.js'
+import {replayGuide} from '../wholebody/viewer/guide.js'
+import {poseReview,displayFrames} from '../src/pose-review.js'
+import {drawBench,isBenchGuide} from '../src/bench-guide.js'
 import {recognizeMotion} from '../src/recognition.js'
 import {fuse} from '../wholebody/fusion.mjs'
 import {decodeRecord} from '../src/records.js'
@@ -19,6 +22,8 @@ import {previewEquipment,drawEquipment,equipmentPanel,equipmentStatus} from '../
 const source=read(new URL('viewer.js',dir)).replace(/^import .+$/gm,'')
 const raw=decodeRecord(read(new URL('../public/assets/squat-record.json',import.meta.url)))
 const dense=JSON.parse(read(new URL('../wholebody/dense.json',import.meta.url)))
+// A non-grid source PTS. The pose still belongs to its original 15 Hz sample.
+dense.frames[57].ptsTime=3.776
 const sample={id:'squat',equipment:'backBar',exercise:'squat',title:'深蹲',role:'positive',mode:'reps',source:'test',offset:0,stop:10,
   expected:2,baseline:2,enhanced:analyze(fuse(raw,dense).record.frames,'squat').reps.at(-1),note:'',credit:''}
 let payload=gzipSync(JSON.stringify({raw,dense})).toString('base64')
@@ -44,12 +49,14 @@ for(const id of ['sex','branch','camera','dots']){
     const b=new Element();b.dataset.v=v;ui[id].append(b)
   }
 }
-let onFrame
-ui.video.requestVideoFrameCallback=cb=>{onFrame=cb}
+let onFrame,onSync,callbackId=0
+const cancelled=[]
+ui.video.requestVideoFrameCallback=cb=>{onFrame=cb;return ++callbackId}
+ui.video.cancelVideoFrameCallback=id=>cancelled.push(id)
 let window={motionPairs:[sample],localMotion:{},addEventListener:noop}
 const document={
   body:{dataset:{clip:'squat',frame:'57',dots:'body'}},
-  head:{append(script){window.localMotion.squat=payload;script.onload()}},
+  head:{append(script){window.localMotion[script.src.slice(5,-3)]=payload;script.onload()}},
   getElementById:id=>ui[id],createElement:()=>new Element()
 }
 let index=0,bodyShape='male',poseCount=0,layers=[],skel=false,geometry=[]
@@ -62,8 +69,9 @@ const body={
   color(a,selected,bones){layers=a;skel=bones}
 }
 runInNewContext(source,{
-  window,document,location:{search:'?model=female'},URLSearchParams,requestAnimationFrame:noop,
-  Blob,Response,DecompressionStream,atob,GLTFLoader:class {},createBody:async()=>body,analyze,exercises,support,recognizeMotion,fuse,observe,visibleCells,inspectionPanel,previewEquipment,drawEquipment,equipmentPanel,equipmentStatus
+  window,document,location:{search:'?model=female'},URLSearchParams,
+  requestAnimationFrame:cb=>{if(cb.name==='sync')onSync=cb},
+  Blob,Response,DecompressionStream,atob,GLTFLoader:class {},createBody:async()=>body,replayGuide,poseReview,displayFrames,drawBench,analyze,exercises,support,recognizeMotion,fuse,observe,visibleCells,inspectionPanel,previewEquipment,drawEquipment,equipmentPanel,equipmentStatus
 })
 for(let n=0;!poseCount&&n<100;n++)await new Promise(resolve=>setTimeout(resolve,10))
 assert(ui.error.hidden,ui.error.textContent)
@@ -80,6 +88,8 @@ ui.video.onloadedmetadata()
 assert.equal(ui.video.currentTime,(dense.frames[57].ptsTime??raw.frames[57].t)+.0001)
 ui.video.onseeked()
 assert.equal(index,57)
+assert.equal(ui.clock.textContent,'原片 3.78 s')
+assert.match(ui.time.textContent,/^3\.78 /)
 assert.equal(layers.length,exercises.squat.muscles.length)
 ui.seek.value=45;ui.seek.oninput();assert.equal(index,45)
 ui.sex.children[0].click();assert.equal(index,45);assert.equal(bodyShape,'male')
@@ -105,9 +115,33 @@ assert.equal(index,45)
 assert(equipment.at(-1)&&rigs.at(-1).bar)
 ui.bones.click();assert(skel)
 ui.zones.children[0].click();assert(!skel)
-ui.play.click();assert(!ui.video.paused);ui.play.click();assert(ui.video.paused)
+ui.play.click();assert(!ui.video.paused)
+const beforePause=onFrame
+ui.play.click();assert(ui.video.paused)
+assert(cancelled.includes(1))
 ui.play.click()
+beforePause(0,{mediaTime:4.1})
+assert.equal(index,45)
+onFrame(0,{mediaTime:3.776})
+assert.equal(index,57)
+onFrame(0,{mediaTime:3.794})
+assert.equal(index,57)
+assert.equal(ui.clock.textContent,'原片 3.79 s')
+const beforeSeek=onFrame
+ui.video.seeking=true
+ui.seek.value=19;ui.seek.oninput()
+assert.equal(ui.landmarks.style.visibility,'hidden')
+ui.play.click()
+beforeSeek(0,{mediaTime:4.2})
+assert.equal(index,19)
+ui.video.seeking=false
+ui.video.onseeked()
+assert.equal(ui.landmarks.style.visibility,'visible')
+beforeSeek(0,{mediaTime:4.3})
+assert.equal(index,19)
 onFrame(0,{mediaTime:dense.frames[21].ptsTime??raw.frames[21].t})
+assert.equal(index,21)
+onFrame(0,{mediaTime:.2})
 assert.equal(index,21)
 ui.prev.click()
 assert.equal(index,20)
@@ -118,6 +152,8 @@ assert.match(ui.visible.textContent,/\/ 12 点/)
 assert.match(ui.s33.textContent,/计次.*\n计时/)
 ui.dots.children[0].click();assert.equal(ui.visible.textContent,'仅显示原视频')
 const oldZone=ui.zones.children[0]
+ui.play.click()
+const beforeSwitch=onFrame
 sample.equipment=null
 const input={n:7,scores:Object.fromEntries(support.map(m=>[m.id,.2]))}
 payload=gzipSync(JSON.stringify({raw,dense,visual:input})).toString('base64')
@@ -130,6 +166,18 @@ assert(!ui.recognition.hidden)
 assert.equal(ui.recVisual.dataset.state,recognizeMotion(raw.frames,raw.aspect,input).status)
 assert.match(ui.recVisualList.textContent,/1 深蹲/)
 assert.equal(index,0)
+ui.video.requestVideoFrameCallback=null
+ui.play.click()
+beforeSwitch(0,{mediaTime:3.5})
+assert.equal(index,0)
+ui.video.seeking=true
+ui.video.currentTime=3.776
+onSync()
+assert.equal(index,0)
+ui.video.seeking=false
+onSync()
+assert.equal(index,57)
+ui.play.click()
 assert(ui.inspection.hidden)
 assert(ui.grip.hidden&&!equipment.at(-1)&&!rigs.at(-1).bar)
 assert.equal(ui.zones.children.length,layers.length)
@@ -141,10 +189,68 @@ if(out){
   assert.equal(rows.length,61)
   assert.deepEqual(rows.filter(r=>r.equipment==='backBar').map(r=>r.id).sort(),['squat','squat__d'])
   assert(read(join(out,'grip.html')).includes('data-clip="squat__d" data-frame="57"'))
-  assert(read(join(out,'recognition.html')).includes('data-clip="benchPress__d" data-frame="46"'))
+  for(const entry of ['recognition','bench'])assert(read(join(out,entry+'.html')).includes('data-clip="benchPress__d" data-frame="12"'))
   for(const file of ['side','alternate','hidden-arm','single-leg','seat']){
     assert(read(join(out,file+'.html')).includes('data-branch="a"'))
   }
+  const flagged=rows.filter(r=>r.review)
+  assert(flagged.length>0)
+  window.motionPairs.splice(0,1,...rows)
+  ui.filter.value='pose';ui.filter.onchange()
+  assert.equal(ui.list.children.length,flagged.length)
+  async function openCase(id){
+    const line=read(join(out,'data',id+'.js'))
+    payload=JSON.parse(line.slice(line.indexOf('=')+1,-2))
+    await ui.list.children[flagged.findIndex(r=>r.id===id)].click()
+    assert(ui.error.hidden,ui.error.textContent)
+    assert(!ui.poseReview.hidden)
+  }
+  const move=k=>{ui.seek.value=k;ui.seek.oninput()}
+  ui.dots.children[1].click()
+  await openCase('benchPress__d')
+  assert(isBenchGuide(geometry.at(-1)))
+  assert.equal(ui.branch.children[2].attrs['aria-pressed'],'true')
+  move(12);assert.equal(index,12)
+  assert.match(ui.phase.textContent,/高位/)
+  assert.match(ui.visible.textContent,/133 点校正/)
+  const count=ui.now.textContent
+  ui.branch.children[1].click()
+  assert(!isBenchGuide(geometry.at(-1)))
+  assert.equal(ui.now.textContent,count)
+  ui.branch.children[2].click()
+  for(const i of [35,36,37,38]){
+    move(i);assert.equal(ui.model.style.visibility,'hidden')
+    assert(!ui.poseMessage.hidden)
+  }
+  ui.sex.children[1].click()
+  assert.equal(ui.model.style.visibility,'hidden')
+  move(39);assert.equal(index,39)
+  assert.equal(ui.model.style.visibility,'visible')
+  assert(ui.poseMessage.hidden)
+  await openCase('legCurl__d')
+  move(40);assert.equal(index,40)
+  assert.equal(ui.benchToggle.textContent,'俯卧校正')
+  assert.equal(ui.model.style.visibility,'visible')
+  ui.branch.children[0].click()
+  assert.equal(ui.model.style.visibility,'hidden')
+  await openCase('wallSit__side')
+  move(17);assert.equal(index,17)
+  assert.equal(ui.benchToggle.textContent,'静蹲校正')
+  move(49);assert.equal(ui.model.style.visibility,'hidden')
+  await openCase('shoulderPress__nv')
+  assert.equal(ui.benchToggle.textContent,'左右复核')
+  await openCase('latPulldown__d')
+  assert.equal(ui.benchToggle.textContent,'坐姿校正')
+  move(23);assert.equal(ui.model.style.visibility,'hidden')
+  await openCase('lyingLegRaise__negative')
+  assert.equal(+ui.seek.value,13)
+  assert.match(ui.poseMessage.textContent,/脚踝/)
+  assert.equal(ui.model.style.visibility,'hidden')
+  ui.next.click()
+  assert.equal(ui.model.style.visibility,'visible')
+  assert(ui.benchToggle.hidden)
+  ui.nextIssue.click()
+  assert.equal(+ui.seek.value,13)
   const modes={a:{},b:{}}
   let n=0,withImage=0
   for(const r of rows){
@@ -177,6 +283,7 @@ if(out){
         assert.equal(view.states[57].status,'unknown')
       }
     }
+    assert.equal(r.review,poseReview(raw.frames,raw.aspect,r.exercise,dense).filter(Boolean).length)
     assert.equal(dense.id,r.id)
     assert.equal(raw.exercise,r.exercise)
     assert.equal(raw.frames.length,r.frames)

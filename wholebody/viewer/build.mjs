@@ -8,6 +8,7 @@ import {buildSync} from 'esbuild'
 import {cohort} from '../compare.mjs'
 import {loadRegistry,evaluate} from '../../lab/core.mjs'
 import {renderHTML} from '../../lab/render.mjs'
+import {poseReview} from '../../src/pose-review.js'
 import {PHYSIQUES} from '../../src/physique.js'
 
 const here=dirname(fileURLToPath(import.meta.url))
@@ -49,7 +50,12 @@ const rows=summary.rows.map(row=>{
   local(row.id,gzipSync('{"raw":'+raw+',"dense":'+dense+',"auto":'+JSON.stringify(auto)+',"visual":'+JSON.stringify(visual)+'}',{level:3}))
   copyFileSync(v,join(out,'clips',row.id+'.mp4'))
   const credit=m.author?m.author+' · '+m.license:m.source
-  return {...row,equipment:devices.get(row.id)??null,offset:m.offset,stop:m.stop,note:row.id==='benchPress__d'?'双哑铃卧推，两手使用独立器材。':m.note,url:m.url,source:m.source,credit}
+  const record=JSON.parse(raw)
+  const flags=poseReview(record.frames,record.aspect,row.exercise,side)
+  const review=flags.filter(Boolean).length
+  // Reviewed seated variants, independent of whether feet are in the crop.
+  const seated=['latPulldown','latPulldown__d','latPulldown__nv'].includes(row.id)
+  return {...row,review,seated,equipment:devices.get(row.id)??null,offset:m.offset,stop:m.stop,note:row.id==='benchPress__d'?'双哑铃卧推，两手使用独立器材。':m.note,url:m.url,source:m.source,credit}
 })
 const first=rows.findIndex(r=>r.id==='raise')
 if(first>0)rows.unshift(...rows.splice(first,1))
@@ -75,14 +81,15 @@ write('credits.txt',docs.join('\n')+'\n')
 copyFileSync(join(root,'public/observation.css'),join(out,'observation.css'))
 for(const file of ['index.html','style.css'])copyFileSync(join(here,file),join(out,file))
 const bookmarks=[
-  ['recognition','benchPress__d',46,'a'],
+  ['recognition','benchPress__d',12,'b'],['bench','benchPress__d',12,'b'],
+  ['recheck','legCurl__d',40,'b'],
   ['grip','squat__d',57,'b'],['equipment','squat__d',12,'b'],['side','oneRow__b',74,'a'],['alternate','climber',27,'a'],
   ['hidden-arm','curl',70,'a'],['single-leg','lyingLegRaise__negative',143,'a'],
   ['seat','legExtension__d',25,'a']
 ]
 for(const [file,id,frame,branch] of bookmarks){
   if(!rows.some(r=>r.id===id&&r.frames>frame))continue
-  const body='<body data-clip="'+id+'" data-frame="'+frame+'" data-dots="body" data-branch="'+branch+'"'+(file==='equipment'?' data-preview="on"':'')+'>'
+  const body='<body data-clip="'+id+'" data-frame="'+frame+'" data-dots="body" data-branch="'+branch+'"'+(file==='equipment'?' data-preview="on"':file==='recheck'?' data-filter="pose"':'')+'>'
   write(file+'.html',read(join(here,'index.html')).replace('<body>',body))
 }
 buildSync({entryPoints:[join(here,'viewer.js')],bundle:true,minify:true,format:'iife',target:'es2022',legalComments:'eof',outfile:join(out,'viewer.js')})

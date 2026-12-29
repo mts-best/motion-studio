@@ -1,5 +1,8 @@
 import {previewEquipment,drawEquipment,equipmentPanel,equipmentStatus} from '../../src/equipment-view.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {replayGuide} from './guide.js'
+import {poseReview,displayFrames} from '../../src/pose-review.js'
+import {drawBench} from '../../src/bench-guide.js'
 import {createBody} from '../../src/body.js'
 import {analyze,exercises} from '../../src/exercises.js'
 import {support} from '../../src/movements.js'
@@ -11,7 +14,7 @@ const $=id=>document.getElementById(id)
 const text=(id,value)=>{$(id).textContent=value}
 const video=$('video'),seek=$('seek')
 const rows=window.motionPairs
-let grip=false,preview=false
+let grip=false,preview=false,guided=false
 const inspect=inspectionPanel($('inspection'),()=>refresh(true),document)
 const format=(r,v)=>v==null?'—':r.mode==='hold'?v.toFixed(2)+' s':v+' 次'
 const deltaColor=r=>r.role!=='positive'?'':r.change
@@ -42,7 +45,7 @@ function list(){
   const items=rows.filter(r=>{
     const m=support.find(m=>m.id===r.exercise)
     return (!mode || (mode==='extra'?r.role!=='positive':mode==='stretch'?m.category==='stretching':
-      mode==='diff'?r.baseline!==r.enhanced:deltaColor(r)===mode)) &&
+      mode==='pose'?r.review>0:mode==='diff'?r.baseline!==r.enhanced:deltaColor(r)===mode)) &&
       [r.title,r.source,r.id,...m.aliases].join(' ').toLowerCase().includes(term)
   })
   text('count',items.length+' / '+rows.length)
@@ -58,10 +61,11 @@ function list(){
     title.append(name,s)
     const sub=document.createElement('small')
     sub.textContent=r.source+' · '+r.offset.toFixed(1)+' s · '+(r.role==='positive'?status(r):'仅复查')
+    if(r.review)sub.textContent+=' · 骨架复核 '+r.review+' 帧'
     b.append(title,sub)
     b.setAttribute('aria-current',String(r===current))
     b.title=r.note
-    b.onclick=()=>open(r)
+    b.onclick=()=>open(r,mode==='pose'?-1:0)
     root.append(b)
   }
   if(!items.length)text('list','没有匹配的片段')
@@ -109,8 +113,13 @@ function drawPoints(){
   const c=$('landmarks'),g=c.getContext('2d'),w=c.width,h=c.height
   g.clearRect(0,0,w,h)
   if(overlay==='off'){text('visible','仅显示原视频');return}
+  if(guided&&pack.guide.screen){
+    drawBench(g,pack.guide,frame,w,h)
+    text('visible',pack.guide.state[frame].ok?'133 点校正 · 金色虚线为弱点或推断':'双臂证据不足 · 已隐藏骨架')
+    return
+  }
   const rt=branch==='b'
-  const all=rt?pack.dense.frames[frame].pts:
+  const all=rt?pack.dense.frames[frame].pts??[]:
     (pack.raw.frames[frame].p||[]).map(q=>[q.x*w,q.y*h,q.visibility])
   const pts=all.map(([x,y,v],i)=>{
     if(v<(rt ? .2 : .45)||x<0||x>=w||y<0||y>=h)return null
@@ -178,12 +187,12 @@ function paint(){
   const ok=s.angle[frame]!=null
   const stretching=def.category==='stretching'
   const full=(!stretching&&!s.activeSide)||current.exercise==='childPose'||side==='双侧'
-  const enabled=ok&&(!stretching||!!side)
+  const enabled=guided?pack.guide.state[frame].ok:ok&&(!stretching||!!side)
   const observation=pack.observations[branch]
   if(observation?.gear?.check==='backBar')observation.unlocked=!grip||!tracks
   inspect(observation,frame,ok)
   const regions=def.muscles.map((m,i)=>{
-    const cells=observation?.sides?visibleCells(observation,frame,m):!enabled?[]:full||(s.activeSide&&m.role==='稳定')?m.cells:m.cells.filter(c=>c%2===(side==='左'?1:0))
+    const cells=guided?(enabled?m.cells:[]):observation?.sides?visibleCells(observation,frame,m):!enabled?[]:full||(s.activeSide&&m.role==='稳定')?m.cells:m.cells.filter(c=>c%2===(side==='左'?1:0))
     $('zones').children[i].setAttribute('aria-pressed',String(solo===i))
     return {cells,color:palette[m.role]}
   })
@@ -191,8 +200,24 @@ function paint(){
   text('phase',!ok?(observation?.sides?'主角度缺测':'关键点不足'):(side&&current.exercise!=='childPose'?side+' · ':'')+s.phases[phase])
   text('roleHint',stretching?'按可见侧标亮 · 教学示意':'按动作角色着色 · 非肌力')
   const highlight=def.muscles[solo]?def.muscles[solo].note+' ':''
+  if(guided){
+    const {ok,levels,weak}=pack.guide.state[frame]
+    const {label,hint,description}=pack.guide
+    text('phase',!ok?'暂停重建':!levels?label:Math.min(...levels)>.83?'上推高位':Math.max(...levels)<.22?'胸侧低位':'卧推途中')
+    text('gripHint',pack.guide.state[frame].swapped?'左右重排 · 模型推断':pack.guide.state[frame].paired?'远侧由近侧推断':(weak?'模型推断 · ':'')+hint)
+    text('why',highlight+(ok?description:'本帧暂停三维重建。')+' 角度与计次沿用 133 点辅助结果，仍需复核。')
+    return
+  }
   const tip=ok?def.tips[phase]:'当前角度缺测。三维姿态可能用相邻帧补全。'
   text('why',highlight+tip+(s.sideSeconds?' 左侧 '+s.sideSeconds.left[frame].toFixed(2)+' s，右侧 '+s.sideSeconds.right[frame].toFixed(2)+' s。':''))
+}
+function setBranch(value){
+  guided=value==='guide'&&!!pack?.guide
+  branch=value==='a'?'a':'b'
+  mark('branch',guided?'guide':branch)
+  $('dots').children[2].hidden=guided&&!!pack.guide.screen
+  if(guided&&overlay==='all'){overlay='body';mark('dots',overlay)}
+  $('oblique').hidden=!pack?.guide
 }
 function setup(reset=false){
   if(!body||!pack)return
@@ -200,7 +225,8 @@ function setup(reset=false){
     const view=pack.auto[branch]
     equipmentPanel($,view,ids=>step(ids.find(i=>i>frame)??ids[0]))
     $('equipmentPreview').setAttribute('aria-pressed',String(preview))
-    const poses=preview&&view?.frames?view.frames:branch==='b'?pack.fused.frames:pack.raw.frames
+    const source=preview&&view?.frames?view.frames:branch==='b'?pack.fused.frames:pack.raw.frames
+    const poses=guided?pack.guide.frames:displayFrames(source,pack.issues)
     for(const x of poses)x.aspect=pack.raw.aspect
     const angles=stats[branch].angle
     const locked=grip&&current.exercise==='squat'&&angles.some(Number.isFinite)
@@ -208,17 +234,15 @@ function setup(reset=false){
     body.set(tracks,true,locked)
     $('grip').setAttribute('aria-pressed',String(locked))
     $('grip').disabled=!angles.some(Number.isFinite)
-    $('gripHint').hidden=$('grip').hidden
-    text('gripHint',locked?'握杠与支撑 · 模型推断':preview&&view?.frames?'自动杆线 · 修正预览':'原始重建 · 无约束')
-    if(reset){body.look('front');mark('camera','front')}
-    body.pose(Math.max(frame,0))
-    $('model').style.visibility='visible'
+    $('gripHint').hidden=!pack.guide&&$('grip').hidden
+    text('gripHint',pack.guide?'原始诊断 · 可能翻转':locked?'握杠与支撑 · 模型推断':preview&&view?.frames?'自动杆线 · 修正预览':'原始重建 · 无约束')
+    if(reset){const dir=guided?'angle':'front';body.look(dir);mark('camera',dir)}
     error('')
   }catch(e){tracks=null;$('model').style.visibility='hidden';error('此段暂不能重建三维姿态。'+e.message)}
   refresh(true)
 }
 // Use the decoded presentation time for the image, and the 15 Hz grid for the traces.
-let pinned=null
+let pinned=null,presented=null,clockEpoch=0,frameHandle=null
 function imageTime(i){return pack.dense.frames[i].ptsTime??pack.raw.frames[i].t}
 function nearest(t){
   let lo=0,hi=pack.raw.frames.length-1
@@ -231,33 +255,76 @@ function nearest(t){
 }
 function refresh(force=false,timestamp){
   if(!pack)return
-  const i=pinned??(timestamp!=null?nearest(timestamp):frame>=0?frame:nearest(video.currentTime))
+  // Several decoded frames may share a pose sample. Keep the clock advancing
+  // even when the closest 15 Hz pose has not changed.
+  const t=pinned!==null?imageTime(pinned):timestamp??presented??video.currentTime
+  presented=t
+  const i=pinned??nearest(t)
+  const duration=Number.isFinite(video.duration)?video.duration:current.stop-current.offset
+  text('time',t.toFixed(2)+' / '+duration.toFixed(2)+' s')
+  text('clock','原片 '+(current.offset+t).toFixed(2)+' s')
   if(!force&&frame===i)return
   frame=i;seek.value=i
-  const t=pack.raw.frames[i].t
-  if(body&&tracks)body.pose(i)
+  const reason=guided?(pack.guide.state[i].ok?'':pack.guide.reason):pack.issues[i]
+  $('poseMessage').hidden=!reason
+  text('poseMessage',reason?reason+'\n已暂停三维重建，保留原片供核对':'')
+  if(body&&tracks){
+    const show=!reason
+    $('model').style.visibility=show?'visible':'hidden'
+    if(show)body.pose(i)
+  }
   drawPoints();chart();paint()
+  if(reason){
+    text('phase','暂停重建')
+    text('why',reason+'。本帧不提供动作提示，角度和计次仅供复核。')
+  }
+  if(pack.stops.length){
+    const flag=pack.issues[i]||'本帧未触发复核'
+    text('reviewText','原轨迹 '+current.review+' 帧需复核 · '+flag+(guided?'　'+(reason?'缺测':'约束预览'):''))
+  }
   text('equipmentStatus',equipmentStatus(pack.auto[branch],i,preview))
-  text('time',t.toFixed(2)+' / '+pack.raw.frames.at(-1).t.toFixed(2)+' s')
-  text('clock','原片 '+(current.offset+t).toFixed(2)+' s')
   const s=stats[branch]
   text('now',format(current,(s.seconds??s.reps)[i]))
 }
+function stopClock(){
+  clockEpoch++
+  if(frameHandle!=null)video.cancelVideoFrameCallback?.(frameHandle)
+  frameHandle=null
+}
+function startClock(){
+  if(!pack||video.paused||video.seeking||video.readyState===0)return
+  pinned=null
+  if(!video.requestVideoFrameCallback||frameHandle!==null)return
+  const token=clockEpoch
+  frameHandle=video.requestVideoFrameCallback((_,meta)=>{
+    // A callback may already be queued when a seek or source change cancels it.
+    if(token!==clockEpoch)return
+    frameHandle=null
+    if(video.paused||video.seeking)return
+    if(meta.mediaTime+.001>=(presented??0))refresh(false,meta.mediaTime)
+    startClock()
+  })
+}
 function step(i){
   if(!pack)return
+  stopClock()
   video.pause()
   const k=Math.max(0,Math.min(pack.raw.frames.length-1,i))
   pinned=k
   video.currentTime=imageTime(k)+0.0001
+  $('landmarks').style.visibility=video.seeking?'hidden':'visible'
   refresh(true)
 }
 function toggle(){
   if(!pack)return
   if(video.paused){
-    pinned=null
-    if(video.ended||frame===pack.raw.frames.length-1){video.currentTime=0;refresh(true,0)}
-    video.play().catch(()=>text('visible','无法播放本地视频'))
-  }else video.pause()
+    if(video.ended||frame===pack.raw.frames.length-1)step(0)
+    const token=clockEpoch
+    video.play().catch(()=>{if(token===clockEpoch)text('visible','无法播放本地视频')})
+  }else{
+    stopClock()
+    video.pause()
+  }
 }
 function showRecognition(r,raw,visual){
   const name=id=>support.find(m=>m.id===id)?.name
@@ -282,7 +349,12 @@ function showRecognition(r,raw,visual){
 }
 async function open(r,startFrame=0){
   const index=++seq
+  stopClock()
+  presented=null
   current=r;frame=solo=-1;pack=tracks=pinned=null
+  $('benchToggle').hidden=true
+  $('poseMessage').hidden=$('poseReview').hidden=true
+  setBranch(branch)
   preview=false
   $('equipmentCheck').hidden=true
   $('recognition').hidden=true
@@ -299,14 +371,6 @@ async function open(r,startFrame=0){
   seek.value=seek.max=0
   video.pause()
   video.src='clips/'+r.id+'.mp4'
-  if(video.requestVideoFrameCallback){
-    const decoded=(_,meta)=>{
-      if(index!==seq)return
-      if(!video.paused&&!video.seeking)refresh(false,meta.mediaTime)
-      video.requestVideoFrameCallback(decoded)
-    }
-    video.requestVideoFrameCallback(decoded)
-  }
   video.playbackRate=Number($('speed').value)
   $('landmarks').getContext('2d').clearRect(0,0,$('landmarks').width,$('landmarks').height)
   $('model').style.visibility='hidden'
@@ -330,7 +394,19 @@ async function open(r,startFrame=0){
     }
     const view=(data,stats)=>observe(data.frames,r.exercise,raw.aspect,r.equipment,stats.activeSide)
     const equipment=data=>previewEquipment(data.frames,raw.aspect,auto)
-    pack={raw,dense,fused,auto:{a:equipment(raw),b:equipment(fused)},observations:{a:view(raw,a),b:view(fused,b)}};stats={a,b}
+    const issues=poseReview(raw.frames,raw.aspect,r.exercise,dense)
+    const guide=replayGuide(raw,dense,r.exercise,r.seated,issues)
+    const stops=issues.flatMap((s,i)=>s&&s!==issues[i-1]?[i]:[])
+    $('poseReview').hidden=!stops.length
+    if(startFrame===-1)startFrame=stops[0]??0
+    pack={raw,dense,fused,guide,issues,stops,auto:{a:equipment(raw),b:equipment(fused)},observations:{a:view(raw,a),b:view(fused,b)}};stats={a,b}
+    $('benchToggle').hidden=!guide
+    if(guide){
+      text('benchToggle',guide.label)
+      $('benchToggle').title=guide.description+' 统计沿用 133 点辅助原读数。'
+    }
+    const requested=index===1?params.get('branch'):null
+    setBranch(requested==='a'||requested==='b'?requested:guide?'guide':branch)
     if(index===1&&document.body?.dataset?.preview==='on'&&pack.auto[branch]?.patches?.length){
       preview=true;grip=false
     }
@@ -339,18 +415,24 @@ async function open(r,startFrame=0){
     zones()
     setup(true)
     step(Number.isInteger(startFrame)&&startFrame>=0&&startFrame<raw.frames.length?startFrame:0)
-    $('model').style.visibility=tracks?'visible':'hidden'
     refresh(true)
   }catch(e){if(index===seq)error(e.message)}
 }
 bind('branch',value=>{
   const views=pack?.observations
   if(views?.[branch]&&views[value])views[value].focus=views[branch].focus
-  preview=false;branch=value;setup();refresh(true)
+  preview=false
+  const switching=guided!==(value==='guide')
+  setBranch(value)
+  setup(switching)
+  refresh(true)
 })
 bind('dots',value=>{overlay=value;refresh(true)})
 bind('sex',value=>{sex=value;if(body){body.setPhysique(value);refresh(true)}})
 bind('camera',value=>body?.look(value))
+$('nextIssue').onclick=()=>{
+  if(pack?.stops.length)step(pack.stops.find(i=>i>frame)??pack.stops[0])
+}
 $('grip').onclick=()=>{
   if(!pack||!body||$('grip').hidden||$('grip').disabled)return
   step(Math.max(0,frame))
@@ -371,14 +453,24 @@ $('prev').onclick=()=>step(frame-1)
 $('play').onclick=toggle
 $('plot').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();step(Math.round((e.clientX-r.left)/r.width*Number(seek.max)))}
 video.onclick=toggle
-video.onpause=()=>text('play','播放')
-video.onplay=()=>text('play','暂停')
+video.onpause=()=>{if(video.paused){stopClock();text('play','播放')}}
+video.onplay=()=>{if(!video.paused){text('play','暂停');startClock()}}
 video.onloadedmetadata=()=>{
   // Browsers can load the video header after the pose archive has already opened.
   if(pack&&pinned!=null)video.currentTime=imageTime(pinned)+.0001
 }
-video.onseeked=video.onloadeddata=()=>refresh(true,video.currentTime)
-video.onended=()=>refresh(true,video.currentTime)
+video.onseeking=()=>{$('landmarks').style.visibility='hidden'}
+video.onseeked=video.onloadeddata=()=>{
+  if(!pack||video.seeking)return
+  $('landmarks').style.visibility='visible'
+  refresh(true)
+  startClock()
+}
+video.onended=()=>{
+  if(!pack||!video.ended||pinned!==null)return
+  stopClock()
+  refresh(true,Math.max(presented??0,imageTime(pack.raw.frames.length-1)))
+}
 video.onerror=()=>text('visible','找不到视频，请保留 clips 文件夹')
 window.addEventListener('resize',()=>refresh(true))
 window.addEventListener('keydown',e=>{
@@ -388,7 +480,7 @@ window.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')step(frame+1)
 })
 function sync(){
-  if(!video.paused&&!video.requestVideoFrameCallback)refresh(false,video.currentTime)
+  if(!video.paused&&!video.seeking&&!video.requestVideoFrameCallback&&pinned===null)refresh(false,video.currentTime)
   requestAnimationFrame(sync)
 }
 sync()
@@ -396,6 +488,7 @@ models()
 const params=new URLSearchParams(location.search)
 if(params.get('model')==='female')$('sex').children[1].click()
 const preset=document.body?.dataset??{}
+if(preset.filter==='pose')$('filter').value='pose'
 if((params.get('branch')??preset.branch)==='a')$('branch').children[0].click()
 const clipId=params.get('clip')??preset.clip
 const dots=params.get('dots')??preset.dots

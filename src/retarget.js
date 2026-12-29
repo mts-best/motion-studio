@@ -2,6 +2,8 @@
 // GLB space: +X anatomical left, +Y superior, +Z anterior, units in metres.
 import * as T from 'three';
 import {armQuality} from './arm-quality.js';
+import {isProneGuide} from './prone-guide.js';
+import {isBenchGuide} from './bench-guide.js';
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), Q=()=>new T.Quaternion();
 const X=V(1,0,0), Y=V(0,1,0), Z=V(0,0,1), DOWN=V(0,-1,0);
@@ -416,7 +418,8 @@ function pose(rig,d,previous){
   // Leave some lumbar motion between pelvis and rib cage. Full relative yaw
   // and roll come from the two measured transverse axes.
   let trunk=basis(across,up);
-  const pelvis=basis(hipAcross,unit(up.clone().lerp(Y,.22)));
+  // A supported supine trunk has no standing lumbar prior.
+  const pelvis=d.bench?trunk:basis(hipAcross,unit(up.clone().lerp(Y,.22)));
   const useIK=Number.isFinite(d.support?.lean)
   if(useIK){
     squatSpine(rig,d.support,target)
@@ -495,7 +498,7 @@ function pose(rig,d,previous){
     previous['wrist'+s]=bend;
     abs('hand',radius.clone().multiply(bend));
     for(const finger of ['little','ring','middle','index']){
-      for(let j=1;j<=3;j++)rel(finger+'_0'+j,axis(V(-1,0,-sign*.16),[0,12,22,12][j]));
+      for(let j=1;j<=3;j++)rel(finger+'_0'+j,axis(V(-1,0,-sign*.16),(d.bench?[0,52,66,36]:[0,12,22,12])[j]));
     }
     }
     if(useIK){
@@ -519,9 +522,10 @@ function pose(rig,d,previous){
     abs('thigh',thigh);
     const shin=align(thigh,offset['foot'+suffix],shinDir);
     abs('shin',shin);
+    if(d.prone){abs('foot',shin);continue}
     // Stay near the ground plane with the native GLB toe-out removed.
     const heelToe=d(29+i,31+i);
-    const forward=apply(pelvis,Z).setY(0).normalize();
+    const forward=d.bench?Z:apply(pelvis,Z).setY(0).normalize();
     const heading=heelToe?unit(heelToe.clone().setY(0),forward):forward;
     const yaw=Math.atan2(forward.x,forward.z)*180/Math.PI;
     const turn=heelToe?clamp(shortestAngle(forward,heading,Y),-45,45):sign*10;
@@ -553,21 +557,28 @@ function pose(rig,d,previous){
     for(const v of rig.sole[s])floor=Math.min(floor,pos[k].y+n.dot(v));
   }
   const root=V(-ankle.x,.002-floor,-ankle.z-.055);
+  if(d.bench||d.prone){
+    const hip=mid(pos.thigh_l,pos.thigh_r);
+    // Fix the pelvis to the bench. Never center the body on a missing ankle.
+    root.x=-hip.x;root.z=-hip.z;
+    if(d.prone)root.y=.60-hip.y;
+  }
   return {local,root};
 }
 
 export function retarget(root,frames,squatAngles=null,bar=false,ik=null,kind='male'){
   if(!Array.isArray(frames)||!frames.length)throw Error('没有可用于动作重建的帧');
-  const rig=readBind(root),raw=prepare(frames);
+  const rig=readBind(root),raw=prepare(frames),bench=isBenchGuide(frames);
   const hasIK=squatAngles!=='standing'&&validIK(ik,frames.length)
   const angles=hasIK?ik.knee:squatAngles
   const gripQuality=!hasIK&&(angles==='standing'||bar&&angles)?armQuality(frames):null
   const dirs=(angles&&supportedPose(frames,raw,angles,gripQuality))||raw;
   if(hasIK&&dirs!==raw)applyIK(dirs,ik,rig)
   const rot=Object.fromEntries(rig.names.map(k=>[k,[]])),pos={root:[]};
-  const previous={};
+  const previous={},prone=isProneGuide(frames);
   const shaft=bar?barOffset(hasIK,frames.length,kind):null
   for(const d of dirs){
+    d.bench=bench;d.prone=prone;
     d.bar=d.support?shaft:null
     const frame=pose(rig,d,previous);pos.root.push(frame.root.toArray());
     for(const k of rig.names){
